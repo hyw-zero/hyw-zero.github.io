@@ -1293,6 +1293,53 @@ figure.highlight .gutter pre {
 }
 
 // ---------------------------------------------------------------
+// Click hearts
+// ---------------------------------------------------------------
+.click-heart {
+  position: fixed;
+  z-index: 99999;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  background: var(--click-heart-color, #f43f5e);
+  transform: translate(-50%, -50%) rotate(45deg);
+  animation: click-heart-float 1.05s ease-out forwards;
+  will-change: transform, opacity;
+}
+
+.click-heart::before,
+.click-heart::after {
+  content: '';
+  position: absolute;
+  width: inherit;
+  height: inherit;
+  border-radius: 50%;
+  background: inherit;
+}
+
+.click-heart::before {
+  top: -5px;
+  left: 0;
+}
+
+.click-heart::after {
+  top: 0;
+  left: -5px;
+}
+
+@keyframes click-heart-float {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(45deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(-70px) scale(1.4) rotate(45deg);
+  }
+}
+
+// ---------------------------------------------------------------
 // Footer over the backdrop
 // ---------------------------------------------------------------
 .footer {

@@ -265,12 +265,13 @@ deploy:
 | `source/_data/post-gate.njk` | 加密文章的解锁表单 |
 | `source/js/a11y.js` | 侧栏按钮键盘操作等无障碍增强 |
 | `source/js/live2d-autoload.js` | Live2D 启动逻辑（本地组件、提示语与模型） |
-| `source/js/pdf-gate.js` | 密码门禁：图书目录与加密文章共用 |
-| `source/js/nemo-player.js` | NEMO FM 播放器：歌单加载、API 回退、错误跳过 |
+| `source/js/pdf-gate.js` | 密码门禁：仅图书目录与加密文章加载 |
+| `source/js/nemo-player.js` | NEMO FM：可见时再加载 APlayer、歌单回退、错误跳过 |
 | `scripts/post-encryption.js` | 构建期文章加密：把正文转为 base64 payload |
 | `scripts/accessibility.js` | 构建期补充侧栏按钮的无障碍名称 |
 | `scripts/busuanzi-compat.js` | 构建期把 Busuanzi 脚本延迟到 DOM 就绪，确保页脚计数能写入 |
-| `source/js/busuanzi-fallback.js` | 主计数不可用时自动切换到 busuanzi.cc 备份 |
+| `source/js/busuanzi.js` | 页脚计数显示，主计数不可用时切换到 busuanzi.cc 备份 |
+| `source/js/clicklove.js` | 点击爱心：CSS 动画、节点自动回收 |
 | `source/lib/aplayer/` | APlayer 静态资源（本地加载，不依赖 CDN） |
 | `source/lib/live2d/` | Live2D 组件、提示语与 6 个本地模型（不依赖 CDN） |
 

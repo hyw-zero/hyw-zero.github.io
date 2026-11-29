@@ -222,6 +222,7 @@ hexo.extend.generator.register('pdf_library', async function () {
         description: config.description,
         comments: false,
         sitemap: false,
+        pdfLibrary: true,
         content: renderGate(renderCatalog(items, baseUrl), items.length)
       }
     },
