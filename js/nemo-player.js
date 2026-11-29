@@ -20,16 +20,52 @@
     'https://api.i-meto.com/meting/api'
   ];
 
+  var APlayerCSS = '/lib/aplayer/APlayer.min.css';
+  var APlayerJS = '/lib/aplayer/APlayer.min.js';
+
   var player = null;
   var loading = false;
+  var assetsPromise = null;
+  var syncFrame = 0;
 
   function setStatus(text, isError) {
     statusEl.textContent = text;
     statusEl.classList.toggle('is-error', !!isError);
     statusEl.setAttribute('title', isError ? '点击重新加载' : text);
-    statusEl.onclick = isError ? function () {
-      load();
-    } : null;
+    statusEl.setAttribute('aria-label', isError ? '音乐源不可用，点击重新加载' : text);
+  }
+
+  function loadResource(url, type) {
+    return new Promise(function (resolve, reject) {
+      var el = document.createElement(type === 'css' ? 'link' : 'script');
+      if (type === 'css') {
+        el.rel = 'stylesheet';
+        el.href = url;
+      } else {
+        el.src = url;
+        el.async = false;
+      }
+      el.onload = function () { resolve(); };
+      el.onerror = function () { reject(new Error('failed: ' + url)); };
+      document.head.appendChild(el);
+    });
+  }
+
+  // APlayer is only needed once the card becomes visible. Loading it lazily
+  // keeps the player's DOM, audio element and playlist out of memory on pages
+  // where the sidebar is never opened.
+  function ensureAssets() {
+    if (window.APlayer) return Promise.resolve();
+    if (!assetsPromise) {
+      assetsPromise = Promise.all([
+        loadResource(APlayerCSS, 'css'),
+        loadResource(APlayerJS, 'js')
+      ]).catch(function (error) {
+        assetsPromise = null;
+        throw error;
+      });
+    }
+    return assetsPromise;
   }
 
   function normalize(items) {
@@ -102,16 +138,56 @@
     }
   }
 
+  function syncListHeight() {
+    var rect = musicEl.getBoundingClientRect();
+    var space = Math.round(window.innerHeight - rect.bottom - 20);
+
+    // On the mobile drawer the close button sits at the bottom-left; stop
+    // the list just above it so the button stays usable.
+    var toggle = document.querySelector('.sidebar-toggle');
+    if (toggle) {
+      var toggleRect = toggle.getBoundingClientRect();
+      if (toggleRect.width && toggleRect.height && toggleRect.top > rect.bottom) {
+        space = Math.min(space, Math.round(toggleRect.top - rect.bottom - 12));
+      }
+    }
+
+    space = Math.max(80, Math.min(220, space));
+
+    // APlayer writes listMaxHeight inline, so keep both the container and the
+    // inner list in sync with the actual space below the card.
+    var list = mount.querySelector('.aplayer-list');
+    if (list) list.style.maxHeight = space + 'px';
+    var ol = mount.querySelector('.aplayer-list ol');
+    if (ol) ol.style.maxHeight = Math.max(0, space - 2) + 'px';
+  }
+
+  function scheduleSync() {
+    if (syncFrame) return;
+    syncFrame = window.requestAnimationFrame(function () {
+      syncFrame = 0;
+      syncListHeight();
+    });
+  }
+
   function init(tracks) {
     if (!window.APlayer) {
       fail();
       return;
     }
 
+    if (player) {
+      try {
+        player.destroy();
+      } catch (e) {}
+      player = null;
+    }
+
     mount.innerHTML = '';
 
+    var instance;
     try {
-      player = new window.APlayer({
+      instance = new window.APlayer({
         container: mount,
         audio: tracks,
         listFolded: true,
@@ -129,8 +205,10 @@
       return;
     }
 
-    // APlayer 1.10 only applies `listFolded` in fixed mode. Fold the
-    // playlist explicitly so the sidebar card stays compact by default.
+    player = instance;
+
+    // APlayer 1.10 only applies `listFolded` in fixed mode. Fold the playlist
+    // explicitly so the sidebar card stays compact by default.
     var list = mount.querySelector('.aplayer-list');
     if (list) list.classList.add('aplayer-list-hide');
     syncListHeight();
@@ -140,23 +218,25 @@
 
     // Some NetEase tracks become unavailable without warning. Skip them
     // automatically instead of leaving the player stuck on an error.
-    player.on('error', function () {
+    instance.on('error', function () {
+      if (player !== instance) return;
       errors += 1;
       if (errors <= 3) {
         window.setTimeout(function () {
+          if (player !== instance) return;
           try {
-            player.skipForward();
+            instance.skipForward();
           } catch (e) {}
         }, 600);
       }
     });
 
-    player.on('play', function () {
+    instance.on('play', function () {
       errors = 0;
       labelControls();
     });
 
-    player.on('volumechange', labelControls);
+    instance.on('volumechange', labelControls);
 
     setStatus(tracks.length + ' 首 · 在线', false);
     loading = false;
@@ -188,24 +268,31 @@
       });
   }
 
-  function load() {
-    if (loading) return;
-    loading = true;
-    setStatus('连接中', false);
-    showLoading();
-
+  function requestFromSources() {
     var index = 0;
 
     function next() {
       if (index >= SOURCES.length) {
-        fail();
-        return;
+        return Promise.reject(new Error('all playlist sources failed'));
       }
-
-      requestPlaylist(SOURCES[index++]).then(init).catch(next);
+      return requestPlaylist(SOURCES[index++]).catch(next);
     }
 
-    next();
+    return next();
+  }
+
+  function load() {
+    if (loading || player) return;
+    loading = true;
+    setStatus('连接中', false);
+    showLoading();
+
+    ensureAssets()
+      .then(requestFromSources)
+      .then(init)
+      .catch(function () {
+        fail();
+      });
   }
 
   // Keep the player at the bottom of the sticky sidebar. The playlist drops
@@ -214,43 +301,19 @@
   var sidebar = document.querySelector('.sidebar');
   if (sidebar) sidebar.appendChild(musicEl);
 
-  function syncListHeight() {
-    var rect = musicEl.getBoundingClientRect();
-    var space = Math.round(window.innerHeight - rect.bottom - 20);
-
-    // On the mobile drawer the close button sits at the bottom-left; stop
-    // the list just above it so the button stays usable.
-    var toggle = document.querySelector('.sidebar-toggle');
-    if (toggle) {
-      var toggleRect = toggle.getBoundingClientRect();
-      if (toggleRect.width && toggleRect.height && toggleRect.top > rect.bottom) {
-        space = Math.min(space, Math.round(toggleRect.top - rect.bottom - 12));
-      }
-    }
-
-    space = Math.max(80, Math.min(220, space));
-
-    // APlayer writes listMaxHeight inline, so keep both the container and the
-    // inner list in sync with the actual space below the card.
-    var list = mount.querySelector('.aplayer-list');
-    if (list) list.style.maxHeight = space + 'px';
-    var ol = mount.querySelector('.aplayer-list ol');
-    if (ol) ol.style.maxHeight = Math.max(0, space - 2) + 'px';
-  }
-
   function listIsOpen() {
     var list = mount.querySelector('.aplayer-list');
     return !!(list && !list.classList.contains('aplayer-list-hide'));
   }
 
-  window.addEventListener('resize', syncListHeight);
+  window.addEventListener('resize', scheduleSync, { passive: true });
   window.addEventListener('scroll', function () {
-    if (listIsOpen()) syncListHeight();
+    if (listIsOpen()) scheduleSync();
   }, { passive: true });
 
   mount.addEventListener('click', function (event) {
     var target = event.target;
-    if (target && target.closest && target.closest('.aplayer-icon-menu')) syncListHeight();
+    if (target && target.closest && target.closest('.aplayer-icon-menu')) scheduleSync();
   }, true);
 
   function closePlaylist() {
@@ -269,13 +332,37 @@
     if (event.key === 'Escape') closePlaylist();
   });
 
-  function scheduleLoad() {
+  statusEl.addEventListener('click', function () {
+    if (!player) load();
+  });
+
+  function idleLoad() {
     if ('requestIdleCallback' in window) {
-      window.requestIdleCallback(load, { timeout: 1800 });
+      window.requestIdleCallback(load, { timeout: 1200 });
     } else {
-      window.setTimeout(load, 1000);
+      window.setTimeout(load, 300);
     }
   }
 
-  scheduleLoad();
+  function whenVisible(callback) {
+    if (!('IntersectionObserver' in window)) {
+      callback();
+      return;
+    }
+
+    var observer = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i += 1) {
+        if (!entries[i].isIntersecting) continue;
+        observer.disconnect();
+        callback();
+        return;
+      }
+    }, { rootMargin: '120px 0px' });
+
+    observer.observe(musicEl);
+  }
+
+  // On desktop the card is visible immediately; on mobile it loads only after
+  // the sidebar drawer is opened.
+  whenVisible(idleLoad);
 })();
