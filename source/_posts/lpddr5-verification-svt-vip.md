@@ -208,7 +208,7 @@ tRCD 也有版本差异。ACT 是 2 个 CK 的命令，LPDDR5X 在某些 MR8 模
 
 ### 5.1 ACT 到底做了什么
 
-每个 Bank 内部是一张行、列组成的存储阵列。行地址选中的一整行（BG/16B 模式下通常是 1 KB）会被读入 Sense Amplifier，这个过程叫“激活”或“开行”。开行之后，Bank 进入 Active 状态，后续的 RD/WR 只需要给列地址，就能在已经打开的页里读写。直到发 PRE 把这一行写回阵列，Bank 才回到 Idle。
+每个 Bank 内部是一张行、列组成的存储阵列。行地址选中的一整行（每个 Bank 通常是 1 KB，由 64 列 × 128 bit 组成）会被读入 Sense Amplifier，这个过程叫“激活”或“开行”。BG/16B 模式一次访问会同时激活 2 个 Bank，所以从接口看页大小是 2 KB；8B 模式一次激活 4 个 Bank，页大小是 4 KB。开行之后，Bank 进入 Active 状态，后续的 RD/WR 只需要给列地址，就能在已经打开的页里读写。直到发 PRE 把这一行写回阵列，Bank 才回到 Idle。
 
 ACT 命令在 CA 上是 2 个 CK：第一个 CK 的 CS 为高，第二个 CK 的 CS 为低，CA[6:0] 在上升沿和下降沿共同拼出命令、Bank Group、Bank 和行地址。看波形时不要只盯着一个上升沿，否则很容易把 ACT-1 和 ACT-2 拆成两条命令。
 
@@ -555,7 +555,7 @@ LPDDR5 的上电初始化是验证中最容易“看起来跑通、实际上没�
 | ZQ 校准 | 校准输出阻抗和 ODT | ZQC/MPC、MR | 信号幅值不对、眼图差 |
 | CBT | 校准 CA/CS 的采样窗口和 Vref(CA) | MR13、MR16、MRW | 命令错、MR 读写不稳定 |
 | WCK2CK leveling | 对齐 WCK 与 CK | MR18 OP[6]、CAS | 第一次读写就错、WCK 相位偏 |
-| DCA/DCM | 校准 WCK 占空比 | MR26 | RDQS 质量差、读写窗口偏移 |
+| DCA/DCM | 校准 WCK 占空比 | MR26（DCM）、DCA 寄存器随器件 | RDQS 质量差、读写窗口偏移 |
 | Read gate | 确定 PHY 何时开始采样 RDQS | MR46、MR10 | 读数据前几拍丢失 |
 | Read DQ | 校准每 bit 的读延迟和 Vref(DQ) | MR20、MR31~MR34、RDC | 读眼图不居中、偶发位错 |
 | WCK-DQ/Write DQ | 校准 WCK 与 DQ 的写时序 | WFF/RFF、MR | 写数据偶发错、边界失败 |
@@ -578,7 +578,7 @@ ZQ 校准决定 DRAM 的输出阻抗和终端电阻。LPDDR5 除了上电时的 
 - 后台校准会不会和正常读写、刷新冲突。
 - 多 Rank、多通道时，每个 die 的 ZQ 是否独立校准。
 
-在 ZQ 之后、CBT 之前，控制器通常会写一大批模式寄存器：读/写延迟、preamble/postamble、ODT、DBI、Link ECC、刷新速率、Bank 模式、x8/x16、FSP 等。验证环境里不要只检查“MRW 发出去了”，还要用 MRR 回读关键寄存器，确认 VIP 和 DUT 对同一组配置的理解一致。特别是 MR3（Bank 模式、WL set）、MR8（x8/x16、WCK 比例相关）、MR13/MR16（CBT）、MR18（WCK2CK）、MR26（DCA/DCM、RDQS）这些寄存器，一旦有一边写错，后面的训练和读写都会跟着错。
+在 ZQ 之后、CBT 之前，控制器通常会写一大批模式寄存器：读/写延迟、preamble/postamble、ODT、DBI、Link ECC、刷新速率、Bank 模式、x8/x16、FSP 等。验证环境里不要只检查“MRW 发出去了”，还要用 MRR 回读关键寄存器，确认 VIP 和 DUT 对同一组配置的理解一致。特别是 MR3（Bank 模式、WL set）、MR8（SDRAM 类型、x8/x16 相关）、MR13/MR16（CBT）、MR18（WCK:CK 比例、WCK2CK leveling）、MR26（DCM 结果、RDQS 训练）这些寄存器，一旦有一边写错，后面的训练和读写都会跟着错。
 
 ### 7.3 CBT：命令总线训练
 
@@ -637,7 +637,7 @@ WCK2CK 的错误经常表现为“第一次读写错、后面正常”或者“�
 
 1. 把 FSP 切到最高频，等待 WCK 稳定翻转。
 2. 发 MRW 启动 DCM，等待 tDCMM 让 DRAM 完成测量。
-3. 通过 MR26 的 DCM Flip 位读取测量结果，必要时多次翻转取最新值。
+3. 通过 MR26 OP[1]（DCM Flip）读取测量结果，必要时多次翻转取最新值；DCA 的调整寄存器随器件版本不同（部分器件用 MR30），以手册为准。
 4. 根据结果调整 DCA，再次测量，直到占空比落在目标范围。
 5. 调整完成后重新做一次 WCK2CK leveling，因为 DCA 会改变 WCK 的延迟。
 
