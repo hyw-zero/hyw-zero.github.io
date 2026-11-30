@@ -247,7 +247,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2026/11/30/lpddr5-verification-svt-vip/" class="post-title-link" itemprop="url">LPDDR5 验证入门与 Synopsys SVT VIP 基本用法</a>
+          <a href="/2026/11/30/lpddr5-verification-svt-vip/" class="post-title-link" itemprop="url">LPDDR5 验证入门：开行、读写、训练与 Synopsys SVT VIP 用法</a>
         </h2>
 
         <div class="post-meta-container">
@@ -277,18 +277,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>8.2k</span>
+      <span>19k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>30 分钟</span>
+      <span>1:08</span>
     </span>
 </div>
 
-            <div class="post-description">从 LPDDR5 的通道结构、命令时序、初始化训练和低功耗特性出发，逐步搭建一个基于 Synopsys SVT VIP 的 UVM 验证环境。</div>
+            <div class="post-description">从 Bank 状态机、开行/关行、读写时序和训练流程出发，结合 Synopsys SVT VIP 搭建可调试、可收敛的 LPDDR5 UVM 验证环境。</div>
         </div>
       </header>
 
@@ -298,6 +298,7 @@
     <div class="post-body" itemprop="articleBody">
           <p>LPDDR5 是移动端、车载和边缘计算芯片里非常常见的一类外存接口。它的单引脚速率从 LPDDR4X 的 4266 Mbps 提升到 6400 Mbps，同时又增加了 WCK 独立数据时钟、链路 ECC、Bank Group、深度睡眠、Data Copy 等新特性。对做数字验证的人来说，LPDDR5 的难点并不只是“命令更多了”，而是协议、时序、训练、低功耗状态和 PHY 边界交织在一起：很多问题在单纯的总线事务层面看不出来，必须结合初始化流程、WCK 同步、刷新和电源状态一起分析。</p>
 <p>这篇文章面向已经了解 SystemVerilog 和 UVM 基本概念、但还没有完整做过 LPDDR5 验证的读者。内容分为两部分：前半部分梳理 LPDDR5 的协议要点，后半部分介绍 Synopsys SVT VIP 的典型集成方式、配置方法、常用调试手段和测试用例设计。本文以 JEDEC JESD209-5C 和常见的 SVT LPDDR VIP 版本为背景；不同 VIP 版本的类名、字段和端口可能略有差异，实际使用时请以安装目录下的 class reference、example 和 release note 为准。</p>
+<p>这次整理把协议部分拆得更细：先从 ACT&#x2F;PRE 讲清 Bank 状态机和“开行”到底做了什么，再沿着 RD&#x2F;WR 走一遍 DQ、DMI、RDQS 的数据路径、延迟和方向切换，最后把 CBT、WCK2CK leveling、DCA&#x2F;DCM、Read gate、Read&#x2F;Write DQ 训练串起来。这样再看 VIP 的配置和波形，就不会只停留在“能跑通”的层面，而是能判断“哪一步没做对”。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2026/11/30/lpddr5-verification-svt-vip/#more" rel="contents">
@@ -1281,13 +1282,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">169k</span>
+    <span title="站点总字数">179k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">10:14</span>
+    <span title="站点阅读时长">10:52</span>
   </span>
 </div>
 <div class="busuanzi-count">
