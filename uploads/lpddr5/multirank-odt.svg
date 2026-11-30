@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 多 Rank 读写与 ODT 冲突</title>
+<desc id="desc">Rank0 写、Rank1 读时，CS、ODT、NT-ODT 和 DQ 方向必须严格错开，否则会出现总线争用。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m3{font:700 11px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.box6{fill:#f0f4f8;stroke:#486581;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="620"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 多 Rank 读写与 ODT 冲突</text><text class="sub" x="40" y="72" text-anchor="start">多 Rank 共享 DQ：写 Rank0 时 Rank0 ODT 打开；读 Rank1 时 Rank0 的写 ODT 必须关闭，否则两个驱动器打架。</text><path d="M160 158 L160 120 L180 120 L180 158 L200 158 L200 120 L220 120 L220 158 L240 158 L240 120 L260 120 L260 158 L280 158 L280 120 L300 120 L300 158 L320 158 L320 120 L340 120 L340 158 L360 158 L360 120 L380 120 L380 158 L400 158 L400 120 L420 120 L420 158 L440 158 L440 120 L460 120 L460 158 L480 158 L480 120 L500 120 L500 158 L520 158 L520 120 L540 120 L540 158 L560 158 L560 120 L580 120 L580 158 L600 158 L600 120 L620 120 L620 158 L640 158 L640 120 L660 120 L660 158 L680 158 L680 120 L700 120 L700 158 L720 158 L720 120 L740 120 L740 158 L760 158 L760 120 L780 120 L780 158 L800 158 L800 120 L820 120 L820 158 L840 158 L840 120 L860 120 L860 158 L880 158 L880 120 L900 120 L900 158 L920 158 L920 120 L940 120 L940 158 L960 158 L960 120 L980 120 L980 158 L1000 158 L1000 120 L1020 120 L1020 158 L1040 158 L1040 120 L1060 120 L1060 158 L1080 158" fill="none" stroke="#2c5282" stroke-width="2"/><text class="m" x="24" y="144" text-anchor="start">CK</text><text class="m" x="24" y="212" text-anchor="start">CS0</text><text class="m" x="24" y="274" text-anchor="start">CS1</text><text class="m" x="24" y="366" text-anchor="start">DQ</text><text class="m" x="24" y="466" text-anchor="start">ODT0</text><text class="m" x="24" y="548" text-anchor="start">ODT1</text><path d="M240 222 L240 190 L320 190 L320 222" fill="none" stroke="#2f855a" stroke-width="2.5"/><path d="M560 284 L560 252 L640 252 L640 284" fill="none" stroke="#2f855a" stroke-width="2.5"/><path d="M840 222 L840 190 L920 190 L920 222" fill="none" stroke="#2f855a" stroke-width="2.5"/><rect class="box2" x="280" y="330" width="120" height="62" rx="6"/><text class="m" x="340" y="357" text-anchor="middle">Rank0 写</text><text class="s" x="340" y="378" text-anchor="middle">BL16</text><rect class="box4" x="600" y="330" width="120" height="62" rx="6"/><text class="m" x="660" y="357" text-anchor="middle">Rank1 读</text><text class="s" x="660" y="378" text-anchor="middle">BL16</text><rect class="box2" x="880" y="330" width="120" height="62" rx="6"/><text class="m" x="940" y="357" text-anchor="middle">Rank0 写</text><text class="s" x="940" y="378" text-anchor="middle">BL16</text><line class="grid" x1="160" y1="482" x2="1040" y2="482"/><line class="grid" x1="160" y1="564" x2="1040" y2="564"/><path d="M200 482 L200 440 L440 440 L440 482" fill="#f0fff4" stroke="#2f855a" stroke-width="2"/><text class="s" x="320" y="468" text-anchor="middle">Rank0 写 ODT 开</text><path d="M560 482 L560 440 L760 440 L760 482" fill="#fff5f5" stroke="#c53030" stroke-width="2"/><text class="s" x="660" y="468" text-anchor="middle">✗ 写 ODT 未关</text><path d="M840 482 L840 440 L1000 440 L1000 482" fill="#f0fff4" stroke="#2f855a" stroke-width="2"/><text class="s" x="920" y="468" text-anchor="middle">开</text><path d="M560 564 L560 522 L760 522 L760 564" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="2"/><text class="s" x="660" y="550" text-anchor="middle">Rank1 端接</text><path d="M800 564 L800 522 L880 522 L880 564" fill="#fffaf0" stroke="#b7791f" stroke-width="2"/><text class="s" x="840" y="550" text-anchor="middle">NT-ODT</text><path class="ag" d="M400 312 H560" marker-end="url(#g)"/><text class="ok" x="480" y="303" text-anchor="middle">tWTR / 总线周转</text><path class="ag" d="M760 312 H840" marker-end="url(#g)"/><text class="ok" x="800" y="303" text-anchor="middle">tRTW</text><text class="err" x="660" y="430" text-anchor="middle">✗ Rank1 读期间写 ODT 仍开</text><text class="n" x="40" y="596" text-anchor="start">典型错误：Rank0 的写 ODT 在 Rank1 读期间没有关闭，或 NT-ODT 打开过晚；波形上 DQ 幅度被拉低、眼图闭合，功能仿真可能表现为随机位错。</text></svg>

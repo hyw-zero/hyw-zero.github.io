@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 地址层级与 Bank 模式译码</title>
+<desc id="desc">Channel、Rank、Bank Group、Bank、Row、Column 的层级，以及 BG/16B/8B 三种模式下地址位的不同拆分。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="620"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 地址层级与 Bank 模式译码</text><text class="sub" x="40" y="72" text-anchor="start">同一组地址位，在 BG / 16B / 8B 模式下译码不同；VIP 与 DUT 必须使用同一模式。</text><rect class="box" x="50" y="120" width="150" height="64" rx="10"/><text class="t2" x="125" y="150" text-anchor="middle">Channel</text><text class="s" x="125" y="171" text-anchor="middle">DQ[15:0]</text><path class="arrow" d="M200 152 H236" marker-end="url(#a)"/><rect class="box" x="240" y="120" width="120" height="64" rx="10"/><text class="t2" x="300" y="150" text-anchor="middle">Rank</text><text class="s" x="300" y="171" text-anchor="middle">CS</text><path class="arrow" d="M360 152 H396" marker-end="url(#a)"/><rect class="box2" x="400" y="120" width="130" height="64" rx="10"/><text class="t2" x="465" y="150" text-anchor="middle">Bank Group</text><text class="s" x="465" y="171" text-anchor="middle">BG[1:0]</text><path class="arrow" d="M530 152 H566" marker-end="url(#a)"/><rect class="box" x="570" y="120" width="120" height="64" rx="10"/><text class="t2" x="630" y="150" text-anchor="middle">Bank</text><text class="s" x="630" y="171" text-anchor="middle">BA[1:0]</text><path class="arrow" d="M690 152 H726" marker-end="url(#a)"/><rect class="box" x="730" y="120" width="150" height="64" rx="10"/><text class="t2" x="805" y="150" text-anchor="middle">Row</text><text class="s" x="805" y="171" text-anchor="middle">R[..]</text><path class="arrow" d="M880 152 H916" marker-end="url(#a)"/><rect class="box3" x="920" y="120" width="130" height="64" rx="10"/><text class="t2" x="985" y="150" text-anchor="middle">Column</text><text class="s" x="985" y="171" text-anchor="middle">C[5:0]+B[3:0]</text><text class="t2" x="50" y="242" text-anchor="start">BG Mode（>3200 Mbps）</text><rect class="box2" x="50" y="250" width="120" height="52" rx="6"/><text class="m" x="110" y="282" text-anchor="middle">BG[1:0]</text><rect class="box4" x="170" y="250" width="120" height="52" rx="6"/><text class="m" x="230" y="282" text-anchor="middle">BA[1:0]</text><rect class="box" x="290" y="250" width="400" height="52" rx="6"/><text class="m" x="490" y="282" text-anchor="middle">Row</text><rect class="box" x="690" y="250" width="250" height="52" rx="6"/><text class="m" x="815" y="282" text-anchor="middle">Column</text><rect class="box3" x="940" y="250" width="110" height="52" rx="6"/><text class="m" x="995" y="282" text-anchor="middle">Burst</text><text class="t2" x="50" y="352" text-anchor="start">16B Mode（≤3200 Mbps）</text><rect class="box4" x="50" y="360" width="180" height="52" rx="6"/><text class="m" x="140" y="392" text-anchor="middle">BA[3:0]</text><rect class="box" x="230" y="360" width="440" height="52" rx="6"/><text class="m" x="450" y="392" text-anchor="middle">Row</text><rect class="box" x="670" y="360" width="260" height="52" rx="6"/><text class="m" x="800" y="392" text-anchor="middle">Column</text><rect class="box3" x="930" y="360" width="120" height="52" rx="6"/><text class="m" x="990" y="392" text-anchor="middle">Burst</text><text class="t2" x="50" y="462" text-anchor="start">8B Mode（全速率，BL32）</text><rect class="box4" x="50" y="470" width="140" height="52" rx="6"/><text class="m" x="120" y="502" text-anchor="middle">BA[2:0]</text><rect class="box" x="190" y="470" width="470" height="52" rx="6"/><text class="m" x="425" y="502" text-anchor="middle">Row</text><rect class="box" x="660" y="470" width="270" height="52" rx="6"/><text class="m" x="795" y="502" text-anchor="middle">Column</text><rect class="box3" x="930" y="470" width="120" height="52" rx="6"/><text class="m" x="990" y="502" text-anchor="middle">Burst</text><text class="n" x="40" y="576" text-anchor="start">x8 byte mode 下页大小减半、行地址增加；模式配错最典型的现象是“地址别名”：DUT 以为在访问 Bank 8，VIP 却映射到 Bank 0。</text><text class="n" x="40" y="600" text-anchor="start">8B 模式没有 Bank Group，16B 模式没有 BG；BG 模式才有 BG[1:0]，且同组/跨组时序不同。</text></svg>

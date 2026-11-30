@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" width="1100" height="720" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 异常定位流程</title>
+<desc id="desc">从现象到检查项再到根因的排查顺序：先看第一条错误，再证明配置一致，最后才怀疑 VIP 或 RTL。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="720"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 异常定位流程</text><text class="sub" x="40" y="72" text-anchor="start">先看第一条错误，再看级联错误；先证明配置一致，再怀疑模型。</text><rect class="box2" x="50" y="110" width="300" height="50" rx="10"/><text class="t2" x="200" y="141" text-anchor="middle">现象</text><rect class="box3" x="400" y="110" width="300" height="50" rx="10"/><text class="t2" x="550" y="141" text-anchor="middle">先检查</text><rect class="box4" x="750" y="110" width="300" height="50" rx="10"/><text class="t2" x="900" y="141" text-anchor="middle">常见根因</text><rect class="panel" x="50" y="200" width="300" height="58" rx="8"/><text class="t2" x="200" y="235" text-anchor="middle">读数据错</text><rect class="panel" x="400" y="200" width="300" height="58" rx="8"/><text class="t2" x="550" y="235" text-anchor="middle">地址映射 / Bank 模式</text><rect class="panel" x="750" y="200" width="300" height="58" rx="8"/><text class="t2" x="900" y="235" text-anchor="middle">配置错</text><path class="arrow" d="M350 229 H400" marker-end="url(#a)"/><path class="arrow" d="M700 229 H750" marker-end="url(#a)"/><rect class="panel" x="50" y="290" width="300" height="58" rx="8"/><text class="t2" x="200" y="325" text-anchor="middle">协议 / 时序违例</text><rect class="panel" x="400" y="290" width="300" height="58" rx="8"/><text class="t2" x="550" y="325" text-anchor="middle">Bank 状态 / AP / 刷新</text><rect class="panel" x="750" y="290" width="300" height="58" rx="8"/><text class="t2" x="900" y="325" text-anchor="middle">激励或 checker 错</text><path class="arrow" d="M350 319 H400" marker-end="url(#a)"/><path class="arrow" d="M700 319 H750" marker-end="url(#a)"/><rect class="panel" x="50" y="380" width="300" height="58" rx="8"/><text class="t2" x="200" y="415" text-anchor="middle">训练失败 / 超时</text><rect class="panel" x="400" y="380" width="300" height="58" rx="8"/><text class="t2" x="550" y="415" text-anchor="middle">训练序列 / FSP / Vref</text><rect class="panel" x="750" y="380" width="300" height="58" rx="8"/><text class="t2" x="900" y="415" text-anchor="middle">配置或模型差异</text><path class="arrow" d="M350 409 H400" marker-end="url(#a)"/><path class="arrow" d="M700 409 H750" marker-end="url(#a)"/><rect class="panel" x="50" y="470" width="300" height="58" rx="8"/><text class="t2" x="200" y="505" text-anchor="middle">低功耗退出失败</text><rect class="panel" x="400" y="470" width="300" height="58" rx="8"/><text class="t2" x="550" y="505" text-anchor="middle">时钟 / 刷新 / 恢复序列</text><rect class="panel" x="750" y="470" width="300" height="58" rx="8"/><text class="t2" x="900" y="505" text-anchor="middle">真实 RTL bug</text><path class="arrow" d="M350 499 H400" marker-end="url(#a)"/><path class="arrow" d="M700 499 H750" marker-end="url(#a)"/><rect class="panel" x="50" y="560" width="300" height="58" rx="8"/><text class="t2" x="200" y="595" text-anchor="middle">性能不达标</text><rect class="panel" x="400" y="560" width="300" height="58" rx="8"/><text class="t2" x="550" y="595" text-anchor="middle">ODT / 仲裁 / 行命中率</text><rect class="panel" x="750" y="560" width="300" height="58" rx="8"/><text class="t2" x="900" y="595" text-anchor="middle">场景未覆盖</text><path class="arrow" d="M350 589 H400" marker-end="url(#a)"/><path class="arrow" d="M700 589 H750" marker-end="url(#a)"/><rect class="panel" x="40" y="650" width="1020" height="52" rx="8"/><text class="n" x="58" y="674" text-anchor="start">顺序：复现 → 看第一条错误 → 对齐 part number/MR/时序 → 查地址映射和 Bank 状态 → 查 DBI/ECC/训练 → 最后才怀疑 VIP 或 RTL。</text><text class="n" x="58" y="694" text-anchor="start">不要用“多等几拍”掩盖问题；也不要在 bypass 初始化下跑完所有回归。</text></svg>

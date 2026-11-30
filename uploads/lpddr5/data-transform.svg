@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 数据在总线上的变换：DBI、Mask 与 Link ECC</title>
+<desc id="desc">同一条逻辑写，打开 DBI/Mask/ECC 后，DQ、DMI、RDQS_t 上的波形完全不同。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="660"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 数据在总线上的变换：DBI、Mask 与 Link ECC</text><text class="sub" x="40" y="72" text-anchor="start">scoreboard 应该在事务层比较逻辑数据；直接比较 DQ/DMI/RDQS_t 引脚，打开任一特性都会误判。</text><rect class="box2" x="50" y="110" width="280" height="60" rx="10"/><text class="t2" x="190" y="136" text-anchor="middle">逻辑事务层</text><text class="s" x="190" y="157" text-anchor="middle">scoreboard 在这里比较</text><rect class="box3" x="400" y="110" width="300" height="60" rx="10"/><text class="t2" x="550" y="136" text-anchor="middle">总线变换层</text><text class="s" x="550" y="157" text-anchor="middle">DBI / Mask / ECC</text><rect class="box4" x="770" y="110" width="280" height="60" rx="10"/><text class="t2" x="910" y="136" text-anchor="middle">引脚层</text><text class="s" x="910" y="157" text-anchor="middle">只做协议/时序检查</text><rect class="panel" x="50" y="230" width="280" height="82" rx="8"/><text class="t2" x="64" y="254" text-anchor="start">地址 / 长度 / 数据</text><text class="m2" x="64" y="278" text-anchor="start">addr=0x1000 len=16</text><text class="s" x="64" y="298" text-anchor="start">逻辑数据 0x6B</text><rect class="panel" x="400" y="230" width="300" height="82" rx="8"/><text class="t2" x="414" y="254" text-anchor="start">DBI 编码</text><text class="m2" x="414" y="278" text-anchor="start">0x6B → 0x94, DMI=1</text><text class="s" x="414" y="298" text-anchor="start">1 的个数多则按位取反</text><rect class="panel" x="400" y="340" width="300" height="82" rx="8"/><text class="t2" x="414" y="364" text-anchor="start">Mask（MWR）</text><text class="m2" x="414" y="388" text-anchor="start">DMI=1 → 屏蔽该字节</text><text class="s" x="414" y="408" text-anchor="start">未屏蔽字节保持原值</text><rect class="panel" x="400" y="450" width="300" height="82" rx="8"/><text class="t2" x="414" y="474" text-anchor="start">Link ECC</text><text class="m2" x="414" y="498" text-anchor="start">RDQS_t = parity</text><text class="s" x="414" y="518" text-anchor="start">写方向 parity 引脚</text><rect class="panel" x="770" y="230" width="280" height="82" rx="8"/><text class="t2" x="784" y="254" text-anchor="start">DQ[15:0]</text><text class="m2" x="784" y="278" text-anchor="start">实际数据/翻转后的数据</text><rect class="panel" x="770" y="340" width="280" height="82" rx="8"/><text class="t2" x="784" y="364" text-anchor="start">DMI</text><text class="m2" x="784" y="388" text-anchor="start">Mask 或 DBI 指示</text><rect class="panel" x="770" y="450" width="280" height="82" rx="8"/><text class="t2" x="784" y="474" text-anchor="start">RDQS_t</text><text class="m2" x="784" y="498" text-anchor="start">Link ECC parity</text><path class="arrow" d="M330 271 H400" marker-end="url(#a)"/><path class="arrow" d="M700 271 H770" marker-end="url(#a)"/><path class="arrow" d="M330 271 C360 300 370 380 400 380" marker-end="url(#a)"/><path class="arrow" d="M330 271 C360 410 370 490 400 490" marker-end="url(#a)"/><text class="n" x="50" y="580" text-anchor="start">读方向反过来：DRAM 可能在 DQ 上返回翻转数据，用 DMI 指示 DBI，或在 RDQS_t 上给 parity；VIP monitor 会还原成事务。</text><text class="n" x="50" y="604" text-anchor="start">如果 VIP 没有还原，scoreboard 要按 MR 配置自己解码；否则正常 DBI/ECC 会被报成数据错。</text><text class="n" x="50" y="628" text-anchor="start">调试建议：同时看逻辑事务、后门内存和引脚波形；三层一致，才能排除“是没写进去，还是读出来错了”。</text></svg>

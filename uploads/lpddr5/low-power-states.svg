@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 720" width="1100" height="720" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 低功耗状态与刷新插入</title>
+<desc id="desc">Power-Down、Self-Refresh、Deep Sleep 的进入/退出，以及刷新对正常读写的影响。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="720"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 低功耗状态与刷新插入</text><text class="sub" x="40" y="72" text-anchor="start">低功耗不是“关掉时钟”这么简单：退出要等 tXP/tXSR，还可能丢失行状态、需要重新同步或训练。</text><rect class="box2" x="50" y="120" width="190" height="84" rx="12"/><text class="t2" x="145" y="154" text-anchor="middle">Active / Idle</text><text class="s" x="145" y="178" text-anchor="middle">正常读写 / 空闲</text><rect class="box3" x="320" y="120" width="190" height="84" rx="12"/><text class="t2" x="415" y="154" text-anchor="middle">Power-Down</text><text class="s" x="415" y="178" text-anchor="middle">PDE / PDX</text><rect class="box4" x="590" y="120" width="190" height="84" rx="12"/><text class="t2" x="685" y="154" text-anchor="middle">Self-Refresh</text><text class="s" x="685" y="178" text-anchor="middle">SRE / SRX</text><rect class="box" x="860" y="120" width="190" height="84" rx="12"/><text class="t2" x="955" y="154" text-anchor="middle">Deep Sleep</text><text class="s" x="955" y="178" text-anchor="middle">DSM</text><path class="arrow" d="M240 162 H312" marker-end="url(#a)"/><text class="m" x="276" y="150" text-anchor="middle">PDE</text><path class="arrow" d="M510 162 H582" marker-end="url(#a)"/><text class="m" x="546" y="150" text-anchor="middle">SRE</text><path class="arrow" d="M780 162 H852" marker-end="url(#a)"/><text class="m" x="816" y="150" text-anchor="middle">DSM</text><path class="arrow" d="M415 204 V235 H180 V212" marker-end="url(#a)"/><text class="m" x="300" y="229" text-anchor="middle">PDX + tXP</text><path class="arrow" d="M685 204 V265 H145 V212" marker-end="url(#a)"/><text class="m" x="400" y="259" text-anchor="middle">SRX + tXSR</text><path class="arrow" d="M955 204 V300 H110 V212" marker-end="url(#a)"/><text class="m" x="520" y="294" text-anchor="middle">DSM exit</text><text class="n" x="50" y="345" text-anchor="start">退出后的第一件事：确认 WCK 是否重新同步、DQ ODT/Vref 是否恢复、是否需要重新训练。</text><text class="n" x="50" y="369" text-anchor="start">Active 掉电会丢失开行状态；Self-Refresh 退出后通常要重新 ACT，不能假设行还开着。</text><rect class="panel" x="40" y="400" width="1020" height="280" rx="12"/><text class="t2" x="60" y="432" text-anchor="start">刷新插入：REF 不是背景噪声</text><rect class="box2" x="60" y="470" width="180" height="64" rx="8"/><text class="m" x="150" y="508" text-anchor="middle">正常读写</text><rect class="box3" x="260" y="470" width="120" height="64" rx="8"/><text class="m" x="320" y="508" text-anchor="middle">RFM 预警</text><path class="arrow" d="M240 502 H256" marker-end="url(#a)"/><rect class="bad" x="400" y="470" width="150" height="64" rx="8"/><text class="m" x="475" y="508" text-anchor="middle">REF 插入</text><path class="arrow" d="M380 502 H396" marker-end="url(#a)"/><rect class="box" x="570" y="470" width="180" height="64" rx="8"/><text class="m" x="660" y="508" text-anchor="middle">tRFC 阻塞</text><path class="arrow" d="M550 502 H566" marker-end="url(#a)"/><rect class="box4" x="770" y="470" width="250" height="64" rx="8"/><text class="m" x="895" y="508" text-anchor="middle">恢复 / 重新 ACT</text><path class="arrow" d="M750 502 H766" marker-end="url(#a)"/><rect x="570" y="460" width="180" height="84" fill="none" stroke="#c53030" stroke-width="2" stroke-dasharray="6 4"/><text class="err" x="660" y="560" text-anchor="middle">这段时间禁止 RD/WR/PRE</text><text class="n" x="60" y="600" text-anchor="start">刷新会阻塞命令、改变 Bank 状态；RFM 还会提前占用带宽。验证时不能只在最后补一次 REF。</text><text class="n" x="60" y="624" text-anchor="start">重点场景：高负载下刷新插入、刷新前后访问同一 Bank、RFM 与低功耗请求竞争、刷新期间错误注入。</text><text class="n" x="60" y="648" text-anchor="start">检查：tRFC/tREFI 是否按温度档更新；刷新后是否需要重新 ACT；RFM 是否被静默丢弃。</text></svg>
