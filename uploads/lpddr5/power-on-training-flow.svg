@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1320" width="980" height="1320" role="img" aria-labelledby="title desc">
+  <title id="title">LPDDR5 上电初始化与训练流程</title>
+  <desc id="desc">从上电复位、ZQ、模式寄存器、CBT、WCK2CK、DCA/DCM、Read gate、Read DQ、Write DQ、RDQS/parity 到正常 ACT/RD/WR/PRE 的流程。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f7fafc; }
+      .title { font: 700 24px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #102a43; }
+      .sub { font: 14px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #486581; }
+      .box { fill: #ffffff; stroke: #2c7a7b; stroke-width: 2; rx: 10; }
+      .box2 { fill: #e6fffa; stroke: #2c7a7b; stroke-width: 2; rx: 10; }
+      .box3 { fill: #fffaf0; stroke: #b7791f; stroke-width: 2; rx: 10; }
+      .box4 { fill: #ebf8ff; stroke: #2b6cb0; stroke-width: 2; rx: 10; }
+      .st { font: 700 17px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #102a43; }
+      .small { font: 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #486581; }
+      .cmd { font: 700 12.5px "Consolas", "Microsoft YaHei", monospace; fill: #1a365d; }
+      .note { font: 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #334e68; }
+      .arrow { stroke: #2c5282; stroke-width: 2.2; fill: none; }
+      .arrow2 { stroke: #b7791f; stroke-width: 2; fill: none; stroke-dasharray: 7 5; }
+    </style>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+  </defs>
+
+  <rect class="bg" width="980" height="1320"/>
+  <text class="title" x="40" y="44">LPDDR5 上电初始化与训练流程</text>
+  <text class="sub" x="40" y="70">顺序是“命令 → 时钟 → 数据 → 补偿”；不同控制器可能交换个别阶段，以 part number 和 VIP release note 为准。</text>
+
+  <!-- spine boxes -->
+  <rect class="box" x="90" y="105" width="560" height="66"/>
+  <text class="st" x="112" y="132">1. 上电、RESET_n、CK 稳定</text>
+  <text class="small" x="112" y="154">电源斜率、复位宽度、CK/WCK 初始电平；此时 DRAM 还不能正常读写。</text>
+
+  <rect class="box" x="90" y="205" width="560" height="66"/>
+  <text class="st" x="112" y="232">2. ZQ 校准</text>
+  <text class="small" x="112" y="254">ZQC / MPC；校准输出阻抗与 ODT，检查 tZQ 和后台校准。</text>
+
+  <rect class="box" x="90" y="305" width="560" height="66"/>
+  <text class="st" x="112" y="332">3. MRW 基线配置 + MRR 回读</text>
+  <text class="small" x="112" y="354">MR3 Bank 模式、MR8 x8/x16、延迟、ODT、DBI、Link ECC、刷新速率。</text>
+
+  <rect class="box2" x="90" y="405" width="560" height="74"/>
+  <text class="st" x="112" y="432">4. CBT：命令总线训练</text>
+  <text class="small" x="112" y="452">MR13 OP[6] 选 Mode 1/2；MR16 OP[5:4] 按 FSP 使能；DQ[7] 握手，DQ[6:0] 回传。</text>
+  <text class="cmd" x="112" y="470">Mode 2 额外用 DMI[0] 上升沿更新 Vref(CA)</text>
+
+  <rect class="box2" x="90" y="515" width="560" height="66"/>
+  <text class="st" x="112" y="542">5. WCK2CK leveling</text>
+  <text class="small" x="112" y="564">MR18 OP[6]=1；WCK:CK 固定 2:1；tWLMRD + tWCKTGGL；DQ 反馈早/晚。</text>
+
+  <rect class="box2" x="90" y="615" width="560" height="66"/>
+  <text class="st" x="112" y="642">6. DCA / DCM + 重新 WCK2CK</text>
+  <text class="small" x="112" y="664">MR26 测 WCK 占空比、调 DCA；调完必须重做一次 WCK2CK leveling。</text>
+
+  <rect class="box2" x="90" y="715" width="560" height="66"/>
+  <text class="st" x="112" y="742">7. Read gate / RDQS 训练</text>
+  <text class="small" x="112" y="764">RDQS toggle（MR46 OP[1]）或 Enhanced RDQS（MR46 OP[0]）；确定 PHY 采样窗口。</text>
+
+  <rect class="box2" x="90" y="815" width="560" height="66"/>
+  <text class="st" x="112" y="842">8. Read DQ 训练</text>
+  <text class="small" x="112" y="864">MR31~MR34 图案、MR20 pattern mode、RDC 命令；逐 bit 调延迟和 Vref(DQ)。</text>
+
+  <rect class="box2" x="90" y="915" width="560" height="66"/>
+  <text class="st" x="112" y="942">9. WCK-DQ / Write DQ 训练</text>
+  <text class="small" x="112" y="964">WFF/RFF（8 × BL16）或写图案；调每 bit 写延迟、Vref、DFE/ODT。</text>
+
+  <rect class="box3" x="90" y="1015" width="560" height="66"/>
+  <text class="st" x="112" y="1042">10. RDQS/parity + Rx offset</text>
+  <text class="small" x="112" y="1064">Link ECC 时 RDQS_t 作 parity（MR46 OP[2] / MR26 OP[7]）；MR15 OP[7] 校 Rx offset。</text>
+
+  <rect class="box4" x="90" y="1115" width="560" height="66"/>
+  <text class="st" x="112" y="1142">11. 保存 FSP，进入正常操作</text>
+  <text class="small" x="112" y="1164">每个 FSP 单独保存参数；切频/退出低功耗后按需重训；开始 ACT → RD/WR → PRE。</text>
+
+  <!-- arrows -->
+  <path class="arrow" d="M370 171 V198" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 271 V298" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 371 V398" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 479 V508" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 581 V608" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 681 V708" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 781 V808" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 881 V908" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 981 V1008" marker-end="url(#a)"/>
+  <path class="arrow" d="M370 1081 V1108" marker-end="url(#a)"/>
+
+  <!-- side notes -->
+  <rect x="690" y="105" width="250" height="170" rx="10" fill="#edf2f7" stroke="#cbd5e0"/>
+  <text class="st" x="708" y="132">上电阶段看什么</text>
+  <text class="note" x="708" y="156">• 电源在 VSS~VDDQ 之间</text>
+  <text class="note" x="708" y="178">• RESET_n 宽度和释放顺序</text>
+  <text class="note" x="708" y="200">• CK/WCK 初始电平</text>
+  <text class="note" x="708" y="222">• 初始化期间只允许规定命令</text>
+  <text class="note" x="708" y="244">• tINIT / tINIT1 是否满足</text>
+
+  <rect x="690" y="305" width="250" height="170" rx="10" fill="#edf2f7" stroke="#cbd5e0"/>
+  <text class="st" x="708" y="332">训练失败怎么查</text>
+  <text class="note" x="708" y="356">• 第一条错误，不要看级联</text>
+  <text class="note" x="708" y="378">• DQ7 / DMI0 握手电平</text>
+  <text class="note" x="708" y="400">• WCK 是否持续翻转</text>
+  <text class="note" x="708" y="422">• MR 回读是否一致</text>
+  <text class="note" x="708" y="444">• 超时后 FSP 是否回退</text>
+
+  <rect x="690" y="515" width="250" height="170" rx="10" fill="#edf2f7" stroke="#cbd5e0"/>
+  <text class="st" x="708" y="542">数据训练看什么</text>
+  <text class="note" x="708" y="566">• 逐 bit / 逐 Byte Lane</text>
+  <text class="note" x="708" y="588">• Vref 左右边界</text>
+  <text class="note" x="708" y="610">• RDQS preamble/postamble</text>
+  <text class="note" x="708" y="632">• DBI / Mask / parity 是否开</text>
+  <text class="note" x="708" y="654">• FIFO 指针是否回绕</text>
+
+  <rect x="690" y="715" width="250" height="200" rx="10" fill="#fffaf0" stroke="#f6ad55"/>
+  <text class="st" x="708" y="742">失败 → 重试 / 回退</text>
+  <text class="note" x="708" y="766">任一阶段失败：</text>
+  <text class="note" x="708" y="788">1. 保持当前 FSP 重试</text>
+  <text class="note" x="708" y="810">2. 降频到上一个稳定 FSP</text>
+  <text class="note" x="708" y="832">3. 恢复默认 MR，重新初始化</text>
+  <text class="note" x="708" y="854">4. 报告训练失败，禁止静默</text>
+  <text class="note" x="708" y="876">5. 记录失败阶段和 MR 快照</text>
+  <text class="note" x="708" y="898">不要让“训练超时”被当成“训练通过”。</text>
+
+  <rect x="690" y="1015" width="250" height="166" rx="10" fill="#ebf8ff" stroke="#90cdf4"/>
+  <text class="st" x="708" y="1042">正常操作的第一件事</text>
+  <text class="note" x="708" y="1066">• 先 ACT 开行</text>
+  <text class="note" x="708" y="1088">• 等 tRCD 再 RD/WR</text>
+  <text class="note" x="708" y="1110">• 行命中/缺失都要覆盖</text>
+  <text class="note" x="708" y="1132">• 写后等 tWR 再 PRE</text>
+  <text class="note" x="708" y="1154">• 刷新和低功耗退出后重同步</text>
+
+  <text class="note" x="40" y="1225">注：图中的阶段顺序是“典型顺序”，不是 JEDEC 强制的唯一顺序；CBT 与 WCK2CK 的先后、DCA 后是否重做 leveling、</text>
+  <text class="note" x="40" y="1247">以及 RDQS/parity 与 Read/Write DQ 的先后，都可能因控制器和 DRAM 版本不同而变化。以实际 part number、VIP release note 和波形为准。</text>
+  <text class="note" x="40" y="1285">图为验证计划用的流程图，不表示固定拍数；每个方框都应至少有“成功 / 超时 / 失败恢复”三类用例。</text>
+</svg>
