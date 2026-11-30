@@ -17,7 +17,7 @@ LPDDR5 是移动端、车载和边缘计算芯片里非常常见的一类外存�
 
 这篇文章面向已经了解 SystemVerilog 和 UVM 基本概念、但还没有完整做过 LPDDR5 验证的读者。内容分为两部分：前半部分梳理 LPDDR5 的协议要点，后半部分介绍 Synopsys SVT VIP 的典型集成方式、配置方法、常用调试手段和测试用例设计。本文以 JEDEC JESD209-5C 和常见的 SVT LPDDR VIP 版本为背景；不同 VIP 版本的类名、字段和端口可能略有差异，实际使用时请以安装目录下的 class reference、example 和 release note 为准。
 
-这次整理把协议部分拆得更细：先从 ACT/PRE 讲清 Bank 状态机和“开行”到底做了什么，再沿着 RD/WR 走一遍 DQ、DMI、RDQS 的数据路径、延迟和方向切换，最后把 CBT、WCK2CK leveling、DCA/DCM、Read gate、Read/Write DQ 训练串起来。文中配了 Bank 状态机、上电训练流程和一张完整访问波形，方便把文字和波形对照着看。这样再看 VIP 的配置和波形，就不会只停留在“能跑通”的层面，而是能判断“哪一步没做对”。
+这次整理把协议部分拆得更细：先从 ACT/PRE 讲清 Bank 状态机和“开行”到底做了什么，再沿着 RD/WR 走一遍 DQ、DMI、RDQS 的数据路径、延迟和方向切换，最后把 CBT、WCK2CK leveling、DCA/DCM、Read gate、Read/Write DQ 训练串起来。文中配了地址映射、2 CK 命令、Bank 状态机、行命中/缺失、读写方向切换、DBI/Mask/ECC、读眼图、低功耗与刷新、VIP 拓扑、异常全景等十几张示意图，以及上电训练流程和一次完整访问波形，方便把文字和波形对照着看。图较多，建议点击图片查看原图；所有时序数值仅用于说明相对关系，实际以 part number 的 timing 表为准。这样再看 VIP 的配置和波形，就不会只停留在“能跑通”的层面，而是能判断“哪一步没做对”。
 
 <!-- more -->
 
@@ -92,6 +92,12 @@ LPDDR5 的地址通常由 Rank、Bank Group、Bank、Row、Column 组成。不�
 - 高位映射到 Row，低位映射到 Column。
 
 验证环境里一般不需要自己实现完整的地址译码，但需要保证 DUT 和 VIP 对地址空间的理解一致。比如 DUT 把地址 0x8000_0000 映射到 Channel 1 的 Rank 0 Bank 3，而 VIP 配置成单通道，那么 scoreboard 就会看到“写进去的数据读不出来”。这类问题看起来像数据错误，实际上是地址映射或通道配置错误。
+
+[![LPDDR5 地址层级与 Bank 模式译码](/uploads/lpddr5/address-map.svg)](/uploads/lpddr5/address-map.svg)
+
+图中把地址层级和三种 Bank 模式的位域拆开画在一起：Channel/Rank 决定选哪个 die 和哪组 CS，BG/BA 决定 Bank，Row/Column 决定 Bank 内的位置，最后几位决定 burst 内的偏移。BG 模式有 BG[1:0]+BA[1:0]，16B 模式只有 BA[3:0]，8B 模式只有 BA[2:0]；同一组物理地址在不同模式下译码出的 Bank 号不同。
+
+一个具体的“地址别名”例子：DUT 按 BG 模式把 bit[8:7] 当 BG、bit[6:5] 当 BA，VIP 却按 16B 模式把 bit[8:5] 整体当 BA。DUT 以为在访问 BG1/BA2，VIP 可能译成 BA10，数据写到了另一个 Bank。读回时如果那个 Bank 恰好有旧数据，就会看到“数据错但地址没越界”；如果旧数据是 X，就会看到 X 传播。判断方法很简单：在 scoreboard 里同时打印 DUT 侧的物理地址、VIP 解析出的 BG/BA/row/col，以及后门读到的实际 Bank，三者对不上就是映射问题，不是 DRAM 数据保持问题。
 
 ### 3.3 Bank 模式、页大小与容量
 
@@ -188,6 +194,12 @@ tRCD 也有版本差异。ACT 是 2 个 CK 的命令，LPDDR5X 在某些 MR8 模
 
 这张表只解决“命令占几个 CK”，不解决“命令什么时候允许发”。后者要靠 Bank 状态机、刷新状态和训练状态一起判断，正是后面几节要展开的内容。
 
+[![LPDDR5 命令在 CA 上的 2 CK 形态](/uploads/lpddr5/cmd-2ck.svg)](/uploads/lpddr5/cmd-2ck.svg)
+
+图里把 CS 和 CA 放在同一个时间轴上：2 CK 命令（ACT、RD、WR、MRW、MRR）的 CS 只在第一个 CK 为高，第二个 CK 为低，但 CA 在第二个 CK 仍然有效；1 CK 命令（PRE、REF、DES）只占一个 CK。看波形时如果只按 CS 高电平去切命令，就会把 ACT-2 当成一条新命令，或者把 RD-2 的 CA 当成数据。
+
+一个实用的检查顺序是：先数 CS 高电平的个数，确认命令边界；再看每个边界内 CA 在上升沿/下降沿的 14 bit；最后才用命令表译码。VIP 的 protocol analyzer 通常会直接标出命令名和参数，但自己会数一遍，能快速发现“VIP 和 DUT 对同一条命令的 CK 数理解不同”的问题。
+
 以一次典型的“打开行、写、读、关闭行”为例：
 
 1. 控制器发 ACT，选中某个 Bank 和 Row。VIP 检查 tRCD、tRRD、tFAW 等参数。
@@ -197,6 +209,48 @@ tRCD 也有版本差异。ACT 是 2 个 CK 的命令，LPDDR5X 在某些 MR8 模
 5. 如果期间插入刷新，VIP 检查 REF 与当前 Bank 状态是否冲突，以及刷新结束后的恢复时间。
 
 这里有一个很重要的验证思路：不要只让 scoreboard 比较“最终读回的数据”，还要让 VIP 的 protocol checker 和 timing checker 去检查中间过程。很多 bug 的表现是“数据最终对了，但中间多等了一拍”或者“某个命令在非法状态下被接受了”。这些 bug 在纯数据比对里是看不出来的，但在真实硅片上可能导致性能下降、偶发失败，甚至在高低温下才暴露。
+
+### 4.2 时序违例长什么样
+
+时序违例不是抽象的数字，落到波形上就是“命令发早了”。下图把四类最常见的违例画在一起：tRCD 不足、tRP 不足、tWR/tRTP 不足、tFAW 超窗。红色是实际发生的“太早”，绿色虚线是合法位置。
+
+[![LPDDR5 常见时序违例示意](/uploads/lpddr5/timing-violations.svg)](/uploads/lpddr5/timing-violations.svg)
+
+看这类违例时，先确认三件事：
+
+1. **起点是哪一拍。** tRCD 可能从 ACT-1 或 ACT-2 起算，tWR/tRTP 从数据 burst 结束起算，tFAW 是任意连续四个 ACT 的滑动窗口，不是固定分组。起点搞错，拍数就会整体差一截。
+2. **用的是 L 还是 S。** BG 模式下同组和跨组的 tRRD、tCCD、tWTR 不同；Bank 模式配错时，checker 选错参数组，会把正常行为报成违例。
+3. **这条命令是不是自动产生的。** RDAP/WRAP 的自动预充电、刷新管理触发的 RFM、控制器内部的 ODT 切换，都可能在波形上表现为“多了一条命令”。先分清显式命令和隐式动作，再去算间隔。
+
+一个很常见的误判是“多等几拍就好了”。把间隔加大确实能让违例消失，但也可能把真正的调度 bug 掩盖掉：控制器本来应该在 tRCD 之后立刻发 RD，结果每次都多等 20 拍，功能对了、性能没了。验证时既要用最小合法间隔去压边界，也要用 coverage 记录实际间隔的分布，两者缺一不可。
+
+### 4.3 用 SVA 把关键时序写成断言
+
+VIP 的 timing checker 很全，但它报错时往往只给“某条命令违反了某个参数”。如果自己再写几条轻量断言，能把问题定位到“哪一拍、哪条命令、和谁比”。下面只列三条最常用的，信号名用解码后的命令脉冲，实际环境里换成 monitor 提供的即可。
+
+```systemverilog
+// 1) ACT 到 RD/WR 的 tRCD；TRCD_CK 从 timing 表或 VIP 配置取，不要写死
+property p_trcd;
+  @(posedge ck) disable iff (!rst_n)
+  act_cmd |-> ##[TRCD_CK:$] (rd_cmd || wr_cmd);
+endproperty
+
+// 2) 2 CK 命令：第一个 CK CS 为高，第二个 CK CS 为低但 CA 仍有效
+property p_2ck_shape;
+  @(posedge ck) disable iff (!rst_n)
+  (act_cmd || rd_cmd || wr_cmd || mrw_cmd) |=> !cs_n;
+endproperty
+
+// 3) REF 之后的 tRFC 窗口内不允许列命令/ACT/PRE
+property p_ref_block;
+  @(posedge ck) disable iff (!rst_n)
+  ref_cmd |-> ##[1:TRFC_CK] !(rd_cmd || wr_cmd || act_cmd || pre_cmd);
+endproperty
+```
+
+这三条不是要替代 VIP，而是用来做“第一现场”的定位：断言在哪个周期失败，就把波形窗口拉到那附近，再看 CA 上的命令和 Bank 状态。注意两点：第一，`act_cmd` 这类脉冲应该由 monitor 解码后给出，不要直接拿 CA 的某一位当命令；第二，`TRCD_CK`、`TRFC_CK` 要从当前 FSP/part number 的 timing 表取，切频后重新计算，不能写成常数。
+
+如果断言和 VIP checker 同时报错，先信断言给出的周期，再用 VIP 的错误信息确认参数名；如果只有断言报错，可能是断言把 L/S 或 ACT-1/ACT-2 的起点搞错了。两种工具互相印证，比单独看任何一方都快。
 
 ## 五、开行、关行与 Bank 状态机
 
@@ -237,6 +291,12 @@ BG 模式下还要区分“同 Bank Group”和“不同 Bank Group”。同组 
 不同 Bank 并行：
   ACT(bg0,ba0,row0) → ACT(bg1,ba0,row1) → RD(bg0,ba0,col0) → RD(bg1,ba0,col0)
 ```
+
+[![LPDDR5 行命中、行缺失与 Bank 并行](/uploads/lpddr5/row-hit-miss.svg)](/uploads/lpddr5/row-hit-miss.svg)
+
+这三种序列的“命令数”差不多，但代价完全不同：行命中只付一次 ACT 和一次 PRE；同一 Bank 换行要多一次 PRE+ACT，还要等 tRP+tRCD；跨 Bank 并行则可以把 tRCD/tRP 藏到另一个 Bank 的访问后面。性能问题往往不是数据错，而是行命中率低、同组冲突多，或者控制器把本该并行的访问排成了串行。
+
+验证时建议把这三类序列都做成定向 case，并在 coverage 里分别记录 row hit、row miss、bank conflict、auto-precharge 和 tFAW 边界。只看“读回数据对不对”不够，还要看命令序列是否和预期策略一致。
 
 第三组看起来只是把 ACT 提前，但它是否合法取决于 tRRD、tFAW 和 Bank Group 关系；第二组看起来多了一次 PRE+ACT，但在随机访问下往往不可避免。验证时要主动构造这三种模式，而不是只跑“同一行顺序读”。
 
@@ -436,7 +496,15 @@ DMI     ______________[M0 ][M1 ]...[M15]
 - tBURST/tBURST_MIN/tBURST_MAX：BL16/BL32 的 burst 长度和间隔约束。
 - ODT/NT-ODT：读写切换和 Rank 切换时，终端电阻的打开/关闭时序。
 
+[![LPDDR5 读写方向切换与 ODT](/uploads/lpddr5/rw-turnaround.svg)](/uploads/lpddr5/rw-turnaround.svg)
+
+图中 WR→RD→WR 的方向切换画在同一根 DQ 上：写 burst 结束后要等 tWTR 才能发 RD，读 burst 结束、RDQS 后导和 DQ 释放后要等 tRTW 才能发下一次 WR。ODT 不是一直打开就好：写期间目标 Rank 的 ODT 要打开，读期间要按 NT-ODT 规则切换，切错时间会把总线拉低。
+
 背靠背读通常最容易：只要 tCCD 满足，数据可以连续输出。背靠背写的难点在写缓冲和 ODT。写转读最容易被忽视：控制器可能为了性能提前发 RD，但 DRAM 还在接收写数据，或者总线还没从写方向切回来，结果读回旧数据或总线冲突。读转写则要处理 RDQS 后导和 DQ 释放。
+
+[![LPDDR5 多 Rank 读写与 ODT 冲突](/uploads/lpddr5/multirank-odt.svg)](/uploads/lpddr5/multirank-odt.svg)
+
+多 Rank 场景把这个问题放大：Rank0 写、Rank1 读时，Rank0 的写 ODT 必须关闭，否则两个驱动器同时驱动 DQ；有些系统会用 NT-ODT 给非目标 Rank 做端接，但打开时机同样要满足 tODTon/tODToff。波形上如果看到 DQ 幅度被拉低、眼图闭合，或者读数据在 Rank 切换附近随机出错，先查 ODT 和 CS，不要先怀疑 DRAM 单元。
 
 验证时建议单独做一组“方向切换”用例：
 
@@ -456,6 +524,12 @@ LPDDR5 的 DQ 上可能同时存在数据、DBI 翻转、Mask、Link ECC parity�
 1. 事务层：VIP monitor 解析出的读/写事务，包含逻辑地址、长度、数据、mask、DBI/ECC 状态。scoreboard 在这一层比较逻辑数据。
 2. 后门层：通过 VIP 的 backdoor 读取 DRAM 内存阵列，和期望内存比较。适合测试结束时的全量 dump，或者调试时定位“是没写进去，还是读出来错了”。
 3. 引脚层：只在协议/时序检查、PHY 训练和信号完整性测试中使用。引脚层看到的是物理波形，不适合做大规模数据比对。
+
+[![LPDDR5 数据在总线上的变换：DBI、Mask 与 Link ECC](/uploads/lpddr5/data-transform.svg)](/uploads/lpddr5/data-transform.svg)
+
+这张图想说明的是“逻辑数据”和“引脚数据”不是一回事：打开 DBI 后，DQ 可能按字节翻转；打开 Mask 后，DMI 会告诉 DRAM 哪些字节不写；打开 Link ECC 后，RDQS_t 可能变成 parity 引脚。scoreboard 如果在引脚层直接比较，就会把正常变换报成数据错。
+
+一个实用的分层原则是：事务层比较逻辑数据，后门层比较存储阵列，引脚层只做协议、时序和信号完整性检查。三层各自有明确的职责，出现不一致时才能快速判断是“没写进去”“读出来错了”还是“总线变换没还原”。
 
 一个可用的 scoreboard 结构是“期望内存 + 未完成事务队列”：
 
@@ -663,6 +737,12 @@ Read gate 的验证重点是“窗口边界”：
 - Enhanced RDQS 进入/退出时，RDQS 的高阻/低阻状态和 tERQE/tERQX 是否满足。
 - gate 训练期间插入 RD/WR，是否被正确阻止。
 
+[![LPDDR5 读眼图、Vref 与 read gate](/uploads/lpddr5/training-eye.svg)](/uploads/lpddr5/training-eye.svg)
+
+左图是读眼图：Vref 偏上或偏下会把高/低电平判错，采样点偏左或偏右会采到跳变沿；训练的目标是把采样点放到眼图中心，而不是“能找到一组合法值”。右图是 read gate 的三种位置：太早会采到前导，太晚会在 burst 内部才开始采样，都会丢数据。低功耗退出、切频后第一次读，是 gate 最容易失锁的场景。
+
+验证训练时不要只跑“训练通过”这一种结果。建议给每个 DQ 独立的 Vref eye、jitter 和 skew，构造“刚好能收敛”“收敛到边界”“完全不能收敛”三类用例，并检查训练失败后的重试、回退和报错路径。
+
 ### 7.7 Read DQ、WCK-DQ 与 Write DQ 训练
 
 Read gate 解决“什么时候开始采”，Read DQ 解决“每一 bit 采在哪个位置、Vref 用多少”。LPDDR5 用 MR31~MR34 存放训练图案，由 MR20 控制 pattern mode；控制器发 RDC（Read DQ Calibration）命令，DRAM 把图案驱动到 DQ 上，控制器逐 bit 调整延迟和 Vref，直到眼图居中。验证时要覆盖：
@@ -793,6 +873,10 @@ LPDDR5 的低功耗特性很多，验证时容易陷入“每个状态都测一�
 - Deep Sleep：更深的低功耗状态，退出时间更长。
 - DVFS/DVFSC：动态调整频率和电压，涉及频率切换和时序重配置。
 
+[![LPDDR5 低功耗状态与刷新插入](/uploads/lpddr5/low-power-states.svg)](/uploads/lpddr5/low-power-states.svg)
+
+图中把 Power-Down、Self-Refresh、Deep Sleep 的进入/退出和刷新插入画在一起：PDE/PDX 要等 tXP，SRE/SRX 要等 tXSR，DSM 退出时间更长；Active 掉电会丢失开行状态，Self-Refresh 退出后通常要重新 ACT。低功耗不是“关掉时钟”，而是“关掉之后还能不能正确回来”。
+
 验证重点不是“能不能进入”，而是“进入和退出的边界”：
 
 - 有未完成事务时请求进入低功耗，控制器是等待完成还是拒绝？
@@ -800,6 +884,8 @@ LPDDR5 的低功耗特性很多，验证时容易陷入“每个状态都测一�
 - 退出低功耗后，第一次读写是否需要额外的同步或训练？
 - 频率切换时，WCK/CK 比例、时序参数和模式寄存器是否一起更新？
 - 低功耗期间收到新的请求，唤醒延迟是否满足系统要求？
+
+验证时建议把“进入”和“退出后的第一次访问”分开看：进入前有没有未完成事务、刷新是否在进行、退出后 WCK 是否重新同步、DQ ODT/Vref 是否恢复、是否需要重新训练。很多低功耗 bug 不是进不去，而是出来后第一次读错，或者第二次进入时状态没清干净。
 
 ### 8.2 刷新与 RFM
 
@@ -812,6 +898,12 @@ LPDDR5 支持 All-Bank Refresh、Per-Bank Refresh 和 Refresh Management。RFM �
 - 刷新结束后，未完成的事务是否能继续。
 - 刷新频率变化时，控制器是否按新的 tREFI 插入刷新。
 - RFM 触发条件、优先级和恢复流程。
+
+[![LPDDR5 刷新插入与冲突](/uploads/lpddr5/refresh-rfm.svg)](/uploads/lpddr5/refresh-rfm.svg)
+
+图中把 All-Bank Refresh、Per-Bank Refresh 和 RFM 分开画：REFab 让整个通道进入 tRFC 阻塞窗，窗口内不能发 RD/WR/PRE/ACT；REFpb 只阻塞目标 Bank，其他 Bank 可以继续；RFM 是高负载下的刷新管理，RFMab 同样会阻塞。刷新不是背景噪声，它会改变 Bank 状态、占用带宽，还会和低功耗请求竞争。
+
+验证刷新时，除了“刷新命令发出去了”，还要检查刷新前后的访问：刷新前有没有未完成事务、刷新后是否重新 ACT、访问正在刷新的 Bank 是否被正确阻塞、RFM 是否被静默丢弃、tREFI 是否随温度档更新。
 
 ### 8.3 链路 ECC、DBI 与数据可靠性
 
@@ -861,6 +953,12 @@ LPDDR5 验证环境通常有三种 DUT 形态：
 - `lpddr5_scoreboard`：比较 DUT 访问和 VIP 内存内容。
 - `lpddr5_coverage`：收集命令、地址、状态、时序和错误场景的覆盖率。
 - `virtual_sequencer`：协调 DUT 侧激励（AXI/DFI/寄存器）和 VIP 侧操作。
+
+[![SVT LPDDR5 VIP 验证环境拓扑](/uploads/lpddr5/vip-topology.svg)](/uploads/lpddr5/vip-topology.svg)
+
+图中把 DUT、VIP、scoreboard、coverage、protocol analyzer 和 sequences 的关系画清楚：DUT 发命令，VIP 作为 DRAM 模型响应；monitor 把命令/数据送给 scoreboard 和 coverage；backdoor 用于初始化、dump 和调试；sequences 从 DUT 侧发起 AXI/DFI 激励。VIP 不只是“内存模型”，它还提供协议/时序检查、覆盖率、后门和波形分析。
+
+搭环境时最常见的错误是“只连了数据路径，没连观察路径”：scoreboard 拿不到事务、coverage 收不到命令、protocol analyzer 看不到 Bank 状态，最后只能靠猜。建议先把 monitor 的 analysis port、coverage 的采样点和后门路径接通，再开始跑读写。
 
 SVT VIP 的 memory agent 大多数时候是“被动响应者”：DUT 发命令，VIP 按协议返回数据。测试用例的主要激励其实在 DUT 侧，比如通过 AXI 发起读写、通过寄存器配置控制器、通过 DFI 发起低功耗请求。VIP 侧更多是配置、后门访问、错误注入和监控。
 
@@ -1143,6 +1241,21 @@ endclass
 - 复位中途、时钟停止、WCK 停止。
 - VIP 错误注入后的恢复流程。
 
+一个可执行的错误注入矩阵如下，重点是“注入之后检查什么”，而不是只把错误打进去：
+
+| 注入点 | 注入方式 | 期望行为 | 常见漏测 |
+| --- | --- | --- | --- |
+| CA / 命令 | 翻转 CA bit、发非法命令 | VIP 报协议错或拒绝命令 | 只看数据不看命令 |
+| DQ 单 bit | 写后读翻转一位 | Link ECC 纠正或报告 | 没打开 ECC |
+| DMI parity | 翻转 DMI | 读方向 ECC 报错 | DMI 角色配错 |
+| RDQS_t parity | 翻转 parity 引脚 | 写方向 ECC 报错 | 漏做 parity 训练 |
+| 训练图案 | 改 MR31~MR34 | 训练失败、重试或回退 | 训练超时未检查 |
+| 刷新冲突 | 在 tRFC 内发 RD | VIP 报时序/协议违例 | 刷新被优化掉 |
+| 低功耗退出 | 缩短 tXP/tXSR | 首读失败或报错 | 只测进入不测退出 |
+| 地址别名 | 改 Bank 模式 | scoreboard 地址错 | 只跑单 Bank |
+
+错误注入的目的不是“制造一个错误”，而是验证错误被检测、被上报、被恢复。注入后至少要检查三件事：checker 有没有报、scoreboard 有没有把错误数据当成正确数据、系统能不能回到可继续工作的状态。
+
 ### 11.6 开行、读写与训练联合场景
 
 单独测训练和单独测读写都容易过，真正难的是把它们串起来：
@@ -1159,6 +1272,23 @@ endclass
 - 温度/电压偏移模型打开后重新训练，检查延迟和 Vref 是否收敛到新的窗口。
 
 这些场景最适合放在一个“训练 + 读写 + 低功耗”的联合 test 里，用随机化控制顺序和间隔，用 coverage 保证每个组合都跑到。比起单独堆几十个定向 case，这种组织方式更容易暴露状态机之间的相互影响。
+
+### 11.7 覆盖率模型
+
+功能覆盖率不要把“跑过的 case 数”当指标，而要覆盖状态和边界。一个够用的 LPDDR5 coverage 至少包含：
+
+| 维度 | 建议 bin |
+| --- | --- |
+| 命令 | ACT/PRE/RD/WR/MRW/MRR/REF/RFM/PD/SR 的组合与非法组合 |
+| Bank 状态 | row hit、row miss、bank conflict、auto-precharge、tFAW 边界 |
+| 地址 | 每个 Bank、行边界、列边界、Rank 切换、通道交错 |
+| 数据 | BL16/BL32、DBI 开/关、Mask、Link ECC、Write-X、Data Copy |
+| 训练 | 每个 FSP、CBT、WCK2CK、read gate、read/write DQ、RDQS/parity |
+| 低功耗 | PD/SR/DSM 进入退出、退出后首读、刷新与低功耗竞争 |
+| 时序 | 最小合法间隔、边界+1、边界-1（错误注入） |
+| 错误 | 协议违例、时序违例、ECC 单/多比特、训练超时、恢复路径 |
+
+覆盖率的目的是回答“还有哪些组合没跑到”，而不是“跑了多少条”。建议把每个 bin 和一条具体的测试用例或随机约束关联起来，避免出现“覆盖率 100% 但关键场景没跑”的假收敛。
 
 ## 十二、常见坑与调试方法
 
@@ -1214,6 +1344,32 @@ SVT VIP 通常和 Verdi Protocol Analyzer 集成，可以看命令、数据、Ba
 5. 看 scoreboard 的期望值和实际值，确认地址映射和数据宽度。
 6. 如果是训练问题，看训练状态机和超时计数。
 
+[![LPDDR5 异常定位流程](/uploads/lpddr5/debug-flow.svg)](/uploads/lpddr5/debug-flow.svg)
+
+这张图是排查顺序，不是根因列表：先复现，再看第一条错误，再对齐 part number/MR/timing，再查地址映射和 Bank 状态，再查 DBI/ECC/训练，最后才怀疑 VIP 或 RTL。顺序反了，很容易在级联错误里绕圈。
+
+[![LPDDR5 异常全景图](/uploads/lpddr5/anomaly-map.svg)](/uploads/lpddr5/anomaly-map.svg)
+
+异常全景图把常见问题按六类归档：命令/协议、时序、数据、训练、电源/刷新、性能/覆盖。下面这张速查表给出每一类最常见的现象、第一检查点和波形特征，可以直接贴到调试笔记里。
+
+| 现象 | 第一检查点 | 波形特征 | 常见根因 |
+| --- | --- | --- | --- |
+| 读回数据错，但地址没越界 | DUT/VIP 的 BG/BA/row/col 译码 | 命令地址对得上，后门 Bank 对不上 | 地址映射或 Bank 模式不一致 |
+| VIP 报 tRCD/tRP violation | ACT/PRE 的起点和 CK 数 | 命令间隔明显小于 timing 表 | 控制器排布过紧或参数配小 |
+| 写后立刻读读到旧数据 | tWTR、WL、写缓冲 | RD 命令在写 burst 结束前发出 | 方向切换或写完成建模错 |
+| 读 burst 末尾几位错 | read gate、RDQS 后导 | gate 偏晚或 RDQS 提前关 | gate 训练/低功耗退出失锁 |
+| 训练总是超时 | 训练序列、FSP、Vref | 训练状态机停在某一步 | 序列缺命令或模型不收敛 |
+| 低功耗退出后首读错 | tXP/tXSR、WCK 同步 | 退出后 WCK 未稳定就发 RD | 恢复序列或时钟切换错 |
+| 刷新附近随机错 | tRFC、刷新前后 ACT | RD/WR 落在 tRFC 窗口内 | 刷新调度或 Bank 状态错 |
+| DBI 打开后数据比对错 | scoreboard 比较层级 | DQ 翻转但事务数据正确 | 在引脚层比较逻辑数据 |
+| Mask 写后未屏蔽字节被改 | DMI/Mask 解码 | DMI 有效但 scoreboard 未跳过 | scoreboard 未处理 mask |
+| Link ECC 场景 parity 错 | RDQS_t 角色、ECC 训练 | 数据对、parity 错 | 漏做 RDQS/parity 训练 |
+| 多 Rank 切换附近位错 | ODT/NT-ODT、CS | DQ 幅度低、眼图闭合 | ODT 开关时机错 |
+| 性能不达标但功能正确 | 行命中率、tFAW、tCCD | 大量 PRE+ACT、同组冲突 | 调度策略或 Bank 映射差 |
+| 仿真慢但没错 | 训练/低功耗等待 | 大量固定 delay | 用事件等待替代固定延时 |
+
+这张表不是穷举，而是给“第一条错误”一个落点。真正定位时，仍然要回到波形：命令层看 CA/CS，数据层看 DQ/DMI/RDQS，状态层看 Bank/刷新/训练状态。三层能对上，问题基本就收敛了。
+
 ## 十三、从入门到进阶的学习路线
 
 如果你刚开始接触 LPDDR5，建议按下面的顺序推进：
@@ -1249,6 +1405,19 @@ LPDDR5 的学习曲线比较陡，但只要抓住“命令状态、时序、训�
 - **命令层**：CA 上的 ACT/WR/RD/PRE 是否和 DUT 侧的事务对得上，BG/BA/row/col 有没有译码错，AP 位有没有被误解析。
 - **数据层**：WR 后的 DQ 是否在 WL 后出现、BL16/BL32 的拍数对不对、DMI 在写期间的角色（Mask/DBI/parity）是否符合 MR 配置、RD 后的 RDQS 前导/后导和 DQ 眼图是否满足 tDQSQ/tWCK2DQO。
 - **状态层**：Bank 是否在 ACT 后进入 Active、PRE 后回到 Idle、RDAP/WRAP 是否自动关行、REF/Power-Down 是否打断了正常访问。
+
+| 信号/事件 | 该看什么 | 常见异常 |
+| --- | --- | --- |
+| CS/CA | 命令边界、2 CK 命令、BG/BA/row/col | 把 ACT-2 当新命令、AP 位误解析 |
+| CK/WCK | 比例、同步、频率切换 | WCK 未稳定就发命令 |
+| DQ（写） | WL 后出现、burst 拍数、DBI/Mask | 写数据提前/延后、字节错位 |
+| DQ（读） | RL 后出现、眼图、Vref | 读数据晚到、采样点偏 |
+| DMI | Mask/DBI/parity 角色 | 角色配错、scoreboard 未解码 |
+| RDQS | 前导/后导、gate、Enhanced 模式 | gate 偏、后导被截断 |
+| Bank 状态 | ACT/PRE/AP/REF 后的状态 | 非法状态命令、行状态丢失 |
+| ODT | 目标/非目标 Rank 的开关 | 多 Rank 争用、NT-ODT 过晚 |
+
+这张表可以和上面的波形图对照使用：先按行找信号，再按列找异常。真正调试时，不要一次打开所有信号，先看 CS/CA 确认命令，再看 DQ/RDQS 确认数据窗口，最后看 Bank/ODT 确认状态和终端。信号越多，越容易被无关的跳变带偏。
 
 这三层里，命令层最容易在波形上直接看出来，数据层最容易被 DBI/ECC/Mask 干扰，状态层则最容易被“多等几拍”掩盖。建议把这张图和第五、六、七节对照着看：第五节解释 Bank 什么时候能开、什么时候能关；第六节解释 RD/WR 的数据为什么晚到；第七节解释这些延迟和窗口是怎么训练出来的。三者合起来，才是一条完整访问的全貌。
 

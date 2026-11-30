@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 700" width="1120" height="700" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 读写方向切换与 ODT</title>
+<desc id="desc">WR→RD、RD→WR 的最小间隔由 tWTR/tRTW、RDQS 后导、ODT/NT-ODT 共同决定。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1120" height="700"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 读写方向切换与 ODT</text><text class="sub" x="40" y="72" text-anchor="start">读和写共用 DQ 总线，方向切换不是“换个方向”这么简单；tWTR、tRTW、ODT 都会影响能否立刻切。</text><path d="M170 170 L170 130 L190 130 L190 170 L210 170 L210 130 L230 130 L230 170 L250 170 L250 130 L270 130 L270 170 L290 170 L290 130 L310 130 L310 170 L330 170 L330 130 L350 130 L350 170 L370 170 L370 130 L390 130 L390 170 L410 170 L410 130 L430 130 L430 170 L450 170 L450 130 L470 130 L470 170 L490 170 L490 130 L510 130 L510 170 L530 170 L530 130 L550 130 L550 170 L570 170 L570 130 L590 130 L590 170 L610 170 L610 130 L630 130 L630 170 L650 170 L650 130 L670 130 L670 170 L690 170 L690 130 L710 130 L710 170 L730 170 L730 130 L750 130 L750 170 L770 170 L770 130 L790 130 L790 170 L810 170 L810 130 L830 130 L830 170 L850 170 L850 130 L870 130 L870 170 L890 170 L890 130 L910 130 L910 170 L930 170 L930 130 L950 130 L950 170 L970 170 L970 130 L990 130 L990 170 L1010 170 L1010 130 L1030 130 L1030 170 L1050 170 L1050 130 L1070 130 L1070 170 L1090 170 L1090 130 L1110 130 L1110 170 L1130 170" fill="none" stroke="#2c5282" stroke-width="2"/><text class="m" x="24" y="155" text-anchor="start">CK</text><text class="m" x="24" y="245" text-anchor="start">CA</text><text class="m" x="24" y="365" text-anchor="start">DQ</text><text class="m" x="24" y="455" text-anchor="start">DMI</text><text class="m" x="24" y="530" text-anchor="start">ODT</text><rect class="box2" x="250" y="210" width="80" height="60" rx="6"/><text class="m" x="290" y="246" text-anchor="middle">WR</text><rect class="box4" x="530" y="210" width="80" height="60" rx="6"/><text class="m" x="570" y="246" text-anchor="middle">RD</text><rect class="box2" x="810" y="210" width="80" height="60" rx="6"/><text class="m" x="850" y="246" text-anchor="middle">WR</text><rect class="box2" x="410" y="330" width="80" height="60" rx="6"/><text class="m" x="450" y="355" text-anchor="middle">写数据</text><text class="s" x="450" y="375" text-anchor="middle">BL16</text><rect class="box4" x="690" y="330" width="80" height="60" rx="6"/><text class="m" x="730" y="355" text-anchor="middle">读数据</text><text class="s" x="730" y="375" text-anchor="middle">BL16</text><rect class="box2" x="970" y="330" width="80" height="60" rx="6"/><text class="m" x="1010" y="355" text-anchor="middle">写数据</text><text class="s" x="1010" y="375" text-anchor="middle">BL16</text><rect class="box3" x="410" y="425" width="80" height="56" rx="6"/><text class="m" x="450" y="450" text-anchor="middle">DMI</text><text class="s" x="450" y="470" text-anchor="middle">Mask/DBI</text><rect class="box3" x="970" y="425" width="80" height="56" rx="6"/><text class="m" x="1010" y="450" text-anchor="middle">DMI</text><text class="s" x="1010" y="470" text-anchor="middle">Mask/DBI</text><rect class="good" x="370" y="512" width="160" height="24" rx="4"/><text class="s" x="450" y="529" text-anchor="middle">DRAM ODT 打开</text><rect class="box4" x="650" y="512" width="160" height="24" rx="4"/><text class="s" x="730" y="529" text-anchor="middle">NT-ODT / 读窗口</text><rect class="good" x="930" y="512" width="160" height="24" rx="4"/><text class="s" x="1010" y="529" text-anchor="middle">DRAM ODT 打开</text><path class="ag" d="M490 305 H530" marker-end="url(#g)"/><text class="ok" x="510" y="297" text-anchor="middle">tWTR</text><path class="ag" d="M770 305 H810" marker-end="url(#g)"/><text class="ok" x="790" y="297" text-anchor="middle">tRTW</text><text class="n" x="40" y="610" text-anchor="start">写转读：写 burst 结束到 RD 要满足 tWTR；读转写：读 burst 结束、RDQS 后导和 DQ 释放后才能切。</text><text class="n" x="40" y="635" text-anchor="start">多 Rank 时还要看 CS 切换和 NT-ODT：Rank0 写、Rank1 读，终端电阻不能在错误的时间打开。</text><text class="n" x="40" y="660" text-anchor="start">常见错误：WR 后立刻 RD，数据还在写缓冲里；或 RD 后立刻 WR，RDQS 后导还没结束。</text><text class="n" x="40" y="685" text-anchor="start">验证时把方向切换间隔从最小合法值逐步加大，记录 coverage，看控制器是否长期过度保守。</text></svg>

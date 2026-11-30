@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 行命中、行缺失与 Bank 并行</title>
+<desc id="desc">同样是三次读，行命中、换行、跨 Bank 并行的命令序列和代价完全不同。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="640"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 行命中、行缺失与 Bank 并行</text><text class="sub" x="40" y="72" text-anchor="start">行命中只需要 1 次 ACT；行缺失/冲突多一次 PRE+ACT；跨 Bank 并行可以把 tRCD/tRP 藏起来。</text><text class="t2" x="40" y="148" text-anchor="start">行命中</text><rect class="box2" x="150" y="120" width="90" height="46" rx="6"/><text class="m" x="195" y="149" text-anchor="middle">ACT</text><rect class="box2" x="260" y="120" width="55" height="46" rx="6"/><text class="m" x="287.5" y="149" text-anchor="middle">RD</text><path class="arrow" d="M240 143 H256" marker-end="url(#a)"/><rect class="box2" x="335" y="120" width="55" height="46" rx="6"/><text class="m" x="362.5" y="149" text-anchor="middle">RD</text><path class="arrow" d="M315 143 H331" marker-end="url(#a)"/><rect class="box2" x="410" y="120" width="55" height="46" rx="6"/><text class="m" x="437.5" y="149" text-anchor="middle">RD</text><path class="arrow" d="M390 143 H406" marker-end="url(#a)"/><rect class="box2" x="485" y="120" width="60" height="46" rx="6"/><text class="m" x="515" y="149" text-anchor="middle">PRE</text><path class="arrow" d="M465 143 H481" marker-end="url(#a)"/><text class="n" x="40" y="198" text-anchor="start">同一 Bank、同一行：ACT → RD → RD → RD → PRE；只付 1 次 ACT + 1 次 PRE。</text><text class="ok" x="620" y="148" text-anchor="start">代价：1×ACT + 3×RD + 1×PRE</text><text class="t2" x="40" y="288" text-anchor="start">行缺失 / 换行</text><rect class="box3" x="150" y="260" width="100" height="46" rx="6"/><text class="m" x="200" y="289" text-anchor="middle">ACT row0</text><rect class="box3" x="270" y="260" width="55" height="46" rx="6"/><text class="m" x="297.5" y="289" text-anchor="middle">RD</text><path class="arrow" d="M250 283 H266" marker-end="url(#a)"/><rect class="box3" x="345" y="260" width="65" height="46" rx="6"/><text class="m" x="377.5" y="289" text-anchor="middle">PRE</text><path class="arrow" d="M325 283 H341" marker-end="url(#a)"/><rect class="box3" x="430" y="260" width="100" height="46" rx="6"/><text class="m" x="480" y="289" text-anchor="middle">ACT row1</text><path class="arrow" d="M410 283 H426" marker-end="url(#a)"/><rect class="box3" x="550" y="260" width="55" height="46" rx="6"/><text class="m" x="577.5" y="289" text-anchor="middle">RD</text><path class="arrow" d="M530 283 H546" marker-end="url(#a)"/><text class="n" x="40" y="338" text-anchor="start">同一 Bank 换行：必须先 PRE，等 tRP，再 ACT，等 tRCD；多一次 PRE+ACT。</text><text class="err" x="640" y="288" text-anchor="start">代价：2×ACT + 1×PRE + 额外 tRP/tRCD</text><text class="s" x="280" y="345" text-anchor="middle">tRP</text><text class="s" x="500" y="345" text-anchor="middle">tRCD</text><text class="t2" x="40" y="428" text-anchor="start">Bank 并行 / 交错</text><rect class="box4" x="150" y="400" width="90" height="46" rx="6"/><text class="m" x="195" y="429" text-anchor="middle">ACT bg0</text><rect class="box4" x="260" y="400" width="90" height="46" rx="6"/><text class="m" x="305" y="429" text-anchor="middle">ACT bg1</text><path class="arrow" d="M240 423 H256" marker-end="url(#a)"/><rect class="box4" x="370" y="400" width="55" height="46" rx="6"/><text class="m" x="397.5" y="429" text-anchor="middle">RD bg0</text><path class="arrow" d="M350 423 H366" marker-end="url(#a)"/><rect class="box4" x="445" y="400" width="55" height="46" rx="6"/><text class="m" x="472.5" y="429" text-anchor="middle">RD bg1</text><path class="arrow" d="M425 423 H441" marker-end="url(#a)"/><rect class="box4" x="520" y="400" width="55" height="46" rx="6"/><text class="m" x="547.5" y="429" text-anchor="middle">RD bg0</text><path class="arrow" d="M500 423 H516" marker-end="url(#a)"/><text class="n" x="40" y="478" text-anchor="start">不同 Bank Group 可以交错 ACT/RD/WR，用并行掩盖单 Bank 的 tRCD/tRP。</text><text class="ok" x="640" y="428" text-anchor="start">代价：受 tRRD_L/S、tFAW、tCCD_L/S 约束</text><rect class="panel" x="40" y="520" width="1020" height="90" rx="10"/><text class="n" x="58" y="548" text-anchor="start">验证要点：同样 3 次读，行命中、行缺失、Bank 冲突的命令序列不同，延迟和功耗也不同。</text><text class="n" x="58" y="572" text-anchor="start">coverage 里要分别记录 row hit / row miss / bank conflict / auto-precharge / tFAW 边界，不能只跑顺序读。</text><text class="n" x="58" y="596" text-anchor="start">性能问题往往不是“数据错”，而是“行命中率低”或“同组冲突过多”；这类问题只能从命令序列看出来。</text></svg>

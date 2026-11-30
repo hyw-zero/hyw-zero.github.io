@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" width="1100" height="520" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 命令在 CA 上的 2 CK 形态</title>
+<desc id="desc">ACT、RD、WR、MRW 是 2 个 CK 的命令，PRE、REF、DES 是 1 个 CK；CS 只在第一个 CK 为高，CA 在上下沿都采样。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="520"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 命令在 CA 上的 2 CK 形态</text><text class="sub" x="40" y="72" text-anchor="start">CS 只在命令第一个 CK 采样为高；CA[6:0] 在上升沿和下降沿都采样，一个 CK 传 14 bit。</text><path d="M170 180 L170 140 L192.5 140 L192.5 180 L215 180 L215 140 L237.5 140 L237.5 180 L260 180 L260 140 L282.5 140 L282.5 180 L305 180 L305 140 L327.5 140 L327.5 180 L350 180 L350 140 L372.5 140 L372.5 180 L395 180 L395 140 L417.5 140 L417.5 180 L440 180 L440 140 L462.5 140 L462.5 180 L485 180 L485 140 L507.5 140 L507.5 180 L530 180 L530 140 L552.5 140 L552.5 180 L575 180 L575 140 L597.5 140 L597.5 180 L620 180 L620 140 L642.5 140 L642.5 180 L665 180 L665 140 L687.5 140 L687.5 180 L710 180 L710 140 L732.5 140 L732.5 180 L755 180 L755 140 L777.5 140 L777.5 180 L800 180 L800 140 L822.5 140 L822.5 180 L845 180 L845 140 L867.5 140 L867.5 180 L890 180 L890 140 L912.5 140 L912.5 180 L935 180 L935 140 L957.5 140 L957.5 180 L980 180 L980 140 L1002.5 140 L1002.5 180 L1025 180 L1025 140 L1047.5 140 L1047.5 180 L1070 180" fill="none" stroke="#2c5282" stroke-width="2"/><text class="m" x="24" y="165" text-anchor="start">CK</text><text class="m" x="24" y="252" text-anchor="start">CS</text><path d="M170 265 L170 230 L215 230 L215 265 L260 265" fill="none" stroke="#2c5282" stroke-width="2"/><rect class="box2" x="170" y="300" width="90" height="55" rx="6"/><text class="m" x="215" y="334" text-anchor="middle">ACT-1/ACT-2</text><text class="s" x="215" y="385" text-anchor="middle">2 CK</text><line class="grid" x1="170" y1="390" x2="170" y2="410"/><line class="grid" x1="260" y1="390" x2="260" y2="410"/><path d="M350 265 L350 230 L395 230 L395 265 L440 265" fill="none" stroke="#2c5282" stroke-width="2"/><rect class="box4" x="350" y="300" width="90" height="55" rx="6"/><text class="m" x="395" y="334" text-anchor="middle">RD-1/RD-2</text><text class="s" x="395" y="385" text-anchor="middle">2 CK</text><line class="grid" x1="350" y1="390" x2="350" y2="410"/><line class="grid" x1="440" y1="390" x2="440" y2="410"/><path d="M530 265 L530 230 L575 230 L575 265" fill="none" stroke="#2c5282" stroke-width="2"/><rect class="box3" x="530" y="300" width="45" height="55" rx="6"/><text class="m" x="552.5" y="334" text-anchor="middle">PRE</text><text class="s" x="552.5" y="385" text-anchor="middle">1 CK</text><line class="grid" x1="530" y1="390" x2="530" y2="410"/><line class="grid" x1="575" y1="390" x2="575" y2="410"/><path d="M665 265 L665 230 L710 230 L710 265 L755 265" fill="none" stroke="#2c5282" stroke-width="2"/><rect class="box2" x="665" y="300" width="90" height="55" rx="6"/><text class="m" x="710" y="334" text-anchor="middle">MRW-1/MRW-2</text><text class="s" x="710" y="385" text-anchor="middle">2 CK</text><line class="grid" x1="665" y1="390" x2="665" y2="410"/><line class="grid" x1="755" y1="390" x2="755" y2="410"/><path d="M845 265 L845 230 L890 230 L890 265" fill="none" stroke="#2c5282" stroke-width="2"/><rect class="box" x="845" y="300" width="45" height="55" rx="6"/><text class="m" x="867.5" y="334" text-anchor="middle">DES</text><text class="s" x="867.5" y="385" text-anchor="middle">1 CK</text><line class="grid" x1="845" y1="390" x2="845" y2="410"/><line class="grid" x1="890" y1="390" x2="890" y2="410"/><text class="m" x="24" y="332" text-anchor="start">CA[6:0]</text><text class="n" x="40" y="445" text-anchor="start">2 CK 命令的第二个 CK：CS 为低，但 CA 仍然有效，不能把 ACT-2 当成一条新命令。</text><text class="n" x="40" y="470" text-anchor="start">1 CK 命令（PRE/REF/DES）只占一个 CK；2 CK 命令（ACT/RD/WR/MRW/MRR）占两个 CK。</text><text class="n" x="40" y="495" text-anchor="start">看波形时先数 CS 和 CA 的周期数，再谈 tRCD/tRP 等时序参数。</text></svg>

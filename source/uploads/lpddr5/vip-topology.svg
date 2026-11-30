@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 670" width="1100" height="670" role="img" aria-labelledby="title desc">
+<title id="title">SVT LPDDR5 VIP 验证环境拓扑</title>
+<desc id="desc">DUT、VIP、scoreboard、coverage、backdoor 与 protocol analyzer 的连接关系。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="670"/>
+<text class="title" x="40" y="44" text-anchor="start">SVT LPDDR5 VIP 验证环境拓扑</text><text class="sub" x="40" y="72" text-anchor="start">VIP 不只是“DRAM 模型”：它还提供 monitor、协议/时序检查、覆盖率、后门和波形分析。</text><rect class="panel" x="50" y="110" width="400" height="360" rx="12"/><text class="t" x="70" y="142" text-anchor="start">DUT</text><rect class="box2" x="80" y="165" width="340" height="60" rx="8"/><text class="t2" x="250" y="201" text-anchor="middle">AXI / DFI / 寄存器接口</text><rect class="box2" x="80" y="250" width="340" height="70" rx="8"/><text class="t2" x="250" y="281" text-anchor="middle">Memory Controller</text><text class="s" x="250" y="303" text-anchor="middle">调度 / 仲裁 / 刷新 / 低功耗</text><rect class="box2" x="80" y="345" width="340" height="60" rx="8"/><text class="t2" x="250" y="381" text-anchor="middle">PHY / 训练逻辑</text><rect class="panel" x="650" y="110" width="400" height="360" rx="12"/><text class="t" x="670" y="142" text-anchor="start">SVT LPDDR5 VIP（DRAM 模型）</text><rect class="box4" x="680" y="165" width="340" height="55" rx="8"/><text class="t2" x="850" y="198" text-anchor="middle">Agent / Driver</text><rect class="box4" x="680" y="235" width="340" height="55" rx="8"/><text class="t2" x="850" y="268" text-anchor="middle">Monitor</text><rect class="box4" x="680" y="305" width="340" height="55" rx="8"/><text class="t2" x="850" y="338" text-anchor="middle">Memory Model</text><rect class="box3" x="680" y="375" width="340" height="55" rx="8"/><text class="t2" x="850" y="408" text-anchor="middle">Backdoor / 初始化</text><path class="arrow" d="M450 280 H650" marker-end="url(#a)"/><text class="m" x="550" y="268" text-anchor="middle">CK / CA / CS</text><path class="arrow" d="M450 320 H650" marker-end="url(#a)"/><text class="m" x="550" y="318" text-anchor="middle">WCK / DQ / RDQS / DMI</text><path class="arrow" d="M650 200 H450" marker-end="url(#a)"/><text class="m" x="550" y="188" text-anchor="middle">反馈 / 训练结果</text><rect class="box2" x="50" y="540" width="220" height="84" rx="10"/><text class="t2" x="160" y="574" text-anchor="middle">Scoreboard</text><text class="s" x="160" y="598" text-anchor="middle">事务层 / 后门比对</text><rect class="box2" x="300" y="540" width="220" height="84" rx="10"/><text class="t2" x="410" y="574" text-anchor="middle">Coverage</text><text class="s" x="410" y="598" text-anchor="middle">命令 / Bank / 训练</text><rect class="box3" x="550" y="540" width="220" height="84" rx="10"/><text class="t2" x="660" y="574" text-anchor="middle">Protocol Analyzer</text><text class="s" x="660" y="598" text-anchor="middle">Verdi 波形 / 命令解码</text><rect class="box4" x="800" y="540" width="220" height="84" rx="10"/><text class="t2" x="910" y="574" text-anchor="middle">Sequences</text><text class="s" x="910" y="598" text-anchor="middle">AXI/DFI 激励</text><path d="M850 430 V505" fill="none" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 4"/><path d="M1020 262 H1035 V505" fill="none" stroke="#2c5282" stroke-width="2"/><path d="M1035 505 H160" fill="none" stroke="#2c5282" stroke-width="2"/><path class="arrow" d="M160 505 V536" marker-end="url(#a)"/><path class="arrow" d="M410 505 V536" marker-end="url(#a)"/><path class="arrow" d="M660 505 V536" marker-end="url(#a)"/><text class="s" x="866" y="497" text-anchor="start">backdoor dump</text><text class="s" x="300" y="498" text-anchor="middle">monitor 事务 / 命令</text><path d="M910 540 V520 H430 V470" fill="none" stroke="#f7fafc" stroke-width="8"/><path class="arrow" d="M910 540 V520 H430 V470" marker-end="url(#a)"/><text class="n" x="40" y="646" text-anchor="start">典型用法：DUT 发命令，VIP 作为 DRAM 响应；monitor 把命令/数据送给 scoreboard 和 coverage；后门用于初始化与全量 dump。</text></svg>

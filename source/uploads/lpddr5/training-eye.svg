@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 读眼图、Vref 与 read gate</title>
+<desc id="desc">Vref 偏上/偏下、采样点偏左/偏右，都会让读眼图裕量变小；read gate 决定从哪一拍开始采样 RDQS。</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.ok{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.err{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="g" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="r" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+</defs>
+<rect class="bg" width="1100" height="660"/>
+<text class="title" x="40" y="44" text-anchor="start">LPDDR5 读眼图、Vref 与 read gate</text><text class="sub" x="40" y="72" text-anchor="start">训练不是“跑一次就过”，而是把采样点放到眼图中心；边界条件才是验证重点。</text><rect class="panel" x="40" y="100" width="500" height="520" rx="12"/><text class="t2" x="60" y="132" text-anchor="start">读眼图：Vref 与采样点</text><path d="M120 200 L280 140 L440 200 L440 380 L280 440 L120 380 Z" fill="#f0fff4" stroke="#2f855a" stroke-width="2"/><path d="M120 200 L280 290 L440 200" fill="none" stroke="#2f855a" stroke-width="1.6" stroke-dasharray="5 4"/><path d="M120 380 L280 290 L440 380" fill="none" stroke="#2f855a" stroke-width="1.6" stroke-dasharray="5 4"/><line class="grid" x1="100" y1="200" x2="450" y2="200"/><line class="grid" x1="100" y1="290" x2="450" y2="290"/><line class="grid" x1="100" y1="380" x2="450" y2="380"/><text class="s" x="60" y="204" text-anchor="start">Vref 高</text><text class="s" x="60" y="294" text-anchor="start">Vref 中</text><text class="s" x="60" y="384" text-anchor="start">Vref 低</text><line class="grid" x1="280" y1="130" x2="280" y2="450"/><text class="s" x="280" y="470" text-anchor="middle">采样点</text><circle cx="280" cy="290" r="7" fill="#2f855a"/><text class="ok" x="296" y="286" text-anchor="start">最佳点</text><path d="M370 250 L400 280 M400 250 L370 280" stroke="#c53030" stroke-width="3"/><text class="err" x="408" y="268" text-anchor="start">偏移点</text><text class="n" x="60" y="510" text-anchor="start">眼图越宽、越高，Vref 和采样点的容错越大。</text><text class="n" x="60" y="534" text-anchor="start">Vref 偏上/偏下：高/低电平判错；采样点偏左/偏右：采到跳变沿。</text><text class="n" x="60" y="558" text-anchor="start">验证时给每个 DQ 独立的 Vref eye 和 jitter，检查训练算法能否收敛到中心。</text><rect class="panel" x="560" y="100" width="500" height="520" rx="12"/><text class="t2" x="580" y="132" text-anchor="start">read gate：太早 / 合适 / 太晚</text><text class="t2" x="580" y="200" text-anchor="start">gate 太早</text><rect class="box3" x="680" y="180" width="90" height="26" rx="5"/><text class="s" x="725" y="198" text-anchor="middle">前导</text><rect class="box4" x="770" y="180" width="200" height="26" rx="5"/><text class="s" x="870" y="198" text-anchor="middle">RDQS / DQ burst</text><line x1="700" y1="174" x2="700" y2="220" stroke="#c53030" stroke-width="2.5"/><text class="err" x="700" y="238" text-anchor="middle">采到前导</text><text class="t2" x="580" y="320" text-anchor="start">gate 合适</text><rect class="box3" x="680" y="300" width="90" height="26" rx="5"/><text class="s" x="725" y="318" text-anchor="middle">前导</text><rect class="box4" x="770" y="300" width="200" height="26" rx="5"/><text class="s" x="870" y="318" text-anchor="middle">RDQS / DQ burst</text><line x1="790" y1="294" x2="790" y2="340" stroke="#2f855a" stroke-width="2.5"/><text class="ok" x="790" y="358" text-anchor="middle">采到眼图中心</text><text class="t2" x="580" y="440" text-anchor="start">gate 太晚</text><rect class="box3" x="680" y="420" width="90" height="26" rx="5"/><text class="s" x="725" y="438" text-anchor="middle">前导</text><rect class="box4" x="770" y="420" width="200" height="26" rx="5"/><text class="s" x="870" y="438" text-anchor="middle">RDQS / DQ burst</text><line x1="950" y1="414" x2="950" y2="460" stroke="#c53030" stroke-width="2.5"/><text class="err" x="950" y="478" text-anchor="middle">丢前几拍</text><text class="n" x="580" y="510" text-anchor="start">read gate 训练就是找 RDQS 前导后的第一个有效边沿。</text><text class="n" x="580" y="534" text-anchor="start">RDQS toggle / Enhanced RDQS 用来延长可观测窗口；训练完要关掉并等 tERQX。</text><text class="n" x="580" y="558" text-anchor="start">低功耗退出、切频后第一次读，是 gate 最容易失锁的场景。</text></svg>
