@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 700" width="1100" height="700" role="img" aria-labelledby="title desc">
+  <title id="title">LPDDR5 单 Bank 状态机</title>
+  <desc id="desc">Idle、Activating、Active、Precharging 四个状态，以及 ACT、RD/WR、PRE、RDAP/WRAP、tRP 的转换关系；下方说明 Refresh 与 Power-Down。</desc>
+  <defs>
+    <style>
+      .bg { fill: #f7fafc; }
+      .title { font: 700 24px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #102a43; }
+      .sub { font: 14px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #486581; }
+      .state { fill: #ffffff; stroke: #2c7a7b; stroke-width: 2.5; }
+      .state2 { fill: #e6fffa; stroke: #2c7a7b; stroke-width: 2.5; }
+      .state3 { fill: #fffaf0; stroke: #b7791f; stroke-width: 2.5; }
+      .panel { fill: #ffffff; stroke: #cbd5e0; stroke-width: 1.8; }
+      .st { font: 700 19px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #102a43; }
+      .small { font: 13px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #486581; }
+      .cmd { font: 700 13px "Consolas", "Microsoft YaHei", monospace; fill: #1a365d; }
+      .note { font: 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #334e68; }
+      .ptitle { font: 700 16px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #102a43; }
+      .bullet { font: 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #334e68; }
+      .arrow { stroke: #2c5282; stroke-width: 2.2; fill: none; }
+      .arrow2 { stroke: #b7791f; stroke-width: 2.2; fill: none; stroke-dasharray: 7 5; }
+      .lbl { font: 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #1a365d; }
+      .lbl2 { font: 12.5px "Microsoft YaHei", "Noto Sans SC", sans-serif; fill: #975a16; }
+    </style>
+    <marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+    <marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1100" height="700"/>
+  <text class="title" x="40" y="44">LPDDR5 单 Bank 状态机：ACT / RD / WR / PRE</text>
+  <text class="sub" x="40" y="72">每个 Bank 独立维护状态；BG 模式下还要叠加 Bank Group 的 tRRD_L / tCCD_L 约束。</text>
+
+  <!-- main row -->
+  <rect class="state"  x="50"  y="150" width="160" height="90" rx="12"/>
+  <text class="st"    x="130" y="190" text-anchor="middle">Idle</text>
+  <text class="small" x="130" y="214" text-anchor="middle">行关闭</text>
+
+  <rect class="state2" x="290" y="150" width="180" height="90" rx="12"/>
+  <text class="st"    x="380" y="190" text-anchor="middle">Activating</text>
+  <text class="small" x="380" y="214" text-anchor="middle">ACT 已采样，等 tRCD</text>
+
+  <rect class="state2" x="560" y="150" width="170" height="90" rx="12"/>
+  <text class="st"    x="645" y="190" text-anchor="middle">Active</text>
+  <text class="small" x="645" y="214" text-anchor="middle">行已打开，可列访问</text>
+
+  <rect class="state3" x="820" y="150" width="190" height="90" rx="12"/>
+  <text class="st"    x="915" y="190" text-anchor="middle">Precharging</text>
+  <text class="small" x="915" y="214" text-anchor="middle">PRE 已采样，等 tRP</text>
+
+  <!-- top arrows -->
+  <path class="arrow" d="M210 195 H282" marker-end="url(#a)"/>
+  <text class="cmd" x="246" y="180" text-anchor="middle">ACT</text>
+  <text class="lbl" x="246" y="234" text-anchor="middle">2 CK</text>
+
+  <path class="arrow" d="M470 195 H552" marker-end="url(#a)"/>
+  <text class="cmd" x="511" y="180" text-anchor="middle">tRCD</text>
+  <text class="lbl" x="511" y="234" text-anchor="middle">到 RD/WR</text>
+
+  <path class="arrow" d="M730 195 H812" marker-end="url(#a)"/>
+  <text class="cmd" x="771" y="180" text-anchor="middle">PRE</text>
+  <text class="lbl" x="771" y="234" text-anchor="middle">RDAP/WRAP</text>
+
+  <!-- return path tRP（走最左侧，避免穿过说明文字） -->
+  <path class="arrow" d="M915 240 V350 H32 V195 H46" marker-end="url(#a)"/>
+  <text class="lbl" x="522" y="340" text-anchor="middle">tRP：PRE → 下一次 ACT</text>
+
+  <!-- notes under main row -->
+  <text class="note" x="50" y="292">RD/WR 只能发给 Active 的 Bank；同一行 = row hit，换行 = row miss，需要 PRE → tRP → ACT → tRCD。</text>
+  <text class="note" x="50" y="316">PRE 前要满足 tRAS，写后要满足 tWR，读后要满足 tRTP；不同 Bank Group 可交错 ACT/RD/WR，但要满足 tRRD/tFAW。</text>
+
+  <!-- lower panels -->
+  <rect class="panel" x="50" y="400" width="490" height="200" rx="12"/>
+  <text class="ptitle" x="75" y="434">Refresh（REFab / REFpb / RFM）</text>
+  <text class="bullet" x="75" y="468">• 从 Idle 进入；刷新期间禁止 RD/WR/PRE</text>
+  <text class="bullet" x="75" y="498">• All-Bank REF 影响所有 Bank，Per-Bank REF 只影响目标 Bank</text>
+  <text class="bullet" x="75" y="528">• 等 tRFC 完成后回到 Idle，需重新 ACT</text>
+  <text class="bullet" x="75" y="558">• RFM 含刷新管理命令，时序更复杂</text>
+
+  <rect class="panel" x="560" y="400" width="490" height="200" rx="12"/>
+  <text class="ptitle" x="585" y="434">Power-Down / Self-Refresh</text>
+  <text class="bullet" x="585" y="468">• 从 Idle/Active 进入；Active 掉电会丢失开行状态</text>
+  <text class="bullet" x="585" y="498">• 退出要等 tXP/tXSR，并重新做 WCK2CK 同步</text>
+  <text class="bullet" x="585" y="528">• 深睡眠/自刷新退出后通常要恢复 FSP 或重训</text>
+  <text class="bullet" x="585" y="558">• 退出后的第一次 ACT/RD/WR 是重点用例</text>
+
+  <text class="note" x="50" y="650">主状态机按单 Bank 画；Refresh 和 Power-Down 作用于通道或全部 Bank，进入/退出还受训练、WCK 和 FSP 状态影响。</text>
+  <text class="note" x="50" y="676">图中的“2 CK / tRCD / tRP”只表示命令与等待关系，不是固定拍数；真实时序以 JEDEC、part number 和 VIP timing checker 为准。</text>
+</svg>

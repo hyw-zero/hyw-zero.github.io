@@ -10,13 +10,14 @@ tags:
   - UVM
   - DDR
 description: 从 Bank 状态机、开行/关行、读写时序和训练流程出发，结合 Synopsys SVT VIP 搭建可调试、可收敛的 LPDDR5 UVM 验证环境。
+encryption: true
 ---
 
 LPDDR5 是移动端、车载和边缘计算芯片里非常常见的一类外存接口。它的单引脚速率从 LPDDR4X 的 4266 Mbps 提升到 6400 Mbps，同时又增加了 WCK 独立数据时钟、链路 ECC、Bank Group、深度睡眠、Data Copy 等新特性。对做数字验证的人来说，LPDDR5 的难点并不只是“命令更多了”，而是协议、时序、训练、低功耗状态和 PHY 边界交织在一起：很多问题在单纯的总线事务层面看不出来，必须结合初始化流程、WCK 同步、刷新和电源状态一起分析。
 
 这篇文章面向已经了解 SystemVerilog 和 UVM 基本概念、但还没有完整做过 LPDDR5 验证的读者。内容分为两部分：前半部分梳理 LPDDR5 的协议要点，后半部分介绍 Synopsys SVT VIP 的典型集成方式、配置方法、常用调试手段和测试用例设计。本文以 JEDEC JESD209-5C 和常见的 SVT LPDDR VIP 版本为背景；不同 VIP 版本的类名、字段和端口可能略有差异，实际使用时请以安装目录下的 class reference、example 和 release note 为准。
 
-这次整理把协议部分拆得更细：先从 ACT/PRE 讲清 Bank 状态机和“开行”到底做了什么，再沿着 RD/WR 走一遍 DQ、DMI、RDQS 的数据路径、延迟和方向切换，最后把 CBT、WCK2CK leveling、DCA/DCM、Read gate、Read/Write DQ 训练串起来。这样再看 VIP 的配置和波形，就不会只停留在“能跑通”的层面，而是能判断“哪一步没做对”。
+这次整理把协议部分拆得更细：先从 ACT/PRE 讲清 Bank 状态机和“开行”到底做了什么，再沿着 RD/WR 走一遍 DQ、DMI、RDQS 的数据路径、延迟和方向切换，最后把 CBT、WCK2CK leveling、DCA/DCM、Read gate、Read/Write DQ 训练串起来。文中配了 Bank 状态机、上电训练流程和一张完整访问波形，方便把文字和波形对照着看。这样再看 VIP 的配置和波形，就不会只停留在“能跑通”的层面，而是能判断“哪一步没做对”。
 
 <!-- more -->
 
@@ -122,25 +123,27 @@ x8 byte mode 又是另一套比例。它只使用 DQ[7:0]，一次访问只激�
 
 ## 四、时序：验证工程师要抓住的几组参数
 
-LPDDR5 的时序参数很多，但入门阶段可以先抓住下面几组。它们覆盖了大多数读写、刷新和低功耗场景。
+LPDDR5 的时序参数很多，但入门阶段可以先抓住下面几组。它们覆盖了大多数读写、刷新和低功耗场景。下表用 6400 Mbps、CK=800 MHz（tCK=1.25 ns）做一个示例，把 ns 和 CK 拍数放在一起看；不同 part number、温度档和 FSP 会不同，真实值务必查 JEDEC 表和厂商 timing 表。
 
-| 参数 | 含义 | 典型关注点 |
-| --- | --- | --- |
-| tCK | 时钟周期 | 速度等级、WCK/CK 比例 |
-| tRCD | ACT 到 RD/WR 的延迟 | Bank 打开后能否立刻访问 |
-| tRP | PRE 到下一次 ACT 的延迟 | Bank 关闭和重新打开 |
-| tRAS | ACT 到 PRE 的最小时间 | 行保持时间 |
-| tRC | 同一 Bank 两次 ACT 的间隔 | 行周期 |
-| tWR | 写数据结束到 PRE 的延迟 | 写后关行 |
-| tRTP | 读到 PRE 的延迟 | 读后关行 |
-| tRRD | 不同 Bank 的 ACT 间隔 | Bank 间激活 |
-| tFAW | 四个激活窗口 | 多 Bank 连续激活 |
-| tCCD | 列命令间隔 | 连续读写 |
-| tWTR | 写到读的切换 | 总线方向切换 |
-| tRFC | 刷新周期 | 刷新对访问的影响 |
-| tREFI | 刷新平均间隔 | 刷新插入频率 |
-| tWCK2CK | WCK 与 CK 的同步时间 | 训练和低功耗退出 |
-| tWCK2DQI/DQO | WCK 到 DQ 的输入/输出延迟 | 读写数据窗口 |
+| 参数 | 含义 | 6400 Mbps 示例 | 典型关注点 |
+| --- | --- | --- | --- |
+| tCK | CK 周期 | 1.25 ns | 速度等级、WCK/CK 比例 |
+| tRCD | ACT 到 RD/WR | ≈18 ns ≈ 14~15 CK | Bank 打开后能否立刻访问 |
+| tRP | PRE 到下一次 ACT | ≈18 ns ≈ 14~15 CK | Bank 关闭和重新打开 |
+| tRAS | ACT 到 PRE 的最小时间 | ≈42 ns ≈ 34 CK | 行保持时间 |
+| tRC | 同一 Bank 两次 ACT | ≈48 ns ≈ 38~39 CK | 行周期（约 tRAS+tRP） |
+| tWR | 写数据结束到 PRE | ≈18 ns ≈ 14~15 CK | 写后关行 |
+| tRTP | 读数据结束到 PRE | ≈7.5 ns ≈ 6 CK | 读后关行 |
+| tRRD | 不同 Bank 的 ACT 间隔 | ≈3.75~10 ns | Bank 间激活（分 L/S） |
+| tFAW | 四个激活窗口 | ≈30~40 ns | 多 Bank 连续激活 |
+| tCCD | 列命令间隔 | 8 CK（BL16、4:1） | 连续读写（分 L/S） |
+| tWTR | 写转到读 | ≈10 ns | 总线方向切换（分 L/S） |
+| tRFC | 刷新周期 | ≈180~280 ns | 刷新对访问的影响 |
+| tREFI | 刷新平均间隔 | ≈3.9 µs（高温减半） | 刷新插入频率 |
+| tWCK2CK | WCK 与 CK 同步时间 | 随频点/模式变化 | 训练和低功耗退出 |
+| tWCK2DQI/DQO | WCK 到 DQ 的输入/输出延迟 | 随训练结果变化 | 读写数据窗口 |
+
+注意“ns → CK”不是简单相除：命令本身占几个 CK、tRCD 从 ACT-1 还是 ACT-2 起算、tCCD 用 L 还是 S，都会影响最终拍数。表里的拍数只是把 ns 换算成 CK 后的近似值，用来快速判断“这条命令大概要等多少拍”，不能直接写进 checker。
 
 ### 4.1 时钟、速率与延迟链
 
@@ -173,6 +176,18 @@ tRCD 也有版本差异。ACT 是 2 个 CK 的命令，LPDDR5X 在某些 MR8 模
 
 命令本身在 CA 上是 DDR 传输的：CS 在 CK 上升沿采样，CA[6:0] 在上升沿和下降沿都采样，一个 CK 周期能传 14 bit。DES/NOP、REF、PRE、PDE 等通常是 1 个 CK；ACT、RD、WR、MRW、MRR 等是 2 个 CK。看波形时先数 CS 和 CA 的周期数，再谈时序参数，能少走很多弯路。
 
+| 命令 | CA 上的 CK 数 | CS 采样 | 常见误判 |
+| --- | --- | --- | --- |
+| DES / NOP | 1 CK | 上升沿 | 把 NOP 当成命令 |
+| ACT | 2 CK | 第一个 CK 高、第二个低 | 只看到一个沿，漏掉 ACT-2 |
+| RD / WR / MWR | 2 CK | 第一个 CK 高、第二个低 | 把 AP 位当成数据 |
+| PREpb / PREab | 1 CK | 上升沿 | 和 AP 自动预充电混淆 |
+| REFab / REFpb | 1 CK | 上升沿 | 刷新期间仍发列命令 |
+| MRW / MRR | 2 CK | 第一个 CK 高、第二个低 | 回读值没等 tMRD |
+| MPC | 1 或 2 CK | 视具体操作 | 把 MPC 当普通命令 |
+
+这张表只解决“命令占几个 CK”，不解决“命令什么时候允许发”。后者要靠 Bank 状态机、刷新状态和训练状态一起判断，正是后面几节要展开的内容。
+
 以一次典型的“打开行、写、读、关闭行”为例：
 
 1. 控制器发 ACT，选中某个 Bank 和 Row。VIP 检查 tRCD、tRRD、tFAW 等参数。
@@ -186,6 +201,10 @@ tRCD 也有版本差异。ACT 是 2 个 CK 的命令，LPDDR5X 在某些 MR8 模
 ## 五、开行、关行与 Bank 状态机
 
 前面把 LPDDR5 当成“地址 + 数据”的接口来讲，是为了先建立整体印象。真正看波形时，一次访问并不是“给地址就返回数据”，而是先从 Idle 进入 Active，再发列命令，最后 Precharge 回到 Idle。开行（ACT）和关行（PRE）是 LPDDR5 读写的地基，很多协议错误和性能问题都出在这里。
+
+[![LPDDR5 单 Bank 状态机：Idle、Activating、Active、Precharging 与 REF/Power-Down 的关系](/uploads/lpddr5/bank-state.svg)](/uploads/lpddr5/bank-state.svg)
+
+图里把“命令状态”和“Bank 状态”分开画：ACT 之后 Bank 不是立刻可读，而要等 tRCD 进入 Active；RDAP/WRAP 这种带自动预充电的列命令，会在 burst 结束后自己进入 Precharging，不需要再补一条显式 PRE。刷新和掉电是另一条支路，它们会把 Bank 状态整体改变，退出后往往需要重新 ACT。看 VIP 报错时，先对照这张图确认“当时 Bank 应该在哪”，再去查具体时序。
 
 ### 5.1 ACT 到底做了什么
 
@@ -545,6 +564,10 @@ LPDDR5 的上电初始化是验证中最容易“看起来跑通、实际上没�
 | FSP/DVFS | 每个频点单独训练并保存 | MR16、FSP 寄存器 | 切频后第一次读写失败 |
 
 这张表建议直接改成验证计划的骨架。每完成一个阶段，都要有“成功后可读写”“超时/失败可恢复”“训练过程中插入干扰”的用例，而不是只跑一条“初始化完成”的日志。
+
+[![LPDDR5 上电初始化与训练流程：ZQ、CBT、WCK2CK、DCA/DCM、Read gate、Read/Write DQ、RDQS/parity](/uploads/lpddr5/power-on-training-flow.svg)](/uploads/lpddr5/power-on-training-flow.svg)
+
+上图是“典型顺序”，不是 JEDEC 强制的唯一顺序。实际控制器可能把 DCA 放到 WCK2CK leveling 之前，也可能在 Read DQ 之后才做 RDQS/parity；但无论顺序怎么变，每个阶段都要满足“训练前状态正确、训练中命令合法、训练后参数保存到对应 FSP”这三条。图右侧的失败处理尤其重要：训练超时不能静默当成通过，否则高速下的边界问题会留到硅后才暴露。
 
 ### 7.2 ZQ 校准与模式寄存器基线
 
@@ -1206,7 +1229,30 @@ SVT VIP 通常和 Verdi Protocol Analyzer 集成，可以看命令、数据、Ba
 
 LPDDR5 的学习曲线比较陡，但只要抓住“命令状态、时序、训练、低功耗、数据可靠性”这五条主线，就不会迷失在细节里。SVT VIP 是一个很好的加速器，它把协议检查和 memory model 做好了，让你可以把精力放在 DUT 的行为、场景设计和 bug 定位上。但 VIP 不是黑盒魔法：配置错一个 part number，或者 VIF 漏接一根 WCK，仿真就会用一堆看似合理的错误把你带偏。
 
-## 十四、总结
+## 十四、一次完整访问的波形示范
+
+把前面的内容串起来，最直观的方式是看一条完整波形：开行、写、读、关行。下面这张图不是某个具体 part number 的实测波形，而是把关键信号放在同一时间轴上的示意图，用来建立“命令、WCK、DQ、DMI、RDQS 谁在什么时候动”的整体感觉。
+
+[![LPDDR5 一次完整访问的波形：ACT、WR、RD、PRE 与 CK、CA、WCK、DQ、DMI、RDQS 的关系](/uploads/lpddr5/access-waveform.svg)](/uploads/lpddr5/access-waveform.svg)
+
+读这张图时，建议按下面顺序看：
+
+1. **先看 CK 和 CA。** 每个 CK 周期 CA 传 14 bit，ACT/WR/RD 都是 2 个 CK 的命令，PRE 是 1 个 CK。CS 只在命令的第一个 CK 拉高，第二个 CK 拉低，所以不要把 ACT-1/ACT-2 当成两条独立命令。
+2. **再看 tRCD。** ACT 之后不能立刻发 WR，要等 tRCD；图里为了画得下做了压缩，真实值可能是十几拍。VIP 的 timing checker 就是从 ACT 的时间戳去算这条间隔的。
+3. **然后看 WL。** WR 命令发出后，控制器并不是马上驱动 DQ，而是要等 WL 个时钟。WL 期间 DQ 总线还是空的，DMI 也还没有效；如果测试在 WL 之前就去采样 DQ，会看到 X 或旧值。
+4. **写数据结束后看 tWR/tWTR。** 写 burst 结束到 PRE 要满足 tWR，到下一次 RD 要满足 tWTR。图里 tWR 和 tWTR 画在 DQ 下方，就是提醒这两条约束都从“写数据结束”起算，而不是从 WR 命令起算。
+5. **读方向看 RL 和 RDQS。** RD 命令之后经过 RL，DRAM 才驱动 RDQS 和 DQ。RDQS 先给前导（tRPRE），DQ 在眼图中心被采样；burst 结束后给后导（tRPST）。read gate 训练就是决定 PHY 从哪一拍开始采样 RDQS。
+6. **最后看 PRE。** 读 burst 结束到 PRE 要满足 tRTP；如果前面是写，则要满足 tWR。PRE 之后 Bank 回到 Idle，下一次访问又要重新 ACT。
+
+在 VIP 波形里核对时，可以按“命令层 → 数据层 → 状态层”三层去看：
+
+- **命令层**：CA 上的 ACT/WR/RD/PRE 是否和 DUT 侧的事务对得上，BG/BA/row/col 有没有译码错，AP 位有没有被误解析。
+- **数据层**：WR 后的 DQ 是否在 WL 后出现、BL16/BL32 的拍数对不对、DMI 在写期间的角色（Mask/DBI/parity）是否符合 MR 配置、RD 后的 RDQS 前导/后导和 DQ 眼图是否满足 tDQSQ/tWCK2DQO。
+- **状态层**：Bank 是否在 ACT 后进入 Active、PRE 后回到 Idle、RDAP/WRAP 是否自动关行、REF/Power-Down 是否打断了正常访问。
+
+这三层里，命令层最容易在波形上直接看出来，数据层最容易被 DBI/ECC/Mask 干扰，状态层则最容易被“多等几拍”掩盖。建议把这张图和第五、六、七节对照着看：第五节解释 Bank 什么时候能开、什么时候能关；第六节解释 RD/WR 的数据为什么晚到；第七节解释这些延迟和窗口是怎么训练出来的。三者合起来，才是一条完整访问的全貌。
+
+## 十五、总结
 
 LPDDR5 验证的核心，可以概括为四句话：
 

@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 830" width="1240" height="830" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 一次完整访问的波形示意</title>
+<desc id="desc">从 ACT 开行、WR 写入、RD 读出到 PRE 关行的命令、WCK、DQ、DMI、RDQS 波形关系。</desc>
+<defs>
+<style>
+  .bg{fill:#f7fafc}
+  .title{font:700 24px "Microsoft YaHei","Noto Sans SC",sans-serif;fill:#102a43}
+  .sub{font:14px "Microsoft YaHei","Noto Sans SC",sans-serif;fill:#486581}
+  .sig{font:700 15px "Consolas","Microsoft YaHei",monospace;fill:#1a365d}
+  .tick{font:12px "Consolas",monospace;fill:#829ab1}
+  .boxlabel{font:700 13.5px "Consolas","Microsoft YaHei",monospace;fill:#102a43}
+  .boxsub{font:11.5px "Microsoft YaHei","Noto Sans SC",sans-serif;fill:#486581}
+  .ann{font:700 12.5px "Microsoft YaHei","Noto Sans SC",sans-serif}
+  .note{font:12.5px "Microsoft YaHei","Noto Sans SC",sans-serif;fill:#334e68}
+  .grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+  .axe{stroke:#9fb3c8;stroke-width:1.4}
+</style>
+<marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L8,3 z" fill="#2c5282"/></marker>
+<marker id="dot" markerWidth="7" markerHeight="7" refX="3" refY="3" orient="auto" markerUnits="strokeWidth"><circle cx="3" cy="3" r="2.2" fill="#2c5282"/></marker>
+</defs>
+<rect class="bg" x="0" y="0" width="1240" height="830"/>
+<text class="title" x="40" y="44">LPDDR5 一次完整访问的波形示意：ACT → WR → RD → PRE</text>
+<text class="sub" x="40" y="70">以 BG 模式、4:1 WCK:CK、BL16 为例；拍数为示意压缩，真实 tRCD/tWR/tWTR/tRTP 以 JEDEC 与 part number 为准。</text>
+<line class="axe" x1="170" y1="122" x2="1160" y2="122"/>
+<line x1="170" y1="116" x2="170" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="170" y="110" text-anchor="middle">0</text>
+<line x1="215" y1="116" x2="215" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="215" y="110" text-anchor="middle">1</text>
+<line x1="260" y1="116" x2="260" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="260" y="110" text-anchor="middle">2</text>
+<line x1="305" y1="116" x2="305" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="305" y="110" text-anchor="middle">3</text>
+<line x1="350" y1="116" x2="350" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="350" y="110" text-anchor="middle">4</text>
+<line x1="395" y1="116" x2="395" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="395" y="110" text-anchor="middle">5</text>
+<line x1="440" y1="116" x2="440" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="440" y="110" text-anchor="middle">6</text>
+<line x1="485" y1="116" x2="485" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="485" y="110" text-anchor="middle">7</text>
+<line x1="530" y1="116" x2="530" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="530" y="110" text-anchor="middle">8</text>
+<line x1="575" y1="116" x2="575" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="575" y="110" text-anchor="middle">9</text>
+<line x1="620" y1="116" x2="620" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="620" y="110" text-anchor="middle">10</text>
+<line x1="665" y1="116" x2="665" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="665" y="110" text-anchor="middle">11</text>
+<line x1="710" y1="116" x2="710" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="710" y="110" text-anchor="middle">12</text>
+<line x1="755" y1="116" x2="755" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="755" y="110" text-anchor="middle">13</text>
+<line x1="800" y1="116" x2="800" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="800" y="110" text-anchor="middle">14</text>
+<line x1="845" y1="116" x2="845" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="845" y="110" text-anchor="middle">15</text>
+<line x1="890" y1="116" x2="890" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="890" y="110" text-anchor="middle">16</text>
+<line x1="935" y1="116" x2="935" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="935" y="110" text-anchor="middle">17</text>
+<line x1="980" y1="116" x2="980" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="980" y="110" text-anchor="middle">18</text>
+<line x1="1025" y1="116" x2="1025" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="1025" y="110" text-anchor="middle">19</text>
+<line x1="1070" y1="116" x2="1070" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="1070" y="110" text-anchor="middle">20</text>
+<line x1="1115" y1="116" x2="1115" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="1115" y="110" text-anchor="middle">21</text>
+<line x1="1160" y1="116" x2="1160" y2="128" stroke="#9fb3c8" stroke-width="1.2"/>
+<text class="tick" x="1160" y="110" text-anchor="middle">22</text>
+<text class="tick" x="1172" y="126">CK 周期</text>
+<text class="sig" x="24" y="175">CK</text>
+<text class="sig" x="24" y="257">CS</text>
+<text class="sig" x="24" y="332">CA[6:0]</text>
+<text class="sig" x="24" y="425">WCK</text>
+<text class="sig" x="24" y="512">DQ</text>
+<text class="sig" x="24" y="600">DMI</text>
+<text class="sig" x="24" y="710">RDQS</text>
+<line class="grid" x1="170" y1="190" x2="1160" y2="190"/>
+<line class="grid" x1="170" y1="270" x2="1160" y2="270"/>
+<line class="grid" x1="170" y1="440" x2="1160" y2="440"/>
+<line class="grid" x1="170" y1="730" x2="1160" y2="730"/>
+<path d="M 170 190 L 170 150 L 192.5 150 L 192.5 190 L 215 190 L 215 150 L 237.5 150 L 237.5 190 L 260 190 L 260 150 L 282.5 150 L 282.5 190 L 305 190 L 305 150 L 327.5 150 L 327.5 190 L 350 190 L 350 150 L 372.5 150 L 372.5 190 L 395 190 L 395 150 L 417.5 150 L 417.5 190 L 440 190 L 440 150 L 462.5 150 L 462.5 190 L 485 190 L 485 150 L 507.5 150 L 507.5 190 L 530 190 L 530 150 L 552.5 150 L 552.5 190 L 575 190 L 575 150 L 597.5 150 L 597.5 190 L 620 190 L 620 150 L 642.5 150 L 642.5 190 L 665 190 L 665 150 L 687.5 150 L 687.5 190 L 710 190 L 710 150 L 732.5 150 L 732.5 190 L 755 190 L 755 150 L 777.5 150 L 777.5 190 L 800 190 L 800 150 L 822.5 150 L 822.5 190 L 845 190 L 845 150 L 867.5 150 L 867.5 190 L 890 190 L 890 150 L 912.5 150 L 912.5 190 L 935 190 L 935 150 L 957.5 150 L 957.5 190 L 980 190 L 980 150 L 1002.5 150 L 1002.5 190 L 1025 190 L 1025 150 L 1047.5 150 L 1047.5 190 L 1070 190 L 1070 150 L 1092.5 150 L 1092.5 190 L 1115 190 L 1115 150 L 1137.5 150 L 1137.5 190 L 1160 190" fill="none" stroke="#2c5282" stroke-width="2"/>
+<path d="M 170 270 L 170 235 L 215 235 L 215 270 L 260 270" fill="none" stroke="#2c5282" stroke-width="2"/>
+<path d="M 395 270 L 395 235 L 440 235 L 440 270 L 485 270" fill="none" stroke="#2c5282" stroke-width="2"/>
+<path d="M 710 270 L 710 235 L 755 235 L 755 270 L 800 270" fill="none" stroke="#2c5282" stroke-width="2"/>
+<path d="M 1070 270 L 1070 235 L 1115 235 L 1115 270 L 1115 270" fill="none" stroke="#2c5282" stroke-width="2"/>
+<rect x="170" y="300" width="90" height="55" rx="7" fill="#e6fffa" stroke="#2c7a7b" stroke-width="1.6"/><text class="boxlabel" x="215" y="325.5" text-anchor="middle">ACT-1/ACT-2</text><text class="boxsub" x="215" y="342.5" text-anchor="middle">开行</text>
+<rect x="395" y="300" width="90" height="55" rx="7" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.6"/><text class="boxlabel" x="440" y="325.5" text-anchor="middle">WR</text><text class="boxsub" x="440" y="342.5" text-anchor="middle">写命令</text>
+<rect x="710" y="300" width="90" height="55" rx="7" fill="#ebf8ff" stroke="#2b6cb0" stroke-width="1.6"/><text class="boxlabel" x="755" y="325.5" text-anchor="middle">RD</text><text class="boxsub" x="755" y="342.5" text-anchor="middle">读命令</text>
+<rect x="1070" y="300" width="45" height="55" rx="7" fill="#fffaf0" stroke="#b7791f" stroke-width="1.6"/><text class="boxlabel" x="1092.5" y="325.5" text-anchor="middle">PRE</text><text class="boxsub" x="1092.5" y="342.5" text-anchor="middle">关行</text>
+<path d="M 485 440 L 485 400 L 490.625 400 L 490.625 440 L 496.25 440 L 496.25 400 L 501.875 400 L 501.875 440 L 507.5 440 L 507.5 400 L 513.125 400 L 513.125 440 L 518.75 440 L 518.75 400 L 524.375 400 L 524.375 440 L 530 440 L 530 400 L 535.625 400 L 535.625 440 L 541.25 440 L 541.25 400 L 546.875 400 L 546.875 440 L 552.5 440 L 552.5 400 L 558.125 400 L 558.125 440 L 563.75 440 L 563.75 400 L 569.375 400 L 569.375 440 L 575 440 L 575 400 L 580.625 400 L 580.625 440 L 586.25 440 L 586.25 400 L 591.875 400 L 591.875 440 L 597.5 440 L 597.5 400 L 603.125 400 L 603.125 440 L 608.75 440 L 608.75 400 L 614.375 400 L 614.375 440 L 620 440 L 620 400 L 625.625 400 L 625.625 440 L 631.25 440 L 631.25 400 L 636.875 400 L 636.875 440 L 642.5 440 L 642.5 400 L 648.125 400 L 648.125 440 L 653.75 440 L 653.75 400 L 659.375 400 L 659.375 440 L 665 440 L 665 400 L 670.625 400 L 670.625 440 L 676.25 440 L 676.25 400 L 681.875 400 L 681.875 440 L 687.5 440 L 687.5 400 L 693.125 400 L 693.125 440 L 698.75 440 L 698.75 400 L 704.375 400 L 704.375 440 L 710 440 L 710 400 L 715.625 400 L 715.625 440 L 721.25 440 L 721.25 400 L 726.875 400 L 726.875 440 L 732.5 440 L 732.5 400 L 738.125 400 L 738.125 440 L 743.75 440 L 743.75 400 L 749.375 400 L 749.375 440 L 755 440 L 755 400 L 760.625 400 L 760.625 440 L 766.25 440 L 766.25 400 L 771.875 400 L 771.875 440 L 777.5 440 L 777.5 400 L 783.125 400 L 783.125 440 L 788.75 440 L 788.75 400 L 794.375 400 L 794.375 440 L 800 440 L 800 400 L 805.625 400 L 805.625 440 L 811.25 440 L 811.25 400 L 816.875 400 L 816.875 440 L 822.5 440 L 822.5 400 L 828.125 400 L 828.125 440 L 833.75 440 L 833.75 400 L 839.375 400 L 839.375 440 L 845 440 L 845 400 L 850.625 400 L 850.625 440 L 856.25 440 L 856.25 400 L 861.875 400 L 861.875 440 L 867.5 440 L 867.5 400 L 873.125 400 L 873.125 440 L 878.75 440 L 878.75 400 L 884.375 400 L 884.375 440 L 890 440 L 890 400 L 895.625 400 L 895.625 440 L 901.25 440 L 901.25 400 L 906.875 400 L 906.875 440 L 912.5 440 L 912.5 400 L 918.125 400 L 918.125 440 L 923.75 440 L 923.75 400 L 929.375 400 L 929.375 440 L 935 440 L 935 400 L 940.625 400 L 940.625 440 L 946.25 440 L 946.25 400 L 951.875 400 L 951.875 440 L 957.5 440 L 957.5 400 L 963.125 400 L 963.125 440 L 968.75 440 L 968.75 400 L 974.375 400 L 974.375 440 L 980 440 L 980 440" fill="none" stroke="#2f855a" stroke-width="1.8"/>
+<text class="boxsub" x="489" y="392">WCK 启动 / 持续翻转</text>
+<rect x="530" y="480" width="90" height="55" rx="7" fill="#c6f6d5" stroke="#2f855a" stroke-width="1.6"/><text class="boxlabel" x="575" y="505.5" text-anchor="middle">W0 … W15</text><text class="boxsub" x="575" y="522.5" text-anchor="middle">控制器驱动</text>
+<rect x="845" y="480" width="90" height="55" rx="7" fill="#bee3f8" stroke="#2b6cb0" stroke-width="1.6"/><text class="boxlabel" x="890" y="505.5" text-anchor="middle">R0 … R15</text><text class="boxsub" x="890" y="522.5" text-anchor="middle">DRAM 驱动</text>
+<rect x="530" y="575" width="90" height="40" rx="7" fill="#fefcbf" stroke="#b7791f" stroke-width="1.6"/><text class="boxlabel" x="575" y="593" text-anchor="middle">DMI</text><text class="boxsub" x="575" y="610" text-anchor="middle">Mask/DBI/ECC</text>
+<path d="M 845 730 L 845 690 L 850.625 690 L 850.625 730 L 856.25 730 L 856.25 690 L 861.875 690 L 861.875 730 L 867.5 730 L 867.5 690 L 873.125 690 L 873.125 730 L 878.75 730 L 878.75 690 L 884.375 690 L 884.375 730 L 890 730 L 890 690 L 895.625 690 L 895.625 730 L 901.25 730 L 901.25 690 L 906.875 690 L 906.875 730 L 912.5 730 L 912.5 690 L 918.125 690 L 918.125 730 L 923.75 730 L 923.75 690 L 929.375 690 L 929.375 730 L 935 730 L 935 730" fill="none" stroke="#2b6cb0" stroke-width="1.8"/>
+<text class="boxsub" x="847" y="748">tRPRE</text>
+<text class="boxsub" x="905" y="748">tRPST</text>
+<line x1="260" y1="372" x2="395" y2="372" stroke="#2c5282" stroke-width="1.8" marker-start="url(#dot)" marker-end="url(#arr)"/><text class="ann" x="327.5" y="363" text-anchor="middle" fill="#2c5282">tRCD：ACT → RD/WR（示意压缩）</text>
+<line x1="395" y1="462" x2="530" y2="462" stroke="#2f855a" stroke-width="1.8" marker-start="url(#dot)" marker-end="url(#arr)"/><text class="ann" x="462.5" y="453" text-anchor="middle" fill="#2f855a">WL</text>
+<line x1="710" y1="462" x2="845" y2="462" stroke="#2b6cb0" stroke-width="1.8" marker-start="url(#dot)" marker-end="url(#arr)"/><text class="ann" x="777.5" y="453" text-anchor="middle" fill="#2b6cb0">RL</text>
+<line x1="620" y1="650" x2="710" y2="650" stroke="#b7791f" stroke-width="1.8" marker-start="url(#dot)" marker-end="url(#arr)"/><text class="ann" x="665" y="641" text-anchor="middle" fill="#b7791f">tWTR</text>
+<line x1="935" y1="650" x2="1070" y2="650" stroke="#b7791f" stroke-width="1.8" marker-start="url(#dot)" marker-end="url(#arr)"/><text class="ann" x="1002.5" y="641" text-anchor="middle" fill="#b7791f">tRTP</text>
+<line x1="620" y1="672" x2="1070" y2="672" stroke="#975a16" stroke-width="1.8" marker-start="url(#dot)" marker-end="url(#arr)"/><text class="ann" x="845" y="663" text-anchor="middle" fill="#975a16">tWR：写数据结束 → PRE</text>
+<rect x="40" y="762" width="1160" height="52" rx="10" fill="#edf2f7" stroke="#cbd5e0"/>
+<text class="note" x="58" y="785">读方向：RD 后经过 RL，DRAM 才驱动 RDQS 与 DQ；RDQS 的前导/后导（tRPRE/tRPST）和 DQ 的 tDQSQ 是 read gate/DQ 训练的核心。</text>
+<text class="note" x="58" y="805">写方向：WR 后经过 WL，控制器才驱动 WCK/DQ/DMI；写数据结束到 PRE 要满足 tWR，到下一次 RD 要满足 tWTR。图中 WCK 已简化，不表示固定拍数。</text>
+</svg>
