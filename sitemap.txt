@@ -34,8 +34,8 @@ https://hyw-zero.github.io/tags/github/
 https://hyw-zero.github.io/tags/MIPI/
 https://hyw-zero.github.io/tags/MIPI-CSI/
 https://hyw-zero.github.io/tags/AMBA/
-https://hyw-zero.github.io/tags/APB/
 https://hyw-zero.github.io/tags/%E6%80%BB%E7%BA%BF/
+https://hyw-zero.github.io/tags/APB/
 https://hyw-zero.github.io/tags/AHB/
 https://hyw-zero.github.io/tags/AXI/
 https://hyw-zero.github.io/tags/ATB/

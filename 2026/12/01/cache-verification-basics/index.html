@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 25 张表格。">
+    <meta name="description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 60 余张表格。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Cache 入门：从地址拆分到 MESI，验证工程师需要知道的全部基础">
 <meta property="og:url" content="https://hyw-zero.github.io/2026/12/01/cache-verification-basics/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 25 张表格。">
+<meta property="og:description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 60 余张表格。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/01-hierarchy.svg">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/02-address-split.svg">
@@ -268,7 +268,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="Cache 入门：从地址拆分到 MESI，验证工程师需要知道的全部基础 | NEMO">
-      <meta itemprop="description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 25 张表格。">
+      <meta itemprop="description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 60 余张表格。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -320,7 +320,7 @@
     </span>
 </div>
 
-            <div class="post-description">面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 25 张表格。</div>
+            <div class="post-description">面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 60 余张表格。</div>
         </div>
       </header>
 
@@ -330,7 +330,7 @@
     <div class="post-body" itemprop="articleBody">
 <p>Cache 是 CPU 和内存之间那层“看起来透明、出问题却最贵”的硬件。它不像总线协议那样有一本厚厚的 spec，也不像 DDR 那样有一堆时序参数，很多细节藏在微架构实现里：地址怎么切、替换怎么选、脏数据什么时候写回、另一个核改了同一行怎么办。等你在验证环境里遇到“数据偶尔读错”“多核测试跑一晚上挂一次”“性能比预期低 30%”，回头看几乎都和这些基础概念有关。</p>
 <p>这篇文章面向做数字验证、已经会用 SystemVerilog 和 UVM，但没有系统学过 Cache 的读者。目标不是讲成计算机体系结构教材，而是把<strong>验证时需要建模、需要检查、需要构造激励</strong>的那些点讲清楚。全文按“一条访问的生命周期”展开：地址怎么拆 → 放到哪个 set → 命中还是缺失 → 缺失时替换谁 → 写的时候怎么维护一致性 → 多核之间谁通知谁 → 最后怎么在环境里验证它。</p>
-<p>文中配了 16 张示意图和 25 张表格，图都可以点击查看原图。示例中的容量、相联度、位宽都是常见配置，具体项目请以你自己的 RTL 参数为准。</p>
+<p>文中配了 16 张示意图和 60 余张表格，图都可以点击查看原图。示例中的容量、相联度、位宽都是常见配置，具体项目请以你自己的 RTL 参数为准。</p>
 <span id="more"></span>
 
 <style>
