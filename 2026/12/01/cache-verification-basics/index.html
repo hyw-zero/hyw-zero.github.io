@@ -1,0 +1,3039 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/css/fontawesome-subset.css?v=e4300ea3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 25 张表格。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cache 入门：从地址拆分到 MESI，验证工程师需要知道的全部基础">
+<meta property="og:url" content="https://hyw-zero.github.io/2026/12/01/cache-verification-basics/index.html">
+<meta property="og:site_name" content="NEMO">
+<meta property="og:description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 25 张表格。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/01-hierarchy.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/02-address-split.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/03-mapping.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/04-access-flow.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/05-replacement.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/06-write-policy.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/07-inclusion.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/08-snoop-directory.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/09-mesi-fsm.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/10-mesi-scenario.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/11-exclusive-monitor.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/12-tlb-vipt.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/15-amat.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/16-dma-maintenance.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/13-verify-env.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/14-bug-map.svg">
+<meta property="article:published_time" content="2026-12-01T09:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-01T09:00:00.000Z">
+<meta property="article:author" content="nemo">
+<meta property="article:tag" content="Cache">
+<meta property="article:tag" content="MESI">
+<meta property="article:tag" content="UVM">
+<meta property="article:tag" content="一致性">
+<meta property="article:tag" content="体系结构">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://hyw-zero.github.io/uploads/cache/01-hierarchy.svg">
+
+
+<link rel="canonical" href="https://hyw-zero.github.io/2026/12/01/cache-verification-basics/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2026/12/01/cache-verification-basics/","path":"2026/12/01/cache-verification-basics/","title":"Cache 入门：从地址拆分到 MESI，验证工程师需要知道的全部基础"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Cache 入门：从地址拆分到 MESI，验证工程师需要知道的全部基础 | NEMO</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","display_overflow":"scroll","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+<link rel="preconnect" href="https://busuanzi.ibruce.info">
+<link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
+<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
+<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
+<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NEMO</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">keep  learning, be  curious !</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-pdf"><a href="/pdf/" rel="section"><i class="fa fa-book fa-fw"></i>图书</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E6%8A%8A-Cache-%E6%94%BE%E5%9C%A8%E6%AD%A3%E7%A1%AE%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="nav-text">一、先把 Cache 放在正确的位置</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%AE%83%E8%A7%A3%E5%86%B3%E7%9A%84%E6%98%AF%E2%80%9C%E9%80%9F%E5%BA%A6%E5%B7%AE%E2%80%9D%EF%BC%8C%E4%B8%8D%E6%98%AF%E2%80%9C%E5%AE%B9%E9%87%8F%E4%B8%8D%E5%A4%9F%E2%80%9D"><span class="nav-text">1.1 它解决的是“速度差”，不是“容量不够”</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E5%AE%83%E4%BE%9D%E8%B5%96%E7%A8%8B%E5%BA%8F%E7%9A%84%E4%B8%A4%E4%B8%AA%E5%B1%80%E9%83%A8%E6%80%A7"><span class="nav-text">1.2 它依赖程序的两个局部性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-Cache-%E7%9A%84%E5%9B%9B%E4%B8%AA%E5%9F%BA%E6%9C%AC%E9%97%AE%E9%A2%98"><span class="nav-text">1.3 Cache 的四个基本问题</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E4%B8%80%E6%9D%A1%E8%AE%BF%E9%97%AE%E9%95%BF%E4%BB%80%E4%B9%88%E6%A0%B7%EF%BC%9A%E6%8E%A5%E5%8F%A3%E4%B8%8E%E5%B1%9E%E6%80%A7"><span class="nav-text">二、一条访问长什么样：接口与属性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%9C%B0%E5%9D%80%E6%8B%86%E5%88%86%EF%BC%9Atag%E3%80%81index%E3%80%81offset"><span class="nav-text">三、地址拆分：tag、index、offset</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E4%B8%89%E4%B8%AA%E5%AD%97%E6%AE%B5%E5%90%84%E7%AE%A1%E4%BB%80%E4%B9%88"><span class="nav-text">3.1 三个字段各管什么</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E4%B8%89%E7%A7%8D%E5%B8%B8%E8%A7%81%E9%85%8D%E7%BD%AE%E5%AF%B9%E7%85%A7"><span class="nav-text">3.2 三种常见配置对照</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E8%BE%B9%E7%95%8C%E5%9C%B0%E5%9D%80%E6%80%8E%E4%B9%88%E7%AE%97"><span class="nav-text">3.3 边界地址怎么算</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E6%98%A0%E5%B0%84%E6%96%B9%E5%BC%8F%EF%BC%9A%E6%95%B0%E6%8D%AE%E5%85%81%E8%AE%B8%E6%94%BE%E5%9C%A8%E5%93%AA"><span class="nav-text">四、映射方式：数据允许放在哪</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E7%9B%B4%E6%8E%A5%E6%98%A0%E5%B0%84"><span class="nav-text">4.1 直接映射</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E7%BB%84%E7%9B%B8%E8%81%94"><span class="nav-text">4.2 组相联</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E5%85%A8%E7%9B%B8%E8%81%94"><span class="nav-text">4.3 全相联</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-%E4%B8%A4%E4%B8%AA%E5%B8%B8%E8%A7%81%E7%9A%84%E5%B0%8F%E7%BB%93%E6%9E%84"><span class="nav-text">4.4 两个常见的小结构</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E4%B8%80%E6%AC%A1%E8%AE%BF%E9%97%AE%E7%9A%84%E5%AE%8C%E6%95%B4%E6%B5%81%E7%A8%8B"><span class="nav-text">五、一次访问的完整流程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E6%9B%BF%E6%8D%A2%E7%AD%96%E7%95%A5%EF%BC%9A%E6%BB%A1%E4%BA%86%E6%8D%A2%E8%B0%81"><span class="nav-text">六、替换策略：满了换谁</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#6-1-LRU-%E5%88%B0%E5%BA%95%E8%A6%81%E5%A4%9A%E5%B0%91%E7%8A%B6%E6%80%81"><span class="nav-text">6.1 LRU 到底要多少状态</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-2-%E9%AA%8C%E8%AF%81%E6%9B%BF%E6%8D%A2%E7%AD%96%E7%95%A5%E7%9A%84%E4%B8%89%E4%B8%AA%E5%B1%82%E6%AC%A1"><span class="nav-text">6.2 验证替换策略的三个层次</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%86%99%E7%AD%96%E7%95%A5%EF%BC%9Adirty-%E4%BD%8D%E4%BB%8E%E5%93%AA%E6%9D%A5"><span class="nav-text">七、写策略：dirty 位从哪来</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-1-write-through-%E4%B8%8E-write-back"><span class="nav-text">7.1 write-through 与 write-back</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-2-%E5%86%99%E7%BC%BA%E5%A4%B1%E6%97%B6%E8%A6%81%E4%B8%8D%E8%A6%81%E5%88%86%E9%85%8D"><span class="nav-text">7.2 写缺失时要不要分配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-3-%E5%86%99%E5%90%88%E5%B9%B6%E4%B8%8E%E5%86%99%E7%BC%93%E5%86%B2"><span class="nav-text">7.3 写合并与写缓冲</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-4-dirty-%E4%BD%8D%E7%9A%84%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="nav-text">7.4 dirty 位的生命周期</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E5%A4%9A%E7%BA%A7-Cache-%E4%B8%8E%E5%8C%85%E5%90%AB%E5%85%B3%E7%B3%BB"><span class="nav-text">八、多级 Cache 与包含关系</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-%E4%B8%89%E7%A7%8D%E5%85%B3%E7%B3%BB"><span class="nav-text">8.1 三种关系</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-back-invalidate-%E7%9A%84%E7%AB%9E%E4%BA%89"><span class="nav-text">8.2 back-invalidate 的竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-3-%E5%90%84%E7%BA%A7%E5%8F%82%E6%95%B0%E6%80%8E%E4%B9%88%E9%85%8D"><span class="nav-text">8.3 各级参数怎么配</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E5%A4%9A%E6%A0%B8%E4%B8%80%E8%87%B4%E6%80%A7%EF%BC%9A%E8%B0%81%E9%80%9A%E7%9F%A5%E8%B0%81"><span class="nav-text">九、多核一致性：谁通知谁</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#9-1-snooping%EF%BC%9A%E5%B9%BF%E6%92%AD"><span class="nav-text">9.1 snooping：广播</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-2-directory%EF%BC%9A%E7%82%B9%E5%AF%B9%E7%82%B9"><span class="nav-text">9.2 directory：点对点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-3-snoop-%E7%9A%84%E5%B8%B8%E8%A7%81%E4%BA%8B%E5%8A%A1"><span class="nav-text">9.3 snoop 的常见事务</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-4-%E4%B8%80%E8%87%B4%E6%80%A7%E4%B8%8D%E7%AD%89%E4%BA%8E%E5%86%85%E5%AD%98%E5%BA%8F"><span class="nav-text">9.4 一致性不等于内存序</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E3%80%81MESI%EF%BC%9A%E5%9B%9B%E7%A7%8D%E7%8A%B6%E6%80%81%E6%80%8E%E4%B9%88%E8%BD%AC"><span class="nav-text">十、MESI：四种状态怎么转</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#10-1-%E5%9B%9B%E4%B8%AA%E7%8A%B6%E6%80%81%E7%9A%84%E5%90%AB%E4%B9%89"><span class="nav-text">10.1 四个状态的含义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-2-%E8%BD%AC%E7%A7%BB%E8%A1%A8"><span class="nav-text">10.2 转移表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-3-%E4%B8%89%E4%B8%AA%E6%9C%80%E5%AE%B9%E6%98%93%E9%94%99%E7%9A%84%E8%BD%AC%E7%A7%BB"><span class="nav-text">10.3 三个最容易错的转移</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-4-MOESI-%E4%B8%8E-MESIF"><span class="nav-text">10.4 MOESI 与 MESIF</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%8A%8A-MESI-%E8%B7%91%E4%B8%80%E9%81%8D%EF%BC%9A%E4%B8%80%E6%AC%A1%E5%85%B1%E4%BA%AB%E6%95%B0%E6%8D%AE%E7%9A%84%E5%AE%8C%E6%95%B4%E6%95%85%E4%BA%8B"><span class="nav-text">十一、把 MESI 跑一遍：一次共享数据的完整故事</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#11-1-%E7%AB%9E%E4%BA%89%E4%B8%8E%E6%97%B6%E5%BA%8F"><span class="nav-text">11.1 竞争与时序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#11-2-%E7%94%A8-litmus-test-%E6%8A%93%E9%A1%BA%E5%BA%8F%E9%97%AE%E9%A2%98"><span class="nav-text">11.2 用 litmus test 抓顺序问题</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%8E%9F%E5%AD%90%E6%93%8D%E4%BD%9C%E4%B8%8E%E7%8B%AC%E5%8D%A0%E7%9B%91%E8%A7%86%E5%99%A8"><span class="nav-text">十二、原子操作与独占监视器</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#12-1-LL-SC%EF%BC%9A%E8%AF%BB%E4%B8%80%E6%AC%A1%EF%BC%8C%E6%9D%A1%E4%BB%B6%E5%86%99"><span class="nav-text">12.1 LL&#x2F;SC：读一次，条件写</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#12-2-CAS%EF%BC%9A%E4%B8%80%E6%9D%A1%E6%8C%87%E4%BB%A4%E5%AE%8C%E6%88%90%E8%AF%BB%E6%94%B9%E5%86%99"><span class="nav-text">12.2 CAS：一条指令完成读改写</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#12-3-%E9%AA%8C%E8%AF%81%E8%A6%81%E7%82%B9"><span class="nav-text">12.3 验证要点</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%89%E3%80%81TLB%E3%80%81%E8%99%9A%E5%AE%9E%E5%9C%B0%E5%9D%80%E4%B8%8E-VIPT-%E5%88%AB%E5%90%8D"><span class="nav-text">十三、TLB、虚实地址与 VIPT 别名</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#13-1-%E7%BF%BB%E8%AF%91%E5%8F%AA%E6%94%B9%E9%AB%98%E4%BD%8D"><span class="nav-text">13.1 翻译只改高位</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-2-%E4%B8%89%E7%A7%8D%E7%BB%84%E7%BB%87%E6%96%B9%E5%BC%8F"><span class="nav-text">13.2 三种组织方式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-3-%E5%88%AB%E5%90%8D%E7%9A%84%E4%BA%A7%E7%94%9F%E6%9D%A1%E4%BB%B6"><span class="nav-text">13.3 别名的产生条件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-4-%E5%88%AB%E5%90%8D%E4%BC%9A%E6%80%8E%E6%A0%B7"><span class="nav-text">13.4 别名会怎样</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-5-ASID-%E4%B8%8E%E8%BF%9B%E7%A8%8B%E5%88%87%E6%8D%A2"><span class="nav-text">13.5 ASID 与进程切换</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E6%80%A7%E8%83%BD%E6%A8%A1%E5%9E%8B%EF%BC%9AAMAT-%E4%B8%8E-3C"><span class="nav-text">十四、性能模型：AMAT 与 3C</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#14-1-%E5%B9%B3%E5%9D%87%E8%AE%BF%E9%97%AE%E6%97%B6%E9%97%B4"><span class="nav-text">14.1 平均访问时间</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#14-2-%E5%AF%B9-IPC-%E7%9A%84%E5%BD%B1%E5%93%8D"><span class="nav-text">14.2 对 IPC 的影响</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#14-3-3C-%E6%A8%A1%E5%9E%8B%EF%BC%9Amiss-%E4%BB%8E%E5%93%AA%E6%9D%A5"><span class="nav-text">14.3 3C 模型：miss 从哪来</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#14-4-%E6%80%A7%E8%83%BD%E8%AE%A1%E6%95%B0%E5%99%A8%E7%9A%84%E9%AA%8C%E8%AF%81"><span class="nav-text">14.4 性能计数器的验证</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#14-5-%E9%A2%84%E5%8F%96%EF%BC%9A%E6%8A%8A-miss-%E6%8F%90%E5%89%8D%EF%BC%8C%E8%80%8C%E4%B8%8D%E6%98%AF%E6%B6%88%E9%99%A4"><span class="nav-text">14.5 预取：把 miss 提前，而不是消除</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#14-6-%E5%A4%9A%E6%A0%B8%E4%B8%8B%E7%9A%84%E6%80%A7%E8%83%BD%E9%99%B7%E9%98%B1"><span class="nav-text">14.6 多核下的性能陷阱</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%BA%94%E3%80%81DMA-%E4%B8%8E-Cache-%E7%BB%B4%E6%8A%A4"><span class="nav-text">十五、DMA 与 Cache 维护</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#15-1-clean-%E4%B8%8E-invalidate"><span class="nav-text">15.1 clean 与 invalidate</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-2-%E9%A1%BA%E5%BA%8F%E6%AF%94%E6%93%8D%E4%BD%9C%E6%9B%B4%E9%87%8D%E8%A6%81"><span class="nav-text">15.2 顺序比操作更重要</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-3-%E5%9C%B0%E5%9D%80%E8%8C%83%E5%9B%B4%E4%B8%8E%E5%AF%B9%E9%BD%90"><span class="nav-text">15.3 地址范围与对齐</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#15-4-%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E4%B8%8D%E7%94%A8%E7%BB%B4%E6%8A%A4"><span class="nav-text">15.4 什么时候不用维护</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E5%85%AD%E3%80%81%E9%AA%8C%E8%AF%81%E7%8E%AF%E5%A2%83%E6%80%8E%E4%B9%88%E6%90%AD"><span class="nav-text">十六、验证环境怎么搭</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#16-1-%E7%BB%84%E4%BB%B6%E5%88%86%E5%B7%A5"><span class="nav-text">16.1 组件分工</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#16-2-%E5%8F%82%E8%80%83%E6%A8%A1%E5%9E%8B%E8%A6%81%E5%BB%BA%E6%A8%A1%E5%88%B0%E4%BB%80%E4%B9%88%E7%A8%8B%E5%BA%A6"><span class="nav-text">16.2 参考模型要建模到什么程度</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#16-3-%E5%90%8E%E9%97%A8%E7%9A%84%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="nav-text">16.3 后门的使用边界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#16-4-%E6%BF%80%E5%8A%B1%E8%A6%81%E8%A6%86%E7%9B%96%E7%9A%84%E5%9B%9B%E7%B1%BB%E6%A8%A1%E5%BC%8F"><span class="nav-text">16.4 激励要覆盖的四类模式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#16-5-%E5%A4%8D%E4%BD%8D%E3%80%81%E6%97%B6%E9%92%9F%E9%97%A8%E6%8E%A7%E4%B8%8E%E4%BD%8E%E5%8A%9F%E8%80%97"><span class="nav-text">16.5 复位、时钟门控与低功耗</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%83%E3%80%81%E9%AB%98%E5%8F%91%E9%97%AE%E9%A2%98%E5%9C%B0%E5%9B%BE%EF%BC%9A%E4%BB%8E%E7%8E%B0%E8%B1%A1%E5%88%B0%E7%AC%AC%E4%B8%80%E6%A3%80%E6%9F%A5%E7%82%B9"><span class="nav-text">十七、高发问题地图：从现象到第一检查点</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#17-1-%E8%B0%83%E8%AF%95%E9%A1%BA%E5%BA%8F"><span class="nav-text">17.1 调试顺序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#17-2-%E5%87%A0%E7%B1%BB%E9%97%AE%E9%A2%98%E7%9A%84%E5%85%B7%E4%BD%93%E8%A1%A8%E7%8E%B0"><span class="nav-text">17.2 几类问题的具体表现</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#17-3-%E4%B8%80%E4%B8%AA%E7%9C%9F%E5%AE%9E%E6%A1%88%E4%BE%8B%E7%9A%84%E6%8B%86%E8%A7%A3"><span class="nav-text">17.3 一个真实案例的拆解</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E5%85%AB%E3%80%81Checklist%EF%BC%9A%E4%B8%8A%E7%BA%BF%E5%89%8D%E5%BA%94%E8%AF%A5%E8%A6%86%E7%9B%96%E4%BB%80%E4%B9%88"><span class="nav-text">十八、Checklist：上线前应该覆盖什么</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#18-1-%E5%8A%9F%E8%83%BD"><span class="nav-text">18.1 功能</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#18-2-%E6%96%AD%E8%A8%80%EF%BC%88%E5%8F%AF%E7%9B%B4%E6%8E%A5%E6%94%B9%E5%86%99%E6%88%90-SVA%EF%BC%89"><span class="nav-text">18.2 断言（可直接改写成 SVA）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#18-3-%E8%A6%86%E7%9B%96%E7%82%B9"><span class="nav-text">18.3 覆盖点</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B9%9D%E3%80%81%E6%9C%AF%E8%AF%AD%E9%80%9F%E6%9F%A5"><span class="nav-text">十九、术语速查</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E5%8D%81%E3%80%81%E5%B0%8F%E7%BB%93"><span class="nav-text">二十、小结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="nemo"
+      src="/uploads/avatar.jpg">
+  <p class="site-author-name" itemprop="name">nemo</p>
+  <div class="site-description" itemprop="description">NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">28</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">9</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">27</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hyw-zero" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hyw-zero" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hyw33666@gmail.com" title="E-Mail → mailto:hyw33666@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2026/12/01/cache-verification-basics/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/avatar.jpg">
+      <meta itemprop="name" content="nemo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NEMO">
+      <meta itemprop="description" content="NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Cache 入门：从地址拆分到 MESI，验证工程师需要知道的全部基础 | NEMO">
+      <meta itemprop="description" content="面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 25 张表格。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Cache 入门：从地址拆分到 MESI，验证工程师需要知道的全部基础
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-01 09:00:00" itemprop="dateCreated datePublished" datetime="2026-12-01T09:00:00Z">2026-12-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/IC%E9%AA%8C%E8%AF%81/" itemprop="url" rel="index"><span itemprop="name">IC验证</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>16k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>58 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">面向验证工程师的 Cache 基础：地址拆分、映射、替换、写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护和验证环境搭建，配 16 张示意图与 25 张表格。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<p>Cache 是 CPU 和内存之间那层“看起来透明、出问题却最贵”的硬件。它不像总线协议那样有一本厚厚的 spec，也不像 DDR 那样有一堆时序参数，很多细节藏在微架构实现里：地址怎么切、替换怎么选、脏数据什么时候写回、另一个核改了同一行怎么办。等你在验证环境里遇到“数据偶尔读错”“多核测试跑一晚上挂一次”“性能比预期低 30%”，回头看几乎都和这些基础概念有关。</p>
+<p>这篇文章面向做数字验证、已经会用 SystemVerilog 和 UVM，但没有系统学过 Cache 的读者。目标不是讲成计算机体系结构教材，而是把<strong>验证时需要建模、需要检查、需要构造激励</strong>的那些点讲清楚。全文按“一条访问的生命周期”展开：地址怎么拆 → 放到哪个 set → 命中还是缺失 → 缺失时替换谁 → 写的时候怎么维护一致性 → 多核之间谁通知谁 → 最后怎么在环境里验证它。</p>
+<p>文中配了 16 张示意图和 25 张表格，图都可以点击查看原图。示例中的容量、相联度、位宽都是常见配置，具体项目请以你自己的 RTL 参数为准。</p>
+<span id="more"></span>
+
+<style>
+  .post-body table { font-size: 0.9em; }
+  .post-body table th, .post-body table td { padding: 0.42em 0.6em; }
+  .post-body pre { font-size: 0.82em; }
+</style>
+
+<h2 id="一、先把-Cache-放在正确的位置"><a href="#一、先把-Cache-放在正确的位置" class="headerlink" title="一、先把 Cache 放在正确的位置"></a>一、先把 Cache 放在正确的位置</h2><h3 id="1-1-它解决的是“速度差”，不是“容量不够”"><a href="#1-1-它解决的是“速度差”，不是“容量不够”" class="headerlink" title="1.1 它解决的是“速度差”，不是“容量不够”"></a>1.1 它解决的是“速度差”，不是“容量不够”</h3><p>CPU 主频在 GHz 量级，一次算术运算可能只要零点几个纳秒；而 DRAM 的一次访问，从发出请求到数据返回，通常是几十到上百纳秒。如果每条 load&#x2F;store 都直接去 DRAM，流水线会被拖到几乎停摆。Cache 的作用就是把这部分访问拦在靠近核心的地方，用容量换延迟。</p>
+<p>下面这张表是典型的层次结构数量级，仅用于建立直觉，不同工艺和配置差异很大。</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>典型容量</th>
+<th>典型命中延迟</th>
+<th>谁在用</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>寄存器 &#x2F; 寄存器堆</td>
+<td>几百字节 ~ 几 KB</td>
+<td>0 ~ 1 cycle</td>
+<td>指令直接寻址</td>
+<td>不算 cache，但同属存储层次</td>
+</tr>
+<tr>
+<td>L1 I-Cache</td>
+<td>16 ~ 64 KB</td>
+<td>2 ~ 4 cycle</td>
+<td>取指</td>
+<td>通常 VIPT，只读</td>
+</tr>
+<tr>
+<td>L1 D-Cache</td>
+<td>16 ~ 64 KB</td>
+<td>3 ~ 5 cycle</td>
+<td>load &#x2F; store</td>
+<td>通常 VIPT + write-back</td>
+</tr>
+<tr>
+<td>L2 Cache</td>
+<td>128 KB ~ 1 MB</td>
+<td>10 ~ 20 cycle</td>
+<td>单核私有或簇内共享</td>
+<td>常为 inclusive 或 NINE</td>
+</tr>
+<tr>
+<td>L3 &#x2F; SLC</td>
+<td>1 ~ 32 MB</td>
+<td>30 ~ 60 cycle</td>
+<td>多簇共享</td>
+<td>常做最后一级 cache</td>
+</tr>
+<tr>
+<td>DRAM</td>
+<td>GB 级</td>
+<td>60 ~ 200 ns</td>
+<td>所有 miss 的终点</td>
+<td>带宽受限，延迟不可预测</td>
+</tr>
+</tbody></table>
+<p>这张表里有一个容易被忽略的事实：<strong>延迟不是线性的</strong>。L1 到 L2 可能只差 10 个 cycle，但 L2 到 DRAM 会差两个数量级。所以“提高命中率”这件事，在 L1 上的收益和在最外层上的收益完全不同，后面讲 AMAT 时会再展开。</p>
+<h3 id="1-2-它依赖程序的两个局部性"><a href="#1-2-它依赖程序的两个局部性" class="headerlink" title="1.2 它依赖程序的两个局部性"></a>1.2 它依赖程序的两个局部性</h3><p>Cache 能工作，本质上靠程序访问地址不是均匀随机的：</p>
+<ul>
+<li><strong>时间局部性</strong>：刚访问过的地址，很可能马上再被访问。循环变量、栈上的局部变量都是典型。</li>
+<li><strong>空间局部性</strong>：访问了地址 A，很可能接着访问 A+4、A+8。顺序遍历数组、取指都是典型。</li>
+</ul>
+<p>空间局部性直接解释了“为什么 cache 的搬运单位是 cache line 而不是单个字节”。一次 miss 把整行（常见 32 B &#x2F; 64 B &#x2F; 128 B）搬进来，后续相邻访问就能命中。但如果程序真的是随机跳着访问，line 越大反而越浪费带宽，还会挤掉别的有用数据。</p>
+<table>
+<thead>
+<tr>
+<th>局部性</th>
+<th>典型来源</th>
+<th>Cache 的应对</th>
+<th>失效场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>时间局部性</td>
+<td>循环、反复读同一变量</td>
+<td>保留最近访问的 line</td>
+<td>数据量远大于 cache，反复冲刷</td>
+</tr>
+<tr>
+<td>空间局部性</td>
+<td>数组、结构体、顺序取指</td>
+<td>按 line 整块搬运</td>
+<td>大步长跨访、指针追逐</td>
+</tr>
+<tr>
+<td>顺序局部性</td>
+<td>指令流</td>
+<td>预取、streaming buffer</td>
+<td>分支密集、频繁跳转</td>
+</tr>
+<tr>
+<td>无局部性</td>
+<td>随机哈希表、大图遍历</td>
+<td>只能靠容量和带宽</td>
+<td>大 working set</td>
+</tr>
+</tbody></table>
+<p>验证时这两条也很有用：<strong>你的激励如果全是随机地址，其实是在测最坏情况</strong>，命中率会低得不真实；而如果全是顺序地址，又会把冲突缺失完全掩盖掉。好的测试需要同时包含顺序流、固定 stride、热点小集合和完全随机四类模式。</p>
+<p><a href="/uploads/cache/01-hierarchy.svg"><img src="/uploads/cache/01-hierarchy.svg" alt="Cache 在存储层次中的位置：核心、L1I&#x2F;L1D、簇内共享 L2、L3 与内存控制器" loading="lazy"></a></p>
+<h3 id="1-3-Cache-的四个基本问题"><a href="#1-3-Cache-的四个基本问题" class="headerlink" title="1.3 Cache 的四个基本问题"></a>1.3 Cache 的四个基本问题</h3><p>不管多复杂的 cache，都可以拆成四个问题：</p>
+<ol>
+<li><strong>放哪里</strong>：一个地址对应的数据，允许放在哪些位置？——映射方式。</li>
+<li><strong>怎么找</strong>：拿到地址后，怎么判断在不在、在哪一路？——tag 比较。</li>
+<li><strong>换哪个</strong>：位置满了，淘汰哪一行？——替换策略。</li>
+<li><strong>怎么写</strong>：写命中、写缺失时，cache 和下级怎么同步？——写策略。</li>
+</ol>
+<p>这四个问题彼此独立又互相影响。比如全相联 + LRU 命中率高但比较器和状态位贵；直接映射便宜但冲突缺失多。验证环境必须把这四项都参数化，否则换个配置就得重写模型。</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>可选方案</th>
+<th>主要影响</th>
+<th>验证难点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>放哪里</td>
+<td>直接映射 &#x2F; 组相联 &#x2F; 全相联</td>
+<td>命中率、延迟、面积</td>
+<td>不同相联度下 index&#x2F;tag 位宽变化</td>
+</tr>
+<tr>
+<td>怎么找</td>
+<td>并行比较 &#x2F; 串行比较 &#x2F; way prediction</td>
+<td>命中延迟、功耗</td>
+<td>比较器漏位、valid 未参与比较</td>
+</tr>
+<tr>
+<td>换哪个</td>
+<td>LRU &#x2F; PLRU &#x2F; 随机 &#x2F; FIFO</td>
+<td>命中率、实现复杂度</td>
+<td>状态更新时机、多路同时更新</td>
+</tr>
+<tr>
+<td>怎么写</td>
+<td>write-through &#x2F; write-back，allocate &#x2F; no-allocate</td>
+<td>带宽、一致性复杂度</td>
+<td>dirty 位、写回顺序、字节使能</td>
+</tr>
+</tbody></table>
+<h2 id="二、一条访问长什么样：接口与属性"><a href="#二、一条访问长什么样：接口与属性" class="headerlink" title="二、一条访问长什么样：接口与属性"></a>二、一条访问长什么样：接口与属性</h2><p>在拆地址之前，先明确“一条访存请求”到底携带哪些信息。很多人建模时只传了 addr 和 data，结果一跑多核就发现少了 shareable、cacheable、security 这些属性，导致该走 cache 的没走、该查一致性的没查。</p>
+<p>一条典型的 load&#x2F;store 请求至少包含下面这些字段：</p>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>含义</th>
+<th>为什么验证要在意</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>addr</td>
+<td>虚拟地址或物理地址</td>
+<td>决定 tag&#x2F;index&#x2F;offset，也决定是否别名</td>
+</tr>
+<tr>
+<td>size</td>
+<td>1&#x2F;2&#x2F;4&#x2F;8&#x2F;16 B 等</td>
+<td>决定是否跨 line、字节使能</td>
+</tr>
+<tr>
+<td>is_write</td>
+<td>读还是写</td>
+<td>决定是否置 dirty、是否发 BusRdX</td>
+</tr>
+<tr>
+<td>cacheable</td>
+<td>是否允许缓存</td>
+<td>non-cacheable 访问必须绕开 cache</td>
+</tr>
+<tr>
+<td>shareable</td>
+<td>是否与其他核共享</td>
+<td>决定是否需要一致性检查</td>
+</tr>
+<tr>
+<td>security &#x2F; NS</td>
+<td>安全与非安全</td>
+<td>同一物理地址可能有不同视图</td>
+</tr>
+<tr>
+<td>ordering &#x2F; barrier</td>
+<td>是否要求顺序</td>
+<td>影响 outstanding 与完成顺序</td>
+</tr>
+<tr>
+<td>exclusive &#x2F; atomic</td>
+<td>是否原子</td>
+<td>走 exclusive monitor 路径</td>
+</tr>
+<tr>
+<td>prefetch hint</td>
+<td>是否预取</td>
+<td>预取不应产生架构可见副作用</td>
+</tr>
+</tbody></table>
+<p>其中最容易出错的是 <strong>cacheable 与 shareable 的组合</strong>。比如设备寄存器通常是 non-cacheable + device 属性，如果 cache 错误地把它缓存了，软件读到的状态就永远是第一次的值；反过来，DMA buffer 如果是 cacheable 但软件没做维护，就会出现第十五节讲的那类问题。</p>
+<p>下面这张表把常见属性组合列出来，可以作为检查器的第一层过滤条件。</p>
+<table>
+<thead>
+<tr>
+<th>属性组合</th>
+<th>典型用途</th>
+<th>Cache 行为</th>
+<th>一致性行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>cacheable + shareable</td>
+<td>多核共享数据</td>
+<td>正常缓存</td>
+<td>参与 snoop &#x2F; 需要维护</td>
+</tr>
+<tr>
+<td>cacheable + non-shareable</td>
+<td>单核私有数据</td>
+<td>正常缓存</td>
+<td>可跳过 snoop 检查</td>
+</tr>
+<tr>
+<td>non-cacheable + shareable</td>
+<td>共享外设、mailbox</td>
+<td>不缓存，直接访问</td>
+<td>由互连保证顺序</td>
+</tr>
+<tr>
+<td>non-cacheable + non-shareable</td>
+<td>私有外设寄存器</td>
+<td>不缓存</td>
+<td>无</td>
+</tr>
+<tr>
+<td>device &#x2F; strongly-ordered</td>
+<td>FIFO、控制寄存器</td>
+<td>不缓存、不合并、不重排</td>
+<td>严格顺序</td>
+</tr>
+</tbody></table>
+<h2 id="三、地址拆分：tag、index、offset"><a href="#三、地址拆分：tag、index、offset" class="headerlink" title="三、地址拆分：tag、index、offset"></a>三、地址拆分：tag、index、offset</h2><p>这是 Cache 里第一个必须彻底搞懂的东西，也是最容易在验证中出错的地方。</p>
+<h3 id="3-1-三个字段各管什么"><a href="#3-1-三个字段各管什么" class="headerlink" title="3.1 三个字段各管什么"></a>3.1 三个字段各管什么</h3><p>假设物理地址 32 位、cache line 64 B、组相联 4 way、总容量 32 KB：</p>
+<ul>
+<li><strong>offset</strong>：行内偏移，<code>log2(64) = 6</code> 位，取地址低 6 位 <code>[5:0]</code>。</li>
+<li><strong>index</strong>：选 set，set 数 &#x3D; 32 KB &#x2F; (64 B × 4 way) &#x3D; 128，<code>log2(128) = 7</code> 位，取 <code>[12:6]</code>。</li>
+<li><strong>tag</strong>：剩下的高位 <code>[31:13]</code>，共 19 位，用来和存下来的 tag 比较。</li>
+</ul>
+<p>公式可以统一写成：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">line 数  = 容量 / line 大小</span><br><span class="line">set 数   = line 数 / 相联度</span><br><span class="line">offset   = log2(line 大小)</span><br><span class="line">index    = log2(set 数)</span><br><span class="line">tag      = 地址位宽 - index - offset</span><br></pre></td></tr></table></figure>
+
+<p>用位宽表示就是这样一条地址：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">[ 31   13 ][ 12  6 ][ 5   0 ]</span><br><span class="line">[   Tag   ][ Index ][ Offset]</span><br><span class="line">     19         7        6</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-三种常见配置对照"><a href="#3-2-三种常见配置对照" class="headerlink" title="3.2 三种常见配置对照"></a>3.2 三种常见配置对照</h3><p>同一个 32 位地址，换配置就会得到完全不同的切法。下面这张表建议直接拿去当测试用例的参数表：</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>容量</th>
+<th>相联度</th>
+<th>line</th>
+<th>set 数</th>
+<th>offset 位</th>
+<th>index 位</th>
+<th>tag 位</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>32 KB</td>
+<td>4-way</td>
+<td>64 B</td>
+<td>128</td>
+<td>6</td>
+<td>7</td>
+<td>19</td>
+</tr>
+<tr>
+<td>B</td>
+<td>64 KB</td>
+<td>2-way</td>
+<td>32 B</td>
+<td>1024</td>
+<td>5</td>
+<td>10</td>
+<td>17</td>
+</tr>
+<tr>
+<td>C</td>
+<td>4 KB</td>
+<td>1-way（直接映射）</td>
+<td>16 B</td>
+<td>256</td>
+<td>4</td>
+<td>8</td>
+<td>20</td>
+</tr>
+<tr>
+<td>D</td>
+<td>32 KB</td>
+<td>8-way</td>
+<td>64 B</td>
+<td>64</td>
+<td>6</td>
+<td>6</td>
+<td>20</td>
+</tr>
+<tr>
+<td>E</td>
+<td>1 MB</td>
+<td>16-way</td>
+<td>64 B</td>
+<td>1024</td>
+<td>6</td>
+<td>10</td>
+<td>16</td>
+</tr>
+</tbody></table>
+<p>看表格能发现两个规律：</p>
+<ol>
+<li>容量翻倍而相联度不变，index 多一位，tag 少一位。</li>
+<li>相联度翻倍而容量不变，set 数减半，index 少一位，tag 多一位。</li>
+</ol>
+<p>第二条是验证里最实用的检查：<strong>如果 RTL 的 tag 宽度和你按公式算出来的差 1 位，几乎一定是相联度或 line size 的参数传错了</strong>。</p>
+<h3 id="3-3-边界地址怎么算"><a href="#3-3-边界地址怎么算" class="headerlink" title="3.3 边界地址怎么算"></a>3.3 边界地址怎么算</h3><p>初学时常写错“跨 line”的判断。一条 size 为 S 的访问，起始地址 A，如果 <code>(A &amp; (L-1)) + S &gt; L</code>，就跨了两条 line。对于 64 B line、8 B 访问，只有 offset 落在 57~63 时才会跨行。</p>
+<table>
+<thead>
+<tr>
+<th>size</th>
+<th>line &#x3D; 32 B</th>
+<th>line &#x3D; 64 B</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1 B</td>
+<td>不跨（恒在行内）</td>
+<td>不跨</td>
+<td>单字节永远不跨行</td>
+</tr>
+<tr>
+<td>4 B</td>
+<td>offset 29~31 跨</td>
+<td>offset 61~63 跨</td>
+<td>未对齐访问才会跨</td>
+</tr>
+<tr>
+<td>8 B</td>
+<td>offset 25~31 跨</td>
+<td>offset 57~63 跨</td>
+<td>对齐访问不跨</td>
+</tr>
+<tr>
+<td>16 B</td>
+<td>offset 17~31 跨</td>
+<td>offset 49~63 跨</td>
+<td>常见于 SIMD</td>
+</tr>
+<tr>
+<td>32 B</td>
+<td>一半概率跨</td>
+<td>offset 33~63 跨</td>
+<td>必须拆成两次</td>
+</tr>
+</tbody></table>
+<p>跨行访问在验证中要单独覆盖：它可能被拆成两个请求、可能只对第一条 line 做替换、也可能在两条 line 分别 miss 时产生顺序问题。很多“偶发数据错”就是跨行写只更新了其中一行。</p>
+<p><a href="/uploads/cache/02-address-split.svg"><img src="/uploads/cache/02-address-split.svg" alt="三种常见配置下的地址拆分：32 KB&#x2F;4-way&#x2F;64 B、64 KB&#x2F;2-way&#x2F;32 B、4 KB&#x2F;1-way&#x2F;16 B" loading="lazy"></a></p>
+<h2 id="四、映射方式：数据允许放在哪"><a href="#四、映射方式：数据允许放在哪" class="headerlink" title="四、映射方式：数据允许放在哪"></a>四、映射方式：数据允许放在哪</h2><h3 id="4-1-直接映射"><a href="#4-1-直接映射" class="headerlink" title="4.1 直接映射"></a>4.1 直接映射</h3><p>一个地址只能放在唯一一个位置：<code>set = index</code>。查找时只需比一个 tag，硬件最便宜，命中延迟最低。</p>
+<p>代价是<strong>冲突缺失</strong>：两个 index 相同的地址会来回踢对方，哪怕 cache 里还有大量空位。经典例子是遍历一个二维数组，行宽刚好是 cache 容量的整数倍，每访问一个元素就把上一次的挤掉。</p>
+<h3 id="4-2-组相联"><a href="#4-2-组相联" class="headerlink" title="4.2 组相联"></a>4.2 组相联</h3><p>一个地址可以落在某个 set 里的任意一路：<code>set = index</code>，way 由替换策略决定。查找时并行比较 W 个 tag，任一命中即可。</p>
+<p>W 越大，冲突缺失越少，但比较器、读出端口和替换状态都按 W 增长。经验上 4~8 way 是性价比拐点，再往上命中率提升很有限。</p>
+<h3 id="4-3-全相联"><a href="#4-3-全相联" class="headerlink" title="4.3 全相联"></a>4.3 全相联</h3><p>只有一个 set，任意地址可放任意位置。冲突缺失降为零，但每次查找要和全部 line 比较（通常用 CAM），只适合容量很小的结构，比如 TLB、victim cache、分支目标缓冲。</p>
+<table>
+<thead>
+<tr>
+<th>方式</th>
+<th>位置自由度</th>
+<th>查找成本</th>
+<th>冲突缺失</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接映射</td>
+<td>1</td>
+<td>1 个比较器</td>
+<td>多</td>
+<td>大容量、低功耗 L1&#x2F;L2</td>
+</tr>
+<tr>
+<td>2-way</td>
+<td>2</td>
+<td>2 个比较器</td>
+<td>中</td>
+<td>低功耗 L1</td>
+</tr>
+<tr>
+<td>4-way</td>
+<td>4</td>
+<td>4 个比较器</td>
+<td>少</td>
+<td>主流 L1 D-Cache</td>
+</tr>
+<tr>
+<td>8&#x2F;16-way</td>
+<td>8&#x2F;16</td>
+<td>8&#x2F;16 个比较器</td>
+<td>很少</td>
+<td>L2 &#x2F; L3</td>
+</tr>
+<tr>
+<td>全相联</td>
+<td>全部</td>
+<td>CAM 全比较</td>
+<td>无</td>
+<td>TLB、victim cache</td>
+</tr>
+</tbody></table>
+<p>相联度还有第二个作用：<strong>降低 index 位宽，从而缓解 VIPT 别名</strong>。这个在第十三节会详细讲。</p>
+<h3 id="4-4-两个常见的小结构"><a href="#4-4-两个常见的小结构" class="headerlink" title="4.4 两个常见的小结构"></a>4.4 两个常见的小结构</h3><p>真实设计里还会看到两个“补丁式”的结构，它们不改变主阵列，但会影响命中判断，验证时不能忽略。</p>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>位置</th>
+<th>作用</th>
+<th>验证影响</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>victim cache</td>
+<td>主 cache 旁</td>
+<td>暂存刚被替换出去的少量行</td>
+<td>被替换的行再次访问可能“命中”，miss 统计会变</td>
+</tr>
+<tr>
+<td>way prediction</td>
+<td>读通路</td>
+<td>先猜一路，猜错再比较其他路</td>
+<td>命中延迟变化，猜错时多一拍</td>
+</tr>
+<tr>
+<td>stream buffer</td>
+<td>主 cache 旁</td>
+<td>预取顺序流，不占主阵列</td>
+<td>预取命中不算普通 hit</td>
+</tr>
+<tr>
+<td>micro-TLB</td>
+<td>TLB 旁</td>
+<td>缓存最近几次翻译</td>
+<td>TLB miss 统计会变</td>
+</tr>
+</tbody></table>
+<p>victim cache 是最容易让参考模型出错的一个：主 cache miss 之后，DUT 可能从 victim cache 拿到数据并快速返回，从外部看就是“miss 但很快”。如果模型只按主阵列判断，就会认为这里必须去内存，数据对得上但时序对不上。建议在模型里显式建模 victim cache，或者至少在覆盖点里区分“主阵列命中 &#x2F; victim 命中 &#x2F; 真正 miss”。</p>
+<p>way prediction 则会影响“命中延迟是否固定”。有些性能断言假设 hit 固定 4 拍，一旦设计加了 prediction，猜错时变成 5 拍，断言就会误报。写这类断言时要用“上界”而不是“等于”。</p>
+<p><a href="/uploads/cache/03-mapping.svg"><img src="/uploads/cache/03-mapping.svg" alt="直接映射、2-way 组相联与全相联的查找路径对比" loading="lazy"></a></p>
+<h2 id="五、一次访问的完整流程"><a href="#五、一次访问的完整流程" class="headerlink" title="五、一次访问的完整流程"></a>五、一次访问的完整流程</h2><p>把前面的概念串起来，一条 load 在 cache 内部大致经过这些步骤。理解这个流程的价值在于：<strong>每个箭头都是一个可以下断言、可以插覆盖点、可以注入错误的位置</strong>。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>做什么</th>
+<th>失败表现</th>
+<th>验证手段</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1. 接收请求</td>
+<td>检查属性、拆分跨行、分配请求 ID</td>
+<td>请求丢失、ID 复用</td>
+<td>握手断言、outstanding 计数</td>
+</tr>
+<tr>
+<td>2. 地址拆分</td>
+<td>生成 tag&#x2F;index&#x2F;offset</td>
+<td>位宽错、跨行未拆</td>
+<td>直接比对参考模型</td>
+</tr>
+<tr>
+<td>3. 读 tag 阵列</td>
+<td>读出 W 路 tag + valid + 状态</td>
+<td>读到 X、时序不足</td>
+<td>后门读阵列</td>
+</tr>
+<tr>
+<td>4. 比较</td>
+<td>tag 相等且 valid 才算命中</td>
+<td>漏比高位、valid 未参与</td>
+<td>定向构造同 tag 不同 index</td>
+</tr>
+<tr>
+<td>5. 选路</td>
+<td>命中路 mux 出数据</td>
+<td>way 选错</td>
+<td>多路填不同 pattern</td>
+</tr>
+<tr>
+<td>6. 命中返回</td>
+<td>按字节使能拼装数据</td>
+<td>字节序错、大小端错</td>
+<td>非对齐&#x2F;窄访问</td>
+</tr>
+<tr>
+<td>7. 缺失处理</td>
+<td>查 MSHR、发下级请求</td>
+<td>重复请求、死锁</td>
+<td>同一 line 并发 miss</td>
+</tr>
+<tr>
+<td>8. 替换</td>
+<td>选 victim、必要时写回</td>
+<td>选错 victim、丢 dirty</td>
+<td>追踪 LRU 状态</td>
+</tr>
+<tr>
+<td>9. 填充</td>
+<td>接收 line、更新 tag&#x2F;valid</td>
+<td>部分写、状态错</td>
+<td>后门比对整行</td>
+</tr>
+<tr>
+<td>10. 完成</td>
+<td>唤醒等待者、释放 MSHR</td>
+<td>唤醒丢失、顺序错</td>
+<td>outstanding 排空检查</td>
+</tr>
+</tbody></table>
+<p>其中第 7 步的 <strong>MSHR</strong>（Miss Status Holding Register）值得单独说。它记录“哪些 miss 正在处理中”。如果两个请求 miss 到同一条 line，第二个不应该再发一次下级请求，而应该挂到同一个 MSHR 上等数据回来。这带来一个重要的性能特性：<strong>hit-under-miss</strong>——一个 miss 还没回来时，其他命中仍然可以正常返回。</p>
+<table>
+<thead>
+<tr>
+<th>行为</th>
+<th>没有 MSHR</th>
+<th>有 MSHR</th>
+<th>验证关注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同一 line 二次 miss</td>
+<td>发两次下级请求</td>
+<td>合并为一次</td>
+<td>是否真的合并、合并计数</td>
+</tr>
+<tr>
+<td>不同 line 并发 miss</td>
+<td>串行阻塞</td>
+<td>可并行 outstanding</td>
+<td>outstanding 深度、反压</td>
+</tr>
+<tr>
+<td>miss 期间命中</td>
+<td>被阻塞</td>
+<td>可继续服务</td>
+<td>是否真的放行</td>
+</tr>
+<tr>
+<td>MSHR 满</td>
+<td>不会发生</td>
+<td>新请求被阻塞</td>
+<td>满时是否正确反压、不死锁</td>
+</tr>
+</tbody></table>
+<p>第 8 步和第 9 步之间还有一个经典顺序问题：<strong>如果 victim 是 dirty，必须先写回，再填充新数据</strong>。如果先填充再写回，写回的数据就已经是新的了，旧数据永久丢失。这个 bug 在功能测试里很难发现，因为程序往往不会再去读那个被覆盖的地址。</p>
+<p><a href="/uploads/cache/04-access-flow.svg"><img src="/uploads/cache/04-access-flow.svg" alt="一次 load 在 cache 内的完整流程：命中、缺失、MSHR 合并、脏行写回与填充" loading="lazy"></a></p>
+<h2 id="六、替换策略：满了换谁"><a href="#六、替换策略：满了换谁" class="headerlink" title="六、替换策略：满了换谁"></a>六、替换策略：满了换谁</h2><p>替换策略只在一个 set 的所有 way 都 valid 时才真正起作用。它的目标是“尽量留下接下来还会用到的行”，但硬件没法预知未来，只能用过历史信息近似。</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>依据</th>
+<th>实现成本</th>
+<th>命中率</th>
+<th>典型问题</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LRU</td>
+<td>最久未使用</td>
+<td>高（4-way 需 5 bit 存全序）</td>
+<td>好</td>
+<td>顺序扫描时被“冲刷”</td>
+</tr>
+<tr>
+<td>Pseudo-LRU（树形）</td>
+<td>每层一个 bit 指向较旧的一半</td>
+<td>中（4-way 3 bit）</td>
+<td>接近 LRU</td>
+<td>近似误差、树更新错</td>
+</tr>
+<tr>
+<td>FIFO</td>
+<td>最早进入</td>
+<td>低（环形指针）</td>
+<td>一般</td>
+<td>热点行会被强制淘汰</td>
+</tr>
+<tr>
+<td>随机</td>
+<td>随机数</td>
+<td>很低</td>
+<td>中等</td>
+<td>不可复现、难调试</td>
+</tr>
+<tr>
+<td>RRIP &#x2F; SRRIP</td>
+<td>重用距离预测</td>
+<td>中</td>
+<td>好（抗扫描）</td>
+<td>状态位多、参数敏感</td>
+</tr>
+<tr>
+<td>不替换（锁定）</td>
+<td>软件锁定某些 way</td>
+<td>低</td>
+<td>取决于用法</td>
+<td>锁定过多导致缺失飙升</td>
+</tr>
+</tbody></table>
+<h3 id="6-1-LRU-到底要多少状态"><a href="#6-1-LRU-到底要多少状态" class="headerlink" title="6.1 LRU 到底要多少状态"></a>6.1 LRU 到底要多少状态</h3><p>真 LRU 需要记录 W 个 way 的完整顺序，状态数是 W!，用 <code>log2(W!)</code> 位编码：</p>
+<table>
+<thead>
+<tr>
+<th>相联度</th>
+<th>全序状态数</th>
+<th>最少位数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2-way</td>
+<td>2</td>
+<td>1 bit</td>
+<td>一个 bit 就够，指向 LRU</td>
+</tr>
+<tr>
+<td>4-way</td>
+<td>24</td>
+<td>5 bit</td>
+<td>常见实现用 5~6 bit</td>
+</tr>
+<tr>
+<td>8-way</td>
+<td>40320</td>
+<td>15 bit</td>
+<td>通常改用 PLRU</td>
+</tr>
+<tr>
+<td>16-way</td>
+<td>2.09e13</td>
+<td>44 bit</td>
+<td>基本不会用真 LRU</td>
+</tr>
+</tbody></table>
+<p>所以 8-way 以上几乎都用 PLRU。PLRU 用一棵二叉树，每个内部节点一个 bit 记录“哪半边更旧”，更新时只翻转路径上的 bit。实现便宜，但会出现“某个 way 长期不被选中”的近似偏差。</p>
+<h3 id="6-2-验证替换策略的三个层次"><a href="#6-2-验证替换策略的三个层次" class="headerlink" title="6.2 验证替换策略的三个层次"></a>6.2 验证替换策略的三个层次</h3><p>替换策略的 bug 很隐蔽，因为它不影响单次访问的正确性，只影响后续命中。建议分三层验证：</p>
+<ol>
+<li><strong>状态层</strong>：后门读出 LRU&#x2F;PLRU 状态，和参考模型逐拍比对。</li>
+<li><strong>决策层</strong>：构造确定的访问序列，检查被选中的 victim way 是否符合预期。</li>
+<li><strong>性能层</strong>：统计 miss 数，和理想 LRU 对比，偏差应在合理范围。</li>
+</ol>
+<p>第二层最有效。比如 4-way 依次访问 way0&#x2F;1&#x2F;2&#x2F;3，再访问一个新地址，victim 必须是 way0。如果 RTL 选成了 way1，说明更新时机错了（可能是命中时没更新，或者填充时多更新了一次）。</p>
+<table>
+<thead>
+<tr>
+<th>序列</th>
+<th>访问 way</th>
+<th>期望 LRU 顺序（旧→新）</th>
+<th>下一个 victim</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初始</td>
+<td>—</td>
+<td>0,1,2,3</td>
+<td>way0</td>
+</tr>
+<tr>
+<td>命中 0</td>
+<td>0</td>
+<td>1,2,3,0</td>
+<td>way1</td>
+</tr>
+<tr>
+<td>命中 2</td>
+<td>2</td>
+<td>1,3,0,2</td>
+<td>way1</td>
+</tr>
+<tr>
+<td>缺失填充</td>
+<td>新行</td>
+<td>3,0,2,新</td>
+<td>way3</td>
+</tr>
+<tr>
+<td>连续命中 2</td>
+<td>2</td>
+<td>3,0,新,2</td>
+<td>way3</td>
+</tr>
+</tbody></table>
+<p>注意最后一行：连续命中同一个 way，LRU 顺序不应再变化。如果参考模型每拍都更新，就会和 RTL 不一致——这是建模时最常见的偏差来源。</p>
+<p><a href="/uploads/cache/05-replacement.svg"><img src="/uploads/cache/05-replacement.svg" alt="LRU 与 PLRU 在 4-way set 上的状态更新过程" loading="lazy"></a></p>
+<h2 id="七、写策略：dirty-位从哪来"><a href="#七、写策略：dirty-位从哪来" class="headerlink" title="七、写策略：dirty 位从哪来"></a>七、写策略：dirty 位从哪来</h2><p>读操作只关心“有没有”；写操作才真正引出 cache 的复杂度，因为它意味着同一份数据可能同时存在于 cache 和内存两处。</p>
+<h3 id="7-1-write-through-与-write-back"><a href="#7-1-write-through-与-write-back" class="headerlink" title="7.1 write-through 与 write-back"></a>7.1 write-through 与 write-back</h3><ul>
+<li><strong>write-through（写直达）</strong>：每次写命中都同时更新 cache 和下级。实现简单，任何时刻内存都是最新的；代价是每次写都占用下级带宽。</li>
+<li><strong>write-back（写回）</strong>：写命中只改 cache，并把该行标记为 dirty；直到这行被替换或显式 clean，才写回下级。带宽省很多，但引入了“内存可能是旧值”的窗口。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>write-through</th>
+<th>write-back</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>写命中延迟</td>
+<td>需等待下级接受</td>
+<td>只改本地，最快</td>
+</tr>
+<tr>
+<td>下级写带宽</td>
+<td>每次写都占用</td>
+<td>只在 evict &#x2F; clean 时占用</td>
+</tr>
+<tr>
+<td>内存一致性</td>
+<td>始终最新</td>
+<td>可能滞后</td>
+</tr>
+<tr>
+<td>状态位</td>
+<td>不需要 dirty</td>
+<td>需要 dirty（可能还要 shared）</td>
+</tr>
+<tr>
+<td>实现复杂度</td>
+<td>低</td>
+<td>高（写回队列、顺序）</td>
+</tr>
+<tr>
+<td>典型场景</td>
+<td>小 cache、需强一致的设备区</td>
+<td>主流 L1&#x2F;L2</td>
+</tr>
+</tbody></table>
+<h3 id="7-2-写缺失时要不要分配"><a href="#7-2-写缺失时要不要分配" class="headerlink" title="7.2 写缺失时要不要分配"></a>7.2 写缺失时要不要分配</h3><p>写缺失（要写的地址不在 cache 里）有两种处理：</p>
+<ul>
+<li><strong>write-allocate（写分配）</strong>：先把 line 读进来，再在 cache 里改。适合“写了还会再读”的场景，也是 write-back 的常规搭配。</li>
+<li><strong>no-write-allocate（不写分配）</strong>：直接把写发给下级，不占 cache。适合“写完就不再碰”的流式写，避免无谓的 refill。</li>
+</ul>
+<p>四种组合里，<code>write-back + write-allocate</code> 和 <code>write-through + no-write-allocate</code> 是常见搭配，另外两种也有实现，但需要额外理由。</p>
+<table>
+<thead>
+<tr>
+<th>组合</th>
+<th>写缺失行为</th>
+<th>优点</th>
+<th>缺点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>WB + WA</td>
+<td>先 refill 再改</td>
+<td>后续读写都命中</td>
+<td>一次写触发一次读，延迟高</td>
+</tr>
+<tr>
+<td>WB + NWA</td>
+<td>直接写下级</td>
+<td>流式写不污染 cache</td>
+<td>局部性差时反而更好</td>
+</tr>
+<tr>
+<td>WT + WA</td>
+<td>先 refill 再改并写下级</td>
+<td>内存始终最新</td>
+<td>带宽双倍消耗</td>
+</tr>
+<tr>
+<td>WT + NWA</td>
+<td>直接写下级</td>
+<td>最简单</td>
+<td>无写合并</td>
+</tr>
+</tbody></table>
+<h3 id="7-3-写合并与写缓冲"><a href="#7-3-写合并与写缓冲" class="headerlink" title="7.3 写合并与写缓冲"></a>7.3 写合并与写缓冲</h3><p>即使 write-through，也不会让 CPU 真的等内存。中间通常有一个 <strong>write buffer</strong>：写先进入缓冲，CPU 立即继续；缓冲再慢慢排空到下级。</p>
+<p>这带来两个验证点：</p>
+<ol>
+<li><strong>缓冲满时是否反压</strong>。如果缓冲满还继续接收，就会丢写；如果反压太早，性能会掉。</li>
+<li><strong>顺序是否保持</strong>。对同一地址的两次写必须保序；对不同地址，某些实现允许合并或重排，但必须遵守 barrier。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>结构</th>
+<th>作用</th>
+<th>容量影响</th>
+<th>验证关注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>write buffer</td>
+<td>吸收写延迟</td>
+<td>越深越能扛突发</td>
+<td>满反压、排空顺序</td>
+</tr>
+<tr>
+<td>write-combining buffer</td>
+<td>合并同一 line 的多次写</td>
+<td>减少部分写</td>
+<td>字节使能合并是否正确</td>
+</tr>
+<tr>
+<td>eviction buffer</td>
+<td>暂存被替换的脏行</td>
+<td>避免阻塞填充</td>
+<td>写回与填充的先后</td>
+</tr>
+<tr>
+<td>store queue（core 侧）</td>
+<td>乱序执行的写缓冲</td>
+<td>影响访存并行度</td>
+<td>与 load 的转发&#x2F;冲突</td>
+</tr>
+</tbody></table>
+<p>其中最危险的是“部分写合并”。如果一行里先写 byte0，再写 byte3，合并后应该两个字节都更新；如果实现只保留了最后一次写的字节使能，就会丢数据。构造激励时要用不同的 mask 组合反复打同一行。</p>
+<h3 id="7-4-dirty-位的生命周期"><a href="#7-4-dirty-位的生命周期" class="headerlink" title="7.4 dirty 位的生命周期"></a>7.4 dirty 位的生命周期</h3><p>dirty 位是 write-back 的核心状态，也是最容易出 bug 的地方：</p>
+<table>
+<thead>
+<tr>
+<th>事件</th>
+<th>dirty 期望</th>
+<th>常见错误</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>写命中</td>
+<td>置 1</td>
+<td>忘记置位，导致不写回</td>
+</tr>
+<tr>
+<td>读命中</td>
+<td>保持</td>
+<td>误清零，导致丢写</td>
+</tr>
+<tr>
+<td>被 clean</td>
+<td>清 0</td>
+<td>数据还没写回就清 0</td>
+</tr>
+<tr>
+<td>被 invalidate</td>
+<td>若 dirty 应先写回</td>
+<td>直接丢弃脏数据</td>
+</tr>
+<tr>
+<td>被替换</td>
+<td>若 dirty 写回后清 0</td>
+<td>顺序颠倒</td>
+</tr>
+<tr>
+<td>复位</td>
+<td>清 0</td>
+<td>复位后残留脏行</td>
+</tr>
+</tbody></table>
+<p>记住一句话：<strong>dirty &#x3D; 1 意味着“内存里的这份数据是旧的”</strong>。任何让这行消失的操作，都必须先把新数据送出去。</p>
+<p><a href="/uploads/cache/06-write-policy.svg"><img src="/uploads/cache/06-write-policy.svg" alt="write-through 与 write-back 的时序对比，以及 dirty 位的生命周期" loading="lazy"></a></p>
+<h2 id="八、多级-Cache-与包含关系"><a href="#八、多级-Cache-与包含关系" class="headerlink" title="八、多级 Cache 与包含关系"></a>八、多级 Cache 与包含关系</h2><p>现代 SoC 很少只有一级 cache。L1 私有、L2 簇内共享、L3 全局共享是常见结构。多级之间除了“谁大谁慢”，还有一个必须明确定义的属性：<strong>包含关系</strong>。</p>
+<h3 id="8-1-三种关系"><a href="#8-1-三种关系" class="headerlink" title="8.1 三种关系"></a>8.1 三种关系</h3><table>
+<thead>
+<tr>
+<th>关系</th>
+<th>定义</th>
+<th>L2 逐出时</th>
+<th>snoop 查谁</th>
+<th>容量利用率</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>inclusive</td>
+<td>L1 ⊆ L2</td>
+<td>必须 back-invalidate L1</td>
+<td>只查 L2</td>
+<td>低（同一行存两份）</td>
+</tr>
+<tr>
+<td>exclusive</td>
+<td>L1 ∩ L2 &#x3D; ∅</td>
+<td>可直接换入 L1</td>
+<td>查 L1 或目录</td>
+<td>高（总容量 &#x3D; 各级之和）</td>
+</tr>
+<tr>
+<td>NINE</td>
+<td>不保证包含也不保证互斥</td>
+<td>由实现决定</td>
+<td>需额外机制</td>
+<td>中</td>
+</tr>
+</tbody></table>
+<p><strong>inclusive 的好处</strong>是 snoop 变简单：只要 L2 里没有这一行，就说明所有 L1 都没有，可以直接回应。代价是 L2 逐出时必须通知 L1 失效，这条路径（back-invalidate）本身就是一个容易出 bug 的地方。</p>
+<p><strong>exclusive 的好处</strong>是容量利用率最高。L2 逐出的行可以直接放进 L1，相当于“换入”，不浪费。但 L1 与 L2 不重复保存，意味着 snoop 不能只看 L2。</p>
+<p><strong>NINE</strong>（Non-Inclusive Non-Exclusive）是很多实际设计的默认选择：允许重叠，不承诺任何包含关系。它给了微架构最大自由度，但也意味着“L2 命中”并不代表“L1 一定有”，验证时必须单独确认设计到底保证什么。</p>
+<table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>inclusive</th>
+<th>exclusive</th>
+<th>NINE</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L1 valid 而 L2 invalid</td>
+<td>非法</td>
+<td>正常</td>
+<td>正常</td>
+</tr>
+<tr>
+<td>L2 valid 而 L1 valid</td>
+<td>正常</td>
+<td>非法</td>
+<td>正常</td>
+</tr>
+<tr>
+<td>L2 逐出需通知 L1</td>
+<td>必须</td>
+<td>不需要</td>
+<td>视实现</td>
+</tr>
+<tr>
+<td>总有效容量</td>
+<td>&lt; 容量之和</td>
+<td>&#x3D; 容量之和</td>
+<td>介于两者之间</td>
+</tr>
+<tr>
+<td>snoop 过滤能力</td>
+<td>强</td>
+<td>弱</td>
+<td>弱</td>
+</tr>
+</tbody></table>
+<h3 id="8-2-back-invalidate-的竞争"><a href="#8-2-back-invalidate-的竞争" class="headerlink" title="8.2 back-invalidate 的竞争"></a>8.2 back-invalidate 的竞争</h3><p>inclusive 设计里最典型的 bug 是：L2 决定逐出 line X，向 L1 发 back-invalidate；与此同时 L1 正在服务一条对 X 的读。如果 L1 先返回数据、再处理失效，读到的可能是即将被清掉的数据；如果 L1 先失效、再返回，读就会变成 miss，需要重新取。</p>
+<p>两种行为都可能是“设计意图”，但必须明确，并且不能出现“数据已经无效但读还是成功返回旧值”的第三种情况。</p>
+<table>
+<thead>
+<tr>
+<th>时序</th>
+<th>L1 行为</th>
+<th>结果</th>
+<th>是否合法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读到一半收到 invalidate</td>
+<td>完成读，再失效</td>
+<td>读到旧但当时有效的值</td>
+<td>视 spec</td>
+</tr>
+<tr>
+<td>先失效再返回</td>
+<td>读转 miss</td>
+<td>重新取，值更新</td>
+<td>常见</td>
+</tr>
+<tr>
+<td>数据已清但 valid 未清</td>
+<td>返回垃圾&#x2F;X</td>
+<td>数据错误</td>
+<td>非法</td>
+</tr>
+<tr>
+<td>invalidate 丢失</td>
+<td>L1 保留过期副本</td>
+<td>后续读到旧值</td>
+<td>非法</td>
+</tr>
+</tbody></table>
+<h3 id="8-3-各级参数怎么配"><a href="#8-3-各级参数怎么配" class="headerlink" title="8.3 各级参数怎么配"></a>8.3 各级参数怎么配</h3><p>多级 cache 的参数不是随便填的，通常遵循“容量递增、相联度递增、line 大小相近”的规律：</p>
+<table>
+<thead>
+<tr>
+<th>层级</th>
+<th>容量</th>
+<th>相联度</th>
+<th>line</th>
+<th>写策略</th>
+<th>包含关系</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>L1 I</td>
+<td>32 KB</td>
+<td>4-way</td>
+<td>64 B</td>
+<td>只读</td>
+<td>inclusive 于 L2</td>
+</tr>
+<tr>
+<td>L1 D</td>
+<td>32 KB</td>
+<td>4-way</td>
+<td>64 B</td>
+<td>write-back</td>
+<td>inclusive 于 L2</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>512 KB</td>
+<td>8-way</td>
+<td>64 B</td>
+<td>write-back</td>
+<td>inclusive 于 L3</td>
+</tr>
+<tr>
+<td>L3 &#x2F; SLC</td>
+<td>4 MB</td>
+<td>16-way</td>
+<td>64 B</td>
+<td>write-back</td>
+<td>最后一级</td>
+</tr>
+</tbody></table>
+<p>注意 L1 I-Cache 通常只读，不需要 dirty 位，也不需要参与写一致性；但它仍然要响应 snoop（其他核可能修改了代码段，需要自修改代码同步）。</p>
+<p><a href="/uploads/cache/07-inclusion.svg"><img src="/uploads/cache/07-inclusion.svg" alt="inclusive、exclusive 与 NINE 三种包含关系下，L2 逐出时对 L1 的影响" loading="lazy"></a></p>
+<h2 id="九、多核一致性：谁通知谁"><a href="#九、多核一致性：谁通知谁" class="headerlink" title="九、多核一致性：谁通知谁"></a>九、多核一致性：谁通知谁</h2><p>单核 cache 只需要关心“我这份对不对”；多核还要关心“别人那份是不是旧的”。一致性协议要保证：<strong>对同一地址的写，最终所有核看到的顺序一致</strong>。</p>
+<h3 id="9-1-snooping：广播"><a href="#9-1-snooping：广播" class="headerlink" title="9.1 snooping：广播"></a>9.1 snooping：广播</h3><p>每个 cache 都监听共享总线&#x2F;互连上的事务。有人要读，大家检查自己有没有；有人要写，大家把自己的副本失效。</p>
+<p>优点是协议简单、状态少、延迟低（小系统）。缺点是每次事务都要广播，总线带宽和功耗随核数线性增长，超过 8 核基本不划算。</p>
+<h3 id="9-2-directory：点对点"><a href="#9-2-directory：点对点" class="headerlink" title="9.2 directory：点对点"></a>9.2 directory：点对点</h3><p>在 LLC 或互连里维护一张目录，记录每一行被哪些核持有（sharer 列表）以及谁是 owner。要失效时，只通知列表里的核，不广播。</p>
+<p>优点是规模可扩展。缺点是目录本身要占面积、要维护状态，目录项也可能被逐出（directory eviction），此时需要回内存重建信息，逻辑更复杂。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>snooping</th>
+<th>directory</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>通知方式</td>
+<td>广播给所有 cache</td>
+<td>只通知 sharer</td>
+</tr>
+<tr>
+<td>可扩展性</td>
+<td>差（≤ 8 核）</td>
+<td>好（数十核）</td>
+</tr>
+<tr>
+<td>状态存储</td>
+<td>每个 cache 自己维护</td>
+<td>中心目录 + cache 状态</td>
+</tr>
+<tr>
+<td>延迟</td>
+<td>低（无目录查找）</td>
+<td>多一次目录访问</td>
+</tr>
+<tr>
+<td>面积</td>
+<td>小</td>
+<td>大（目录 + 列表）</td>
+</tr>
+<tr>
+<td>典型问题</td>
+<td>广播风暴、snoop 与本地访问竞争</td>
+<td>目录项逐出、列表不一致</td>
+</tr>
+<tr>
+<td>验证重点</td>
+<td>广播范围、响应顺序、竞争</td>
+<td>列表维护、owner 写回、并发串行化</td>
+</tr>
+</tbody></table>
+<h3 id="9-3-snoop-的常见事务"><a href="#9-3-snoop-的常见事务" class="headerlink" title="9.3 snoop 的常见事务"></a>9.3 snoop 的常见事务</h3><p>不管哪种拓扑，snoop 侧总要有几类消息。名字各厂商不同，语义大同小异：</p>
+<table>
+<thead>
+<tr>
+<th>事务</th>
+<th>方向</th>
+<th>含义</th>
+<th>期望响应</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>BusRd</td>
+<td>请求者 → 其他 cache</td>
+<td>我要读这一行</td>
+<td>有干净副本则共享；有脏副本则写回并降级</td>
+</tr>
+<tr>
+<td>BusRdX</td>
+<td>请求者 → 其他 cache</td>
+<td>我要读并独占（准备写）</td>
+<td>所有副本失效，脏数据写回</td>
+</tr>
+<tr>
+<td>BusUpgr</td>
+<td>请求者 → 其他 cache</td>
+<td>我已经有副本，只升级权限</td>
+<td>其他副本失效，不传数据</td>
+</tr>
+<tr>
+<td>Flush &#x2F; Writeback</td>
+<td>持有者 → 下级</td>
+<td>把脏行写回</td>
+<td>无</td>
+</tr>
+<tr>
+<td>Invalidate Ack</td>
+<td>被失效者 → 请求者</td>
+<td>我已经失效</td>
+<td>用于确认写可以提交</td>
+</tr>
+<tr>
+<td>CleanShared</td>
+<td>请求者 → 其他 cache</td>
+<td>请把脏数据写回但保留共享</td>
+<td>写回后仍为 S</td>
+</tr>
+</tbody></table>
+<p>这里有一个关键顺序：<strong>收到所有 Invalidate Ack 之后，写才能算完成</strong>。如果提前提交，其他核可能在这段时间里仍然读到旧值。</p>
+<h3 id="9-4-一致性不等于内存序"><a href="#9-4-一致性不等于内存序" class="headerlink" title="9.4 一致性不等于内存序"></a>9.4 一致性不等于内存序</h3><p>初学者常把两者混为一谈。一致性（coherence）保证“同一地址”的写有单一顺序；内存序（consistency &#x2F; ordering）保证“不同地址”之间的可见顺序。前者由 MESI 这类协议解决，后者靠 barrier、fence 和内存模型约束。</p>
+<table>
+<thead>
+<tr>
+<th>概念</th>
+<th>管什么</th>
+<th>机制</th>
+<th>验证方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>coherence</td>
+<td>同一地址的多个副本</td>
+<td>MESI &#x2F; MOESI &#x2F; directory</td>
+<td>状态机覆盖、竞争注入</td>
+</tr>
+<tr>
+<td>consistency</td>
+<td>不同地址的可见顺序</td>
+<td>barrier、fence、内存模型</td>
+<td>litmus test、顺序断言</td>
+</tr>
+<tr>
+<td>atomicity</td>
+<td>读改写不可分割</td>
+<td>exclusive monitor &#x2F; CAS</td>
+<td>多核竞争、伪失败</td>
+</tr>
+</tbody></table>
+<p>一个经典 litmus test 是 store buffer + 乱序：核 0 写 X 再写 Y，核 1 读 Y 再读 X，如果允许重排，就可能两个都读到旧值。这类问题不是 cache 状态机能单独解决的，需要内存模型和 barrier 一起验证。</p>
+<p><a href="/uploads/cache/08-snoop-directory.svg"><img src="/uploads/cache/08-snoop-directory.svg" alt="snooping 广播与 directory 点对点两种一致性拓扑" loading="lazy"></a></p>
+<h2 id="十、MESI：四种状态怎么转"><a href="#十、MESI：四种状态怎么转" class="headerlink" title="十、MESI：四种状态怎么转"></a>十、MESI：四种状态怎么转</h2><p>MESI 是最常见的写失效（write-invalidate）协议。名字来自四个状态：Modified、Exclusive、Shared、Invalid。</p>
+<h3 id="10-1-四个状态的含义"><a href="#10-1-四个状态的含义" class="headerlink" title="10.1 四个状态的含义"></a>10.1 四个状态的含义</h3><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>本地有副本</th>
+<th>数据是否脏</th>
+<th>其他核可能有副本</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M（Modified）</td>
+<td>是</td>
+<td>是</td>
+<td>否</td>
+<td>独占且已修改，内存是旧值</td>
+</tr>
+<tr>
+<td>E（Exclusive）</td>
+<td>是</td>
+<td>否</td>
+<td>否</td>
+<td>独占且干净，与内存一致</td>
+</tr>
+<tr>
+<td>S（Shared）</td>
+<td>是</td>
+<td>否</td>
+<td>可能</td>
+<td>共享且干净</td>
+</tr>
+<tr>
+<td>I（Invalid）</td>
+<td>否（无效）</td>
+<td>—</td>
+<td>—</td>
+<td>不可用，访问需重新取</td>
+</tr>
+</tbody></table>
+<p>只有 M 是脏的。这一点很重要：<strong>E 和 S 都不需要写回</strong>，因为内存里已经是正确的值。</p>
+<h3 id="10-2-转移表"><a href="#10-2-转移表" class="headerlink" title="10.2 转移表"></a>10.2 转移表</h3><p>下面是最常见的一套转移，<code>PrRd</code>&#x2F;<code>PrWr</code> 是本地读写，<code>BusRd</code>&#x2F;<code>BusRdX</code> 是来自其他核的请求。实际协议通常在某个格子里还有细分（比如是否还有别的 sharer）。</p>
+<table>
+<thead>
+<tr>
+<th>当前状态</th>
+<th>PrRd 命中</th>
+<th>PrWr 命中</th>
+<th>收到 BusRd</th>
+<th>收到 BusRdX</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>M</td>
+<td>M</td>
+<td>M</td>
+<td>S（先写回）</td>
+<td>I（先写回）</td>
+</tr>
+<tr>
+<td>E</td>
+<td>E</td>
+<td>M（无总线事务）</td>
+<td>S</td>
+<td>I</td>
+</tr>
+<tr>
+<td>S</td>
+<td>S</td>
+<td>M（发 BusUpgr）</td>
+<td>S</td>
+<td>I</td>
+</tr>
+<tr>
+<td>I</td>
+<td>缺失 → E 或 S</td>
+<td>缺失 → M</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p>缺失时的落点取决于响应：</p>
+<ul>
+<li>没有其他 cache 有副本 → 装入后为 E。</li>
+<li>有其他 cache 有干净副本 → 装入后为 S。</li>
+<li>有其他 cache 有脏副本 → 对方写回，自己装入后为 E 或 S（取决于是否要求独占）。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>缺失类型</th>
+<th>发出事务</th>
+<th>响应</th>
+<th>装入后状态</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>读缺失，无 sharer</td>
+<td>BusRd</td>
+<td>内存数据</td>
+<td>E</td>
+</tr>
+<tr>
+<td>读缺失，有 sharer</td>
+<td>BusRd</td>
+<td>共享数据</td>
+<td>S</td>
+</tr>
+<tr>
+<td>读缺失，有 dirty owner</td>
+<td>BusRd</td>
+<td>owner 写回</td>
+<td>E 或 S</td>
+</tr>
+<tr>
+<td>写缺失</td>
+<td>BusRdX</td>
+<td>独占数据</td>
+<td>M</td>
+</tr>
+<tr>
+<td>写命中 S</td>
+<td>BusUpgr</td>
+<td>失效确认</td>
+<td>M</td>
+</tr>
+</tbody></table>
+<h3 id="10-3-三个最容易错的转移"><a href="#10-3-三个最容易错的转移" class="headerlink" title="10.3 三个最容易错的转移"></a>10.3 三个最容易错的转移</h3><ol>
+<li><strong>E → M 不需要总线事务</strong>。因为已经是独占，直接改就行。如果实现发了一条 BusUpgr，功能可能还是对的，但会白白占用带宽，性能测试能看出来。</li>
+<li><strong>M → S 必须先写回</strong>。收到 BusRd 时，自己手里的数据才是最新的，必须先把脏数据送出去（给请求者或内存），再降级为 S。</li>
+<li><strong>S → I 与正在进行的读冲突</strong>。如果本地正在读这一行，同时收到 BusRdX，必须保证不会出现“数据已失效但读仍返回成功”。常见做法是让读先完成，或者把读转成 miss。</li>
+</ol>
+<h3 id="10-4-MOESI-与-MESIF"><a href="#10-4-MOESI-与-MESIF" class="headerlink" title="10.4 MOESI 与 MESIF"></a>10.4 MOESI 与 MESIF</h3><p>在 MESI 基础上还有两个常见变体：</p>
+<ul>
+<li><strong>MOESI</strong>：增加 O（Owned）状态，表示“共享但我是负责写回的那个”。这样 S 状态的行被读时，不必等内存，直接从 O 拿数据，降低延迟。</li>
+<li><strong>MESIF</strong>：增加 F（Forward）状态，在多核都持有 S 时选一个作为转发者，避免多个核同时响应造成冲突。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>协议</th>
+<th>状态数</th>
+<th>额外能力</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MSI</td>
+<td>3</td>
+<td>最基础</td>
+<td>命中率&#x2F;带宽较差</td>
+</tr>
+<tr>
+<td>MESI</td>
+<td>4</td>
+<td>干净独占</td>
+<td>需要 E 状态判断</td>
+</tr>
+<tr>
+<td>MOESI</td>
+<td>5</td>
+<td>共享也可转发</td>
+<td>O 状态维护复杂</td>
+</tr>
+<tr>
+<td>MESIF</td>
+<td>5</td>
+<td>指定转发者</td>
+<td>F 的选举与迁移</td>
+</tr>
+</tbody></table>
+<p>验证时不要假设“我们用的是 MESI”，先去 RTL 或 spec 里确认状态编码。有的设计把 E 合进 S，有的把 O 合进 M，状态机看起来像但又不一样。</p>
+<p><a href="/uploads/cache/09-mesi-fsm.svg"><img src="/uploads/cache/09-mesi-fsm.svg" alt="MESI 四状态与主要转移，包括 E→M 的内部升级" loading="lazy"></a></p>
+<h2 id="十一、把-MESI-跑一遍：一次共享数据的完整故事"><a href="#十一、把-MESI-跑一遍：一次共享数据的完整故事" class="headerlink" title="十一、把 MESI 跑一遍：一次共享数据的完整故事"></a>十一、把 MESI 跑一遍：一次共享数据的完整故事</h2><p>光看状态图容易记住形状、记不住时序。下面用一个具体场景把五个步骤走完，每一步都标出谁在做什么、状态怎么变。</p>
+<p>假设三个核都还没缓存地址 X，内存里 X &#x3D; 100。</p>
+<table>
+<thead>
+<tr>
+<th>步骤</th>
+<th>发起者</th>
+<th>事务</th>
+<th>其他核动作</th>
+<th>结束后状态</th>
+<th>X 的值</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>①</td>
+<td>C0 读 X</td>
+<td>BusRd</td>
+<td>无人有副本</td>
+<td>C0 &#x3D; E</td>
+<td>100</td>
+</tr>
+<tr>
+<td>②</td>
+<td>C1 读 X</td>
+<td>BusRd</td>
+<td>C0 提供数据并降为 S</td>
+<td>C0 &#x3D; S，C1 &#x3D; S</td>
+<td>100</td>
+</tr>
+<tr>
+<td>③</td>
+<td>C2 读 X</td>
+<td>BusRd</td>
+<td>任一 sharer 提供</td>
+<td>C0&#x2F;C1&#x2F;C2 &#x3D; S</td>
+<td>100</td>
+</tr>
+<tr>
+<td>④</td>
+<td>C0 写 X</td>
+<td>BusUpgr</td>
+<td>C1、C2 失效</td>
+<td>C0 &#x3D; M，C1&#x2F;C2 &#x3D; I</td>
+<td>101（仅 C0）</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td>C1 再读 X</td>
+<td>BusRd</td>
+<td>C0 写回并降为 S</td>
+<td>C0 &#x3D; S，C1 &#x3D; S</td>
+<td>101</td>
+</tr>
+</tbody></table>
+<p>几个值得停下来看的点：</p>
+<ul>
+<li><strong>第 ① 步为什么是 E 而不是 S</strong>：因为没有其他 cache 响应。E 的价值在于，接下来如果 C0 要写，可以直接转 M，不用发 BusUpgr。</li>
+<li><strong>第 ④ 步为什么用 BusUpgr 而不是 BusRdX</strong>：C0 已经有数据，只需要权限，不需要再传一遍数据。如果实现用了 BusRdX，功能可能没问题，但会多一次数据传输。</li>
+<li><strong>第 ⑤ 步的关键</strong>：C0 是 M，数据是 101，内存还是 100。C1 来读时，必须由 C0 提供 101，而不是让内存返回 100。</li>
+</ul>
+<p>最后一步是验证里最常见的漏测点：<strong>M 状态的行被读时，是否真的绕过内存、由 owner 提供数据</strong>。如果实现让内存直接返回，测试可能还是“通过”的，因为很多人只在最后检查一次内存值，而内存恰好被写回更新过。要抓这个 bug，必须在第 ⑤ 步<strong>同时检查返回数据和是否发生了写回</strong>。</p>
+<h3 id="11-1-竞争与时序"><a href="#11-1-竞争与时序" class="headerlink" title="11.1 竞争与时序"></a>11.1 竞争与时序</h3><p>真实硬件里，上面五步不会这么干净。常见的竞争有：</p>
+<table>
+<thead>
+<tr>
+<th>竞争场景</th>
+<th>现象</th>
+<th>后果</th>
+<th>检查方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两个核同时 BusRdX 同一行</td>
+<td>都认为自己拿到独占</td>
+<td>双 M，数据分叉</td>
+<td>断言全局最多一个 M</td>
+</tr>
+<tr>
+<td>失效 Ack 未收齐就写</td>
+<td>其他核仍能读到旧值</td>
+<td>读到 stale</td>
+<td>写提交前检查 Ack 计数</td>
+</tr>
+<tr>
+<td>写回与填充同时发生</td>
+<td>新数据被旧数据覆盖</td>
+<td>丢写</td>
+<td>检查写回&#x2F;填充的地址与顺序</td>
+</tr>
+<tr>
+<td>dirty 行被 silent evict</td>
+<td>内存永远是旧值</td>
+<td>数据丢失</td>
+<td>后门比对内存与 cache</td>
+</tr>
+<tr>
+<td>目录列表未更新</td>
+<td>该失效的没失效</td>
+<td>stale 读</td>
+<td>比对 sharer 列表与真实状态</td>
+</tr>
+</tbody></table>
+<p>其中“双 M”是最严重的一致性错误：两个核都认为自己是独占脏，之后各自写各自的值，系统就分叉了。验证环境应该有一条<strong>全局断言</strong>：对任意地址，任意时刻处于 M（或 O）状态的 cache 不超过一个。</p>
+<h3 id="11-2-用-litmus-test-抓顺序问题"><a href="#11-2-用-litmus-test-抓顺序问题" class="headerlink" title="11.2 用 litmus test 抓顺序问题"></a>11.2 用 litmus test 抓顺序问题</h3><p>状态机覆盖只能保证单行状态合法，抓不到跨地址的顺序问题。可以用小的 litmus test 构造：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">初始：X = 0, Y = 0</span><br><span class="line"></span><br><span class="line">Core 0:            Core 1:</span><br><span class="line">  X = 1              Y = 1</span><br><span class="line">  r0 = Y             r1 = X</span><br><span class="line"></span><br><span class="line">问题：r0 == 0 &amp;&amp; r1 == 0 是否可能？</span><br></pre></td></tr></table></figure>
+
+<p>在强序模型下不可能；在允许 store buffer 重排的模型下可能。验证时要把“允许”和“不允许”的结果都写成断言，而不是只比对最终内存值。</p>
+<p><a href="/uploads/cache/10-mesi-scenario.svg"><img src="/uploads/cache/10-mesi-scenario.svg" alt="一次共享数据的五步时序：从独占读到写回，以及每一步的状态变化" loading="lazy"></a></p>
+<h2 id="十二、原子操作与独占监视器"><a href="#十二、原子操作与独占监视器" class="headerlink" title="十二、原子操作与独占监视器"></a>十二、原子操作与独占监视器</h2><p>多核编程离不开原子操作：compare-and-swap、fetch-add、自旋锁。硬件实现原子性有两条常见路线。</p>
+<h3 id="12-1-LL-SC：读一次，条件写"><a href="#12-1-LL-SC：读一次，条件写" class="headerlink" title="12.1 LL&#x2F;SC：读一次，条件写"></a>12.1 LL&#x2F;SC：读一次，条件写</h3><p>ARM 的 LDXR&#x2F;STXR、RISC-V 的 LR&#x2F;SC 都是这个思路：</p>
+<ol>
+<li><code>LDXR</code> 读地址，同时在本地 exclusive monitor 里登记“这条 line 归我”。</li>
+<li>计算新值。</li>
+<li><code>STXR</code> 尝试写。如果登记仍然有效，写成功并返回 0；否则返回失败，不写。</li>
+</ol>
+<p>任何可能破坏原子性的行为都会清掉登记：其他核写了这条 line、这条 line 被逐出、发生上下文切换、异常返回、甚至只是 monitor 粒度过粗导致相邻变量被波及。</p>
+<h3 id="12-2-CAS：一条指令完成读改写"><a href="#12-2-CAS：一条指令完成读改写" class="headerlink" title="12.2 CAS：一条指令完成读改写"></a>12.2 CAS：一条指令完成读改写</h3><p>x86 的 <code>LOCK CMPXCHG</code>、ARM 的 <code>CAS</code> 指令在下级（或互连）完成“读-比较-写”，中间不释放独占权。硬件更复杂，但软件不用写重试循环。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>LL&#x2F;SC</th>
+<th>CAS</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>指令数</td>
+<td>两条（读 + 条件写）</td>
+<td>一条</td>
+</tr>
+<tr>
+<td>失败语义</td>
+<td>返回失败码，不写</td>
+<td>返回旧值，条件不满足则不写</td>
+</tr>
+<tr>
+<td>伪失败</td>
+<td>允许（spurious fail）</td>
+<td>不允许</td>
+</tr>
+<tr>
+<td>软件负担</td>
+<td>必须循环重试</td>
+<td>单条即可</td>
+</tr>
+<tr>
+<td>硬件复杂度</td>
+<td>monitor + 失效检测</td>
+<td>原子执行单元</td>
+</tr>
+<tr>
+<td>典型架构</td>
+<td>ARM、RISC-V</td>
+<td>x86、ARMv8.1+</td>
+</tr>
+</tbody></table>
+<h3 id="12-3-验证要点"><a href="#12-3-验证要点" class="headerlink" title="12.3 验证要点"></a>12.3 验证要点</h3><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>构造方法</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>无竞争成功</td>
+<td>单核 LDXR&#x2F;STXR 之间无其他访问</td>
+<td>STXR 成功</td>
+</tr>
+<tr>
+<td>其他核写导致失败</td>
+<td>两核交替写同一 line</td>
+<td>后写者 STXR 失败</td>
+</tr>
+<tr>
+<td>相邻变量不误伤</td>
+<td>同一 line 内两个变量，只改另一个</td>
+<td>STXR 应成功（粒度为 line 时可能失败，需确认 spec）</td>
+</tr>
+<tr>
+<td>逐出导致失败</td>
+<td>LDXR 后触发该行替换</td>
+<td>STXR 失败</td>
+</tr>
+<tr>
+<td>失败不写内存</td>
+<td>制造失败后检查内存</td>
+<td>内存值不变</td>
+</tr>
+<tr>
+<td>活锁</td>
+<td>多核持续竞争</td>
+<td>有限时间内至少一个成功</td>
+</tr>
+</tbody></table>
+<p>最后一条容易被忽略。LL&#x2F;SC 循环在极端竞争下可能导致所有核一直失败（livelock）。验证时要用长时间的竞争压力测试，而不是只跑几次就结束。</p>
+<p><a href="/uploads/cache/11-exclusive-monitor.svg"><img src="/uploads/cache/11-exclusive-monitor.svg" alt="LDXR&#x2F;STXR 成功与失败两种时序，以及 monitor 被清除的时刻" loading="lazy"></a></p>
+<h2 id="十三、TLB、虚实地址与-VIPT-别名"><a href="#十三、TLB、虚实地址与-VIPT-别名" class="headerlink" title="十三、TLB、虚实地址与 VIPT 别名"></a>十三、TLB、虚实地址与 VIPT 别名</h2><p>前面一直默认“地址”是一个东西，实际上 CPU 发出的是虚拟地址（VA），cache 索引可能用 VA，也可能用物理地址（PA）。这个选择直接决定了要不要处理别名。</p>
+<h3 id="13-1-翻译只改高位"><a href="#13-1-翻译只改高位" class="headerlink" title="13.1 翻译只改高位"></a>13.1 翻译只改高位</h3><p>页表翻译把 VPN（虚拟页号）换成 PFN（物理页号），<strong>页内偏移原样保留</strong>。4 KB 页时，低 12 位不变；64 KB 页时，低 16 位不变。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">VA:  [ VPN            | offset (12 bit) ]</span><br><span class="line">                 ↓ 翻译</span><br><span class="line">PA:  [ PFN            | offset (12 bit，不变) ]</span><br></pre></td></tr></table></figure>
+
+<p>TLB 就是 VPN → PFN 的小 cache，通常全相联或高相联，容量几十到几千项。</p>
+<h3 id="13-2-三种组织方式"><a href="#13-2-三种组织方式" class="headerlink" title="13.2 三种组织方式"></a>13.2 三种组织方式</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>index 来自</th>
+<th>tag 来自</th>
+<th>别名风险</th>
+<th>延迟</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>PIPT</td>
+<td>PA</td>
+<td>PA</td>
+<td>无</td>
+<td>高（TLB 在关键路径）</td>
+<td>L2 &#x2F; L3、部分 L1</td>
+</tr>
+<tr>
+<td>VIPT</td>
+<td>VA</td>
+<td>PA</td>
+<td>取决于 index 是否落在 offset 内</td>
+<td>低（TLB 与 cache 并行）</td>
+<td>主流 L1</td>
+</tr>
+<tr>
+<td>VIVT</td>
+<td>VA</td>
+<td>VA</td>
+<td>严重（不同进程同 VA）</td>
+<td>最低</td>
+<td>早期设计、小 cache</td>
+</tr>
+</tbody></table>
+<p>VIPT 是最常见的折中：用 VA 的低位做 index，同时并行查 TLB 拿 PFN 做 tag 比较。因为 index 不需要等翻译结果，命中延迟接近 VIVT。</p>
+<h3 id="13-3-别名的产生条件"><a href="#13-3-别名的产生条件" class="headerlink" title="13.3 别名的产生条件"></a>13.3 别名的产生条件</h3><p>VIPT 不出别名的条件是：<strong>index 用到的位全部落在 page offset 内</strong>。也就是说：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">set 数 × line 大小 ≤ page size</span><br><span class="line">即：cache 容量 / 相联度 ≤ page size</span><br></pre></td></tr></table></figure>
+
+<p>以 4 KB 页、64 B line 为例：index 最多用 6 位（<code>log2(4096/64)</code>）。如果 cache 是 32 KB &#x2F; 4-way，set 数 128，index 需要 7 位，就跨进了 VPN，可能别名。</p>
+<table>
+<thead>
+<tr>
+<th>配置</th>
+<th>容量&#x2F;相联度</th>
+<th>需要的 index 位</th>
+<th>4 KB 页下是否安全</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>8 KB &#x2F; 2-way</td>
+<td>4 KB</td>
+<td>6</td>
+<td>安全（刚好）</td>
+</tr>
+<tr>
+<td>16 KB &#x2F; 4-way</td>
+<td>4 KB</td>
+<td>6</td>
+<td>安全</td>
+</tr>
+<tr>
+<td>32 KB &#x2F; 4-way</td>
+<td>8 KB</td>
+<td>7</td>
+<td>不安全</td>
+</tr>
+<tr>
+<td>32 KB &#x2F; 8-way</td>
+<td>4 KB</td>
+<td>6</td>
+<td>安全</td>
+</tr>
+<tr>
+<td>64 KB &#x2F; 8-way</td>
+<td>8 KB</td>
+<td>7</td>
+<td>不安全</td>
+</tr>
+</tbody></table>
+<p>这张表解释了一个常见设计选择：<strong>同样 32 KB，为什么有的 L1 用 8-way 而不是 4-way</strong>——为了把 index 压进 12 位 offset，避免别名。</p>
+<p>解决别名有三种办法：</p>
+<ol>
+<li>改用 PIPT，彻底没有别名，但延迟高。</li>
+<li>限制容量&#x2F;相联度，让 index 落在 offset 内。</li>
+<li>页着色（page coloring），让操作系统保证同一 PA 的不同 VA 映射到相同颜色，从软件层面避免冲突。</li>
+</ol>
+<h3 id="13-4-别名会怎样"><a href="#13-4-别名会怎样" class="headerlink" title="13.4 别名会怎样"></a>13.4 别名会怎样</h3><p>如果同一 PA 被装进两个不同 set，就会有两份副本。写其中一份，另一份还是旧值；invalidate 只清了一份，另一份还命中。表现是“莫名其妙读到旧数据”，而且只在特定 VA 组合下出现。</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>检查点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>写 A 后读 B 得到旧值</td>
+<td>A、B 是同一 PA 的两个 VA，落在不同 set</td>
+<td>构造别名地址、检查两份副本</td>
+</tr>
+<tr>
+<td>invalidate 后仍命中</td>
+<td>只失效了一个别名</td>
+<td>统计同一 PA 的有效副本数</td>
+</tr>
+<tr>
+<td>DMA 与 CPU 数据不一致</td>
+<td>物理地址相同但 cache 里有两份</td>
+<td>对比 PA 与 tag</td>
+</tr>
+<tr>
+<td>进程切换后串数据</td>
+<td>VIVT 未 flush、ASID 复用</td>
+<td>检查 ASID 与 tag 高位</td>
+</tr>
+</tbody></table>
+<p>验证 VIPT 时，除了常规读写，必须专门构造“同一 PA、多个 VA”的别名场景。这需要环境能控制页表映射，通常通过后门改 TLB 或使用固定的共享内存映射来实现。</p>
+<h3 id="13-5-ASID-与进程切换"><a href="#13-5-ASID-与进程切换" class="headerlink" title="13.5 ASID 与进程切换"></a>13.5 ASID 与进程切换</h3><p>VIVT 或带 ASID 的 VIPT，tag 里通常会带 ASID，用来区分不同进程的同一 VA。这带来几个边界：</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>风险</th>
+<th>验证方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>ASID 回绕</td>
+<td>旧进程的残留项被新进程命中</td>
+<td>构造 ASID 用满后复用</td>
+</tr>
+<tr>
+<td>ASID 未清</td>
+<td>进程退出后仍有有效项</td>
+<td>检查上下文切换序列</td>
+</tr>
+<tr>
+<td>权限位未更新</td>
+<td>只读页被写、用户态访问内核页</td>
+<td>修改 PTE 后不 flush，观察是否生效</td>
+</tr>
+<tr>
+<td>大页与小页混用</td>
+<td>同一区域两种页大小</td>
+<td>混合映射、边界地址</td>
+</tr>
+</tbody></table>
+<p><a href="/uploads/cache/12-tlb-vipt.svg"><img src="/uploads/cache/12-tlb-vipt.svg" alt="TLB 翻译与 VIPT 别名：index 落在 offset 内是安全的，跨进 VPN 就会产生两份副本" loading="lazy"></a></p>
+<h2 id="十四、性能模型：AMAT-与-3C"><a href="#十四、性能模型：AMAT-与-3C" class="headerlink" title="十四、性能模型：AMAT 与 3C"></a>十四、性能模型：AMAT 与 3C</h2><p>功能正确只是及格线。Cache 的另一半价值是性能，而性能是可以被量化、被验证的。</p>
+<h3 id="14-1-平均访问时间"><a href="#14-1-平均访问时间" class="headerlink" title="14.1 平均访问时间"></a>14.1 平均访问时间</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">AMAT = hit time + miss rate × miss penalty</span><br></pre></td></tr></table></figure>
+
+<p>三个因子分别对应三种优化方向：</p>
+<table>
+<thead>
+<tr>
+<th>因子</th>
+<th>降低方法</th>
+<th>代价</th>
+<th>验证关注</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hit time</td>
+<td>更小容量、way prediction、VIPT</td>
+<td>容量下降、别名风险</td>
+<td>关键路径、index 位宽</td>
+</tr>
+<tr>
+<td>miss rate</td>
+<td>更大容量、更高相联、更好替换&#x2F;预取</td>
+<td>延迟、面积、功耗</td>
+<td>命中率统计是否与模型一致</td>
+</tr>
+<tr>
+<td>miss penalty</td>
+<td>多级 cache、critical word first、MSHR、宽接口</td>
+<td>复杂度</td>
+<td>outstanding、早返回</td>
+</tr>
+</tbody></table>
+<p>举个数：hit time 4 cycle、miss rate 8%、miss penalty 180 cycle，则 AMAT &#x3D; 4 + 0.08 × 180 &#x3D; 18.4 cycle。如果把 miss penalty 降到 80，AMAT 变成 10.4，几乎腰斩——这也解释了为什么多级 cache 和 MSHR 这么重要。</p>
+<h3 id="14-2-对-IPC-的影响"><a href="#14-2-对-IPC-的影响" class="headerlink" title="14.2 对 IPC 的影响"></a>14.2 对 IPC 的影响</h3><p>更贴近实际性能的写法是用 MPKI（每千条指令的 miss 数）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">CPI ≈ base CPI + MPKI × miss penalty / 1000</span><br></pre></td></tr></table></figure>
+
+<p>假设 base CPI &#x3D; 1.0，MPKI &#x3D; 10（即每 100 条指令 1 次 miss），miss penalty &#x3D; 180，则额外 CPI &#x3D; 1.8，总 CPI &#x3D; 2.8，性能只剩不到 36%。可见一次 miss 的代价远大于几条指令的优化。</p>
+<h3 id="14-3-3C-模型：miss-从哪来"><a href="#14-3-3C-模型：miss-从哪来" class="headerlink" title="14.3 3C 模型：miss 从哪来"></a>14.3 3C 模型：miss 从哪来</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>全称</th>
+<th>原因</th>
+<th>能否消除</th>
+<th>验证方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Compulsory</td>
+<td>强制缺失</td>
+<td>第一次访问，cache 里本来就没有</td>
+<td>不能（只能预取缓解）</td>
+<td>冷启动后的首次访问</td>
+</tr>
+<tr>
+<td>Capacity</td>
+<td>容量缺失</td>
+<td>working set 大于 cache</td>
+<td>只能加容量</td>
+<td>大数组遍历，统计 miss 曲线</td>
+</tr>
+<tr>
+<td>Conflict</td>
+<td>冲突缺失</td>
+<td>多个地址映射到同一 set</td>
+<td>提高相联度可缓解</td>
+<td>构造同 index 不同 tag 的地址</td>
+</tr>
+<tr>
+<td>（第四类）Coherence</td>
+<td>一致性缺失</td>
+<td>其他核失效了本行</td>
+<td>改变共享模式</td>
+<td>多核 ping-pong 测试</td>
+</tr>
+</tbody></table>
+<p>一致性缺失是 3C 之外的第四类，在多核场景下可能占很大比例。一个核反复写一行、另一个核反复读，这行就在两个核之间来回迁移，每次都要失效和传输。</p>
+<table>
+<thead>
+<tr>
+<th>访问模式</th>
+<th>主要缺失类型</th>
+<th>期望表现</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>冷启动顺序读</td>
+<td>Compulsory</td>
+<td>miss 数 ≈ 数据量 &#x2F; line</td>
+</tr>
+<tr>
+<td>大数组重复遍历</td>
+<td>Capacity</td>
+<td>miss 数随容量下降而下降</td>
+</tr>
+<tr>
+<td>固定 stride &#x3D; 容量</td>
+<td>Conflict</td>
+<td>命中率骤降，提高相联度可恢复</td>
+</tr>
+<tr>
+<td>多核共享写</td>
+<td>Coherence</td>
+<td>大量失效、总线流量高</td>
+</tr>
+<tr>
+<td>单核私有</td>
+<td>无</td>
+<td>命中率接近 100%</td>
+</tr>
+</tbody></table>
+<h3 id="14-4-性能计数器的验证"><a href="#14-4-性能计数器的验证" class="headerlink" title="14.4 性能计数器的验证"></a>14.4 性能计数器的验证</h3><p>RTL 里通常有一组性能计数器：hit、miss、各类型 miss、writeback、snoop 命中。它们本身也需要验证：</p>
+<table>
+<thead>
+<tr>
+<th>计数器</th>
+<th>定义</th>
+<th>常见错误</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>hit_cnt</td>
+<td>成功命中的访问数</td>
+<td>把 hit-under-miss 漏算</td>
+</tr>
+<tr>
+<td>miss_cnt</td>
+<td>未命中的访问数</td>
+<td>同一 line 的合并 miss 重复计数</td>
+</tr>
+<tr>
+<td>wb_cnt</td>
+<td>写回次数</td>
+<td>只统计 evict，漏掉 clean</td>
+</tr>
+<tr>
+<td>snoop_hit</td>
+<td>被其他核命中的次数</td>
+<td>未区分共享命中与脏命中</td>
+</tr>
+<tr>
+<td>mshr_full</td>
+<td>MSHR 满的周期数</td>
+<td>边沿计数错误</td>
+</tr>
+</tbody></table>
+<p>验证方法很直接：用参考模型独立统计，和 RTL 计数器逐周期或逐事务比对。这类 bug 不影响功能，但会让性能分析得出完全错误的结论。</p>
+<h3 id="14-5-预取：把-miss-提前，而不是消除"><a href="#14-5-预取：把-miss-提前，而不是消除" class="headerlink" title="14.5 预取：把 miss 提前，而不是消除"></a>14.5 预取：把 miss 提前，而不是消除</h3><p>预取（prefetch）试图在真正访问之前把数据搬进来，从而把 miss penalty 藏到后台。它不能减少 miss 总数，只能改变 miss 发生的时机。</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>触发方式</th>
+<th>优点</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>硬件顺序预取</td>
+<td>检测到连续访问就预取下一行</td>
+<td>无需软件参与</td>
+<td>跨页、跨区域时预取越界</td>
+</tr>
+<tr>
+<td>硬件 stride 预取</td>
+<td>学习固定步长</td>
+<td>适合数组遍历</td>
+<td>步长变化时预测失效</td>
+</tr>
+<tr>
+<td>软件预取指令</td>
+<td>显式 <code>PRFM</code> 之类</td>
+<td>精确、可控</td>
+<td>增加指令开销</td>
+</tr>
+<tr>
+<td>流式预取</td>
+<td>识别 streaming 模式</td>
+<td>不污染主 cache</td>
+<td>模式误判</td>
+</tr>
+</tbody></table>
+<p>预取在验证里有两类问题：</p>
+<ol>
+<li><strong>功能问题</strong>：预取越界访问了未映射或受保护的地址，触发本不该有的异常；预取读到了设备寄存器，产生副作用。</li>
+<li><strong>性能问题</strong>：预取把有用数据挤出 cache（cache pollution），命中率反而下降。</li>
+</ol>
+<p>所以预取的检查不能只看“数据对不对”，还要看：预取请求的地址是否在合法范围内、是否只对 cacheable 区域发起、预取是否改变了架构可见状态（不应该）。</p>
+<h3 id="14-6-多核下的性能陷阱"><a href="#14-6-多核下的性能陷阱" class="headerlink" title="14.6 多核下的性能陷阱"></a>14.6 多核下的性能陷阱</h3><p>单核性能模型在多核场景会失效，因为核与核之间会互相干扰：</p>
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>观察指标</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>加核后单核性能下降</td>
+<td>共享 L2&#x2F;L3 被其他核占用</td>
+<td>每核 miss 率、LLC 占用</td>
+</tr>
+<tr>
+<td>某核长期拿不到数据</td>
+<td>一致性请求优先级低、starve</td>
+<td>请求等待时间分布</td>
+</tr>
+<tr>
+<td>带宽跑满但吞吐不涨</td>
+<td>一致性流量挤占数据带宽</td>
+<td>snoop 流量占比</td>
+</tr>
+<tr>
+<td>伪共享（false sharing）</td>
+<td>两个核写同一 line 的不同变量</td>
+<td>失效次数异常高</td>
+</tr>
+</tbody></table>
+<p>伪共享是最典型的一个：两个核各写各的变量，逻辑上毫无关系，但变量恰好在同一 cache line 里，于是这行在两个核之间来回迁移，每次写都要失效对方。功能完全正确，性能可能掉一半。验证时应该有一条覆盖：<strong>同一 line 内不同地址被不同核频繁写</strong>。</p>
+<p><a href="/uploads/cache/15-amat.svg"><img src="/uploads/cache/15-amat.svg" alt="AMAT 的三个杠杆：hit time、miss rate、miss penalty 对平均访问时间的影响" loading="lazy"></a></p>
+<h2 id="十五、DMA-与-Cache-维护"><a href="#十五、DMA-与-Cache-维护" class="headerlink" title="十五、DMA 与 Cache 维护"></a>十五、DMA 与 Cache 维护</h2><p>只要系统里有 DMA，就一定会遇到“CPU 和设备看到的数据不一样”。原因很简单：CPU 写的数据可能还在 cache 里（dirty），内存还是旧值；设备直接读内存，就读到了旧的。</p>
+<h3 id="15-1-clean-与-invalidate"><a href="#15-1-clean-与-invalidate" class="headerlink" title="15.1 clean 与 invalidate"></a>15.1 clean 与 invalidate</h3><table>
+<thead>
+<tr>
+<th>操作</th>
+<th>做什么</th>
+<th>用在哪</th>
+<th>误用后果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>clean</td>
+<td>把 dirty 行写回，行仍有效</td>
+<td>设备要读 CPU 写的数据</td>
+<td>不 clean 就读到旧值</td>
+</tr>
+<tr>
+<td>invalidate</td>
+<td>让行失效，不写回</td>
+<td>设备写了数据，CPU 要重新读</td>
+<td>对 dirty 行 invalidate 会丢数据</td>
+</tr>
+<tr>
+<td>clean + invalidate</td>
+<td>先写回再失效</td>
+<td>设备要写、CPU 之后要读</td>
+<td>最安全但开销大</td>
+</tr>
+<tr>
+<td>flush</td>
+<td>整个 cache 清空</td>
+<td>上下文切换、复位</td>
+<td>性能损失大</td>
+</tr>
+</tbody></table>
+<p>判断规则其实只有一条：<strong>谁的数据更新，就以谁为准</strong>。</p>
+<ul>
+<li>CPU 写过、设备要读 → CPU 的新数据在 cache 里 → 必须 clean。</li>
+<li>设备写过、CPU 要读 → 新数据在内存里，cache 里是旧的 → 必须 invalidate。</li>
+</ul>
+<p>如果两个方向都可能，就要 clean + invalidate，或者干脆把这块内存标成 non-cacheable &#x2F; 一致性可共享。</p>
+<h3 id="15-2-顺序比操作更重要"><a href="#15-2-顺序比操作更重要" class="headerlink" title="15.2 顺序比操作更重要"></a>15.2 顺序比操作更重要</h3><p>很多 bug 不是“忘了 clean”，而是“clean 了但没等它完成”。维护指令通常是异步的，执行完只代表“请求已发出”，不代表“数据已到内存”。所以中间必须有 barrier：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">写 buffer</span><br><span class="line">DC CVAC   buffer, size     // clean</span><br><span class="line">DSB                        // 等 clean 真正完成</span><br><span class="line">启动 DMA                   // 此时内存才是新值</span><br></pre></td></tr></table></figure>
+
+<p>反过来，设备写完、CPU 要读时：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">等待 DMA 完成（中断或轮询）</span><br><span class="line">DC IVAC   buffer, size     // invalidate</span><br><span class="line">DSB</span><br><span class="line">读 buffer</span><br></pre></td></tr></table></figure>
+
+<p>漏掉 DSB 的典型现象是“大部分时候对，压力大时错”——因为 DMA 抢在了写回之前。</p>
+<h3 id="15-3-地址范围与对齐"><a href="#15-3-地址范围与对齐" class="headerlink" title="15.3 地址范围与对齐"></a>15.3 地址范围与对齐</h3><p>维护指令通常按 cache line 粒度生效。如果 buffer 没有按 line 对齐，clean&#x2F;invalidate 会影响相邻变量：</p>
+<table>
+<thead>
+<tr>
+<th>情况</th>
+<th>影响</th>
+<th>规避</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>buffer 起始未对齐</td>
+<td>前一行的相邻数据被写回&#x2F;失效</td>
+<td>按 line 对齐分配</td>
+</tr>
+<tr>
+<td>buffer 长度不是 line 整数倍</td>
+<td>最后一行的相邻数据受影响</td>
+<td>向上取整到 line</td>
+</tr>
+<tr>
+<td>两个 buffer 共享一行</td>
+<td>维护一个会影响另一个</td>
+<td>分开对齐，或用 non-cacheable</td>
+</tr>
+<tr>
+<td>多核各自 cache 有副本</td>
+<td>只维护了本地</td>
+<td>用系统级维护或一致性属性</td>
+</tr>
+</tbody></table>
+<h3 id="15-4-什么时候不用维护"><a href="#15-4-什么时候不用维护" class="headerlink" title="15.4 什么时候不用维护"></a>15.4 什么时候不用维护</h3><p>如果互连支持 IO 一致性（IO-coherent），设备访问会经过一致性检查，软件就不需要手动 clean&#x2F;invalidate。但这也意味着设备访问会变慢、需要参与 snoop，而且验证复杂度转移到互连上。</p>
+<table>
+<thead>
+<tr>
+<th>方案</th>
+<th>软件负担</th>
+<th>性能</th>
+<th>验证重点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>non-cacheable 映射</td>
+<td>无</td>
+<td>差（每次访问都到内存）</td>
+<td>属性是否正确传递</td>
+</tr>
+<tr>
+<td>手动 clean&#x2F;invalidate</td>
+<td>高</td>
+<td>好（正常缓存）</td>
+<td>维护时机、barrier、对齐</td>
+</tr>
+<tr>
+<td>IO-coherent</td>
+<td>无</td>
+<td>中（参与 snoop）</td>
+<td>互连一致性、设备事务</td>
+</tr>
+<tr>
+<td>专用一致性端口</td>
+<td>无</td>
+<td>好</td>
+<td>端口仲裁、死锁</td>
+</tr>
+</tbody></table>
+<p><a href="/uploads/cache/16-dma-maintenance.svg"><img src="/uploads/cache/16-dma-maintenance.svg" alt="DMA 与 Cache 维护：clean 与 invalidate 的正确用法，以及漏掉 clean 时的 stale 数据" loading="lazy"></a></p>
+<h2 id="十六、验证环境怎么搭"><a href="#十六、验证环境怎么搭" class="headerlink" title="十六、验证环境怎么搭"></a>十六、验证环境怎么搭</h2><p>Cache 验证和普通模块验证最大的区别是：<strong>“最终数据对不对”远远不够</strong>。一个 dirty 位丢失的 bug，可能因为程序再也不读那个地址而永远不暴露；一个 LRU 更新错误，可能只在特定序列下让性能掉 20%。所以环境里必须有独立的观察者和独立的状态模型。</p>
+<h3 id="16-1-组件分工"><a href="#16-1-组件分工" class="headerlink" title="16.1 组件分工"></a>16.1 组件分工</h3><table>
+<thead>
+<tr>
+<th>组件</th>
+<th>职责</th>
+<th>不该做的事</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Sequence</td>
+<td>产生读写、一致性、原子、维护等激励</td>
+<td>不负责判断对错</td>
+</tr>
+<tr>
+<td>Driver</td>
+<td>把 transaction 转成引脚时序</td>
+<td>不做协议检查</td>
+</tr>
+<tr>
+<td>Monitor</td>
+<td>被动采样命令、数据、状态</td>
+<td>不修改 DUT</td>
+</tr>
+<tr>
+<td>Reference model</td>
+<td>维护 tag&#x2F;data&#x2F;valid&#x2F;dirty&#x2F;LRU 的期望状态</td>
+<td>不依赖 DUT 内部信号</td>
+</tr>
+<tr>
+<td>Scoreboard</td>
+<td>比对期望与实际</td>
+<td>不自己推算状态</td>
+</tr>
+<tr>
+<td>Assertion</td>
+<td>检查任何时刻都不能违反的性质</td>
+<td>不替代功能比对</td>
+</tr>
+<tr>
+<td>Coverage</td>
+<td>统计激励与状态的覆盖</td>
+<td>不参与判定</td>
+</tr>
+</tbody></table>
+<p>这个分工的核心是<strong>独立性</strong>：参考模型不能从 DUT 内部抄答案，否则 DUT 错它也错。模型应该只根据“输入事务 + 架构规则”推算，DUT 的内部状态只能用来调试，不能用来判定。</p>
+<h3 id="16-2-参考模型要建模到什么程度"><a href="#16-2-参考模型要建模到什么程度" class="headerlink" title="16.2 参考模型要建模到什么程度"></a>16.2 参考模型要建模到什么程度</h3><p>这是一个取舍。建得太细，模型本身会有 bug，维护成本高；建得太粗，抓不到状态类问题。</p>
+<table>
+<thead>
+<tr>
+<th>建模粒度</th>
+<th>内容</th>
+<th>能抓的 bug</th>
+<th>成本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只建数据</td>
+<td>地址 → 值</td>
+<td>数据错误</td>
+<td>低</td>
+</tr>
+<tr>
+<td>建 tag&#x2F;valid</td>
+<td>是否命中、命中哪一路</td>
+<td>命中判断、替换</td>
+<td>中</td>
+</tr>
+<tr>
+<td>建 dirty&#x2F;LRU</td>
+<td>写回、替换顺序</td>
+<td>丢写、替换错误</td>
+<td>中高</td>
+</tr>
+<tr>
+<td>建一致性状态</td>
+<td>MESI 状态与转移</td>
+<td>一致性、竞争</td>
+<td>高</td>
+</tr>
+<tr>
+<td>建时序</td>
+<td>周期级行为</td>
+<td>性能、握手</td>
+<td>很高</td>
+</tr>
+</tbody></table>
+<p>实践中的做法是分阶段：先做数据 + tag&#x2F;valid，跑通基本功能；再加 dirty&#x2F;LRU，覆盖写回和替换；最后加一致性状态，做多核。不要一开始就追求周期精确，否则模型调试的时间会超过 DUT。</p>
+<h3 id="16-3-后门的使用边界"><a href="#16-3-后门的使用边界" class="headerlink" title="16.3 后门的使用边界"></a>16.3 后门的使用边界</h3><p>后门读 cache 阵列很有用：可以直接看 tag、valid、dirty、LRU，快速定位问题。但要注意两点：</p>
+<ol>
+<li><strong>后门只能用于调试和辅助检查，不能作为判定依据</strong>。否则 RTL 和模型通过同一个错误路径读，bug 就被掩盖了。</li>
+<li><strong>后门读取要注意时序</strong>。在时钟沿附近读阵列可能读到亚稳态或半更新的值，通常要加延迟或选择稳定窗口。</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>用途</th>
+<th>是否合适</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>调试时看 tag&#x2F;valid</td>
+<td>合适</td>
+<td>快速定位</td>
+</tr>
+<tr>
+<td>断言里检查“最多一个 M”</td>
+<td>合适</td>
+<td>全局性质，前门难观察</td>
+</tr>
+<tr>
+<td>初始化内存</td>
+<td>合适</td>
+<td>避免 X 传播</td>
+</tr>
+<tr>
+<td>作为 scoreboard 的期望值</td>
+<td>不合适</td>
+<td>会掩盖 DUT 错误</td>
+</tr>
+<tr>
+<td>代替 monitor 采样</td>
+<td>不合适</td>
+<td>破坏独立性</td>
+</tr>
+</tbody></table>
+<h3 id="16-4-激励要覆盖的四类模式"><a href="#16-4-激励要覆盖的四类模式" class="headerlink" title="16.4 激励要覆盖的四类模式"></a>16.4 激励要覆盖的四类模式</h3><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>构造方式</th>
+<th>主要覆盖</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顺序流</td>
+<td>连续地址递增</td>
+<td>空间局部性、refill、预取</td>
+</tr>
+<tr>
+<td>固定 stride</td>
+<td>步长 &#x3D; line、set 数、容量</td>
+<td>冲突缺失、替换</td>
+</tr>
+<tr>
+<td>热点小集合</td>
+<td>少量地址反复访问</td>
+<td>时间局部性、LRU</td>
+</tr>
+<tr>
+<td>完全随机</td>
+<td>随机地址、随机大小、随机属性</td>
+<td>边界、跨行、异常组合</td>
+</tr>
+</tbody></table>
+<p>再叠加维度：读写混合、对齐&#x2F;非对齐、跨行、cacheable&#x2F;non-cacheable、shareable、多核竞争、DMA 并发、复位与时钟门控。维度一多，组合爆炸，所以要用约束随机 + 覆盖驱动，而不是手写用例。</p>
+<h3 id="16-5-复位、时钟门控与低功耗"><a href="#16-5-复位、时钟门控与低功耗" class="headerlink" title="16.5 复位、时钟门控与低功耗"></a>16.5 复位、时钟门控与低功耗</h3><p>这三件事经常被放在“最后再测”，但它们恰恰最容易让 cache 进入非法状态，因为 cache 是少数<strong>带持久状态</strong>的模块。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>风险</th>
+<th>检查方法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>冷复位</td>
+<td>上电后 valid 未清、tag 是 X</td>
+<td>复位后后门扫描整个阵列</td>
+</tr>
+<tr>
+<td>热复位</td>
+<td>复位期间有 outstanding 事务</td>
+<td>复位后请求是否被正确丢弃&#x2F;完成</td>
+</tr>
+<tr>
+<td>时钟门控</td>
+<td>门控边界上状态更新丢失</td>
+<td>门控前后比对状态</td>
+</tr>
+<tr>
+<td>电源关断</td>
+<td>掉电后状态未保存或未失效</td>
+<td>重新上电后检查 valid&#x2F;dirty</td>
+</tr>
+<tr>
+<td>部分关断</td>
+<td>只关 L2 不关 L1</td>
+<td>inclusive 关系被破坏</td>
+</tr>
+</tbody></table>
+<p>其中“复位期间的 outstanding 事务”是最麻烦的。一个 miss 已经发出，数据还在路上，此时复位来了：这个请求应该被丢弃，回来的数据不能写入阵列；如果有多个 outstanding，还要保证不会出现“复位后 MSHR 还占着”的情况。验证时需要专门在 miss 进行中的不同时刻注入复位，逐个时间点检查。</p>
+<p>电源关断还涉及 dirty 数据：如果 cache 掉电前没有写回，数据就丢了。有的设计会在关断前自动 clean，有的要求软件显式维护，这两种行为必须在 spec 里写清楚，并且用断言区分。</p>
+<p><a href="/uploads/cache/13-verify-env.svg"><img src="/uploads/cache/13-verify-env.svg" alt="Cache 验证环境：sequence、DUT、monitor、参考模型、scoreboard 与覆盖率的分工" loading="lazy"></a></p>
+<h2 id="十七、高发问题地图：从现象到第一检查点"><a href="#十七、高发问题地图：从现象到第一检查点" class="headerlink" title="十七、高发问题地图：从现象到第一检查点"></a>十七、高发问题地图：从现象到第一检查点</h2><p>调试 Cache 问题最怕“什么都对，就是偶尔错”。下面按现象分成六类，每类给出第一检查点，避免一上来就翻波形。</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>类别</th>
+<th>典型现象</th>
+<th>第一检查点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>地址 &#x2F; tag &#x2F; index</td>
+<td>数据错但地址没越界</td>
+<td>line size、index 位宽、地址映射表</td>
+</tr>
+<tr>
+<td>2</td>
+<td>valid &#x2F; dirty</td>
+<td>偶发读到旧值或 X</td>
+<td>valid 是否参与比较、复位后是否清</td>
+</tr>
+<tr>
+<td>3</td>
+<td>替换与写回</td>
+<td>性能抖动、偶发丢写</td>
+<td>LRU 更新时机、victim 地址与字节使能</td>
+</tr>
+<tr>
+<td>4</td>
+<td>一致性</td>
+<td>多核读到旧值、挂死</td>
+<td>MESI 状态、snoop 与本地访问竞争</td>
+</tr>
+<tr>
+<td>5</td>
+<td>原子 &#x2F; TLB</td>
+<td>STXR 误成功、活锁</td>
+<td>monitor 清除条件、ASID、别名</td>
+</tr>
+<tr>
+<td>6</td>
+<td>性能 &#x2F; 复位</td>
+<td>功能对但带宽不达标</td>
+<td>MSHR、预取、门控后状态</td>
+</tr>
+</tbody></table>
+<h3 id="17-1-调试顺序"><a href="#17-1-调试顺序" class="headerlink" title="17.1 调试顺序"></a>17.1 调试顺序</h3><p>推荐固定成一条路径，避免每次重新想：</p>
+<ol>
+<li><strong>复现</strong>：能否稳定复现？如果只有随机种子能触发，先记录种子和完整配置。</li>
+<li><strong>对齐配置</strong>：DUT 参数、模型参数、地址映射表三者是否一致？这是最高频的“假 bug”。</li>
+<li><strong>定位第一条错误</strong>：不要看最后一条。第一条错误之前的波形才是干净的。</li>
+<li><strong>看状态</strong>：valid、dirty、tag、MESI 是否符合预期？</li>
+<li><strong>看数据</strong>：字节使能、大小端、位宽拼接是否正确？</li>
+<li><strong>最后怀疑模型</strong>：确认 DUT 真的错了，再改模型。</li>
+</ol>
+<h3 id="17-2-几类问题的具体表现"><a href="#17-2-几类问题的具体表现" class="headerlink" title="17.2 几类问题的具体表现"></a>17.2 几类问题的具体表现</h3><table>
+<thead>
+<tr>
+<th>现象</th>
+<th>可能原因</th>
+<th>快速验证</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>只有第二个核读错</td>
+<td>snoop 响应给了错误数据</td>
+<td>在 snoop 路径上打地址与数据</td>
+</tr>
+<tr>
+<td>写完立刻读对，过一会读错</td>
+<td>dirty 行被 silent evict</td>
+<td>后门看该行是否还在、dirty 是否被清</td>
+</tr>
+<tr>
+<td>特定 stride 命中率暴跌</td>
+<td>冲突缺失（set 冲突）</td>
+<td>换相联度或换 stride 复测</td>
+</tr>
+<tr>
+<td>大数据量时错，小数据量对</td>
+<td>容量缺失 + 替换 bug</td>
+<td>缩小 working set 看是否消失</td>
+</tr>
+<tr>
+<td>加 DMA 后错</td>
+<td>未 clean &#x2F; 未 barrier</td>
+<td>在维护指令前后插检查点</td>
+</tr>
+<tr>
+<td>复位后第一次访问错</td>
+<td>状态未清、tag 残留</td>
+<td>复位后后门扫描整个阵列</td>
+</tr>
+</tbody></table>
+<h3 id="17-3-一个真实案例的拆解"><a href="#17-3-一个真实案例的拆解" class="headerlink" title="17.3 一个真实案例的拆解"></a>17.3 一个真实案例的拆解</h3><p>现象：双核测试中，核 1 偶尔读到旧值，概率约万分之一，单核测试从不出现。</p>
+<p>排查路径：</p>
+<ol>
+<li>确认不是模型问题：单核跑同一序列，全部通过。</li>
+<li>抓第一条错误：核 1 读到旧值的地址，核 0 刚写过。</li>
+<li>看状态：核 0 是 M，核 1 是 S——但核 1 的 S 数据是旧的。</li>
+<li>关键发现：核 0 从 S 升级到 M 时发的是 BusUpgr，核 1 收到后把状态改成了 I，但没有真正让数据通路失效。</li>
+<li>根因：失效信号只更新了状态位，没有清 data&#x2F;valid 的读通路，导致核 1 在状态为 I 的瞬间仍能读到旧数据。</li>
+</ol>
+<p>这类 bug 的共性是<strong>状态与数据不同步</strong>。断言可以写成：<code>state == I |-&gt; !(hit &amp;&amp; data_valid)</code>，在状态变化的同一拍就检查。</p>
+<p><a href="/uploads/cache/14-bug-map.svg"><img src="/uploads/cache/14-bug-map.svg" alt="Cache 六类高发问题：从现象到第一检查点" loading="lazy"></a></p>
+<h2 id="十八、Checklist：上线前应该覆盖什么"><a href="#十八、Checklist：上线前应该覆盖什么" class="headerlink" title="十八、Checklist：上线前应该覆盖什么"></a>十八、Checklist：上线前应该覆盖什么</h2><p>下面这份清单可以直接改成覆盖点或回归用例列表。</p>
+<h3 id="18-1-功能"><a href="#18-1-功能" class="headerlink" title="18.1 功能"></a>18.1 功能</h3><table>
+<thead>
+<tr>
+<th>类别</th>
+<th>检查项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>地址</td>
+<td>三种配置的 tag&#x2F;index&#x2F;offset、跨行、非对齐、地址回绕</td>
+</tr>
+<tr>
+<td>映射</td>
+<td>直接&#x2F;组相联&#x2F;全相联、同 index 不同 tag、同 tag 不同 index</td>
+</tr>
+<tr>
+<td>命中</td>
+<td>单路命中、多路同时 tag 相同（非法）、valid&#x3D;0 时 tag 相同</td>
+</tr>
+<tr>
+<td>替换</td>
+<td>全 valid 时的 victim 选择、LRU&#x2F;PLRU 状态更新、连续命中不更新</td>
+</tr>
+<tr>
+<td>写</td>
+<td>写命中、写缺失、部分写、字节使能、dirty 置位与清除</td>
+</tr>
+<tr>
+<td>写回</td>
+<td>evict 时写回、clean 时写回、写回与填充顺序</td>
+</tr>
+<tr>
+<td>多级</td>
+<td>inclusive 的 back-invalidate、exclusive 的 swap、NINE 的不保证</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>四种状态的转移、双 M 检查、Ack 计数、snoop 与本地竞争</td>
+</tr>
+<tr>
+<td>原子</td>
+<td>LL&#x2F;SC 成功&#x2F;失败&#x2F;伪失败、相邻变量、逐出、活锁</td>
+</tr>
+<tr>
+<td>TLB</td>
+<td>别名、ASID 复用、权限、大小页混用</td>
+</tr>
+<tr>
+<td>DMA</td>
+<td>clean、invalidate、barrier、对齐、范围</td>
+</tr>
+<tr>
+<td>复位</td>
+<td>复位后全阵列无效、dirty 清 0、复位期间请求处理</td>
+</tr>
+</tbody></table>
+<h3 id="18-2-断言（可直接改写成-SVA）"><a href="#18-2-断言（可直接改写成-SVA）" class="headerlink" title="18.2 断言（可直接改写成 SVA）"></a>18.2 断言（可直接改写成 SVA）</h3><table>
+<thead>
+<tr>
+<th>断言</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>valid &amp;&amp; tag_match |-&gt; hit</code></td>
+<td>命中定义</td>
+</tr>
+<tr>
+<td><code>!valid |-&gt; !hit</code></td>
+<td>无效行不能命中</td>
+</tr>
+<tr>
+<td><code>state == I |-&gt; !data_valid</code></td>
+<td>失效后数据不可读</td>
+</tr>
+<tr>
+<td><code>onehot0(m_state)</code></td>
+<td>全局最多一个 M</td>
+</tr>
+<tr>
+<td><code>dirty |-&gt; valid</code></td>
+<td>脏行必须有效</td>
+</tr>
+<tr>
+<td><code>evict_dirty |-&gt; ##[1:N] writeback</code></td>
+<td>脏行逐出必须写回</td>
+</tr>
+<tr>
+<td><code>invalidate |-&gt; ##[0:M] !valid</code></td>
+<td>失效最终生效</td>
+</tr>
+<tr>
+<td><code>req &amp;&amp; !ack |-&gt; stable(req)</code></td>
+<td>握手期间请求保持</td>
+</tr>
+<tr>
+<td><code>mshr_alloc |=&gt; mshr_valid</code></td>
+<td>MSHR 分配后有效</td>
+</tr>
+<tr>
+<td><code>reset |-&gt; ##N !valid_all</code></td>
+<td>复位后全部无效</td>
+</tr>
+</tbody></table>
+<h3 id="18-3-覆盖点"><a href="#18-3-覆盖点" class="headerlink" title="18.3 覆盖点"></a>18.3 覆盖点</h3><table>
+<thead>
+<tr>
+<th>覆盖组</th>
+<th>覆盖 bins</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>访问类型</td>
+<td>read &#x2F; write &#x2F; atomic &#x2F; prefetch &#x2F; maintenance</td>
+</tr>
+<tr>
+<td>命中结果</td>
+<td>hit &#x2F; miss &#x2F; hit-under-miss &#x2F; merged miss</td>
+</tr>
+<tr>
+<td>替换</td>
+<td>way0..wayN 各被选为 victim</td>
+</tr>
+<tr>
+<td>写回</td>
+<td>dirty evict &#x2F; clean evict &#x2F; 无写回</td>
+</tr>
+<tr>
+<td>一致性</td>
+<td>每个状态的每个事件、每个 sharer 数量</td>
+</tr>
+<tr>
+<td>竞争</td>
+<td>snoop vs local、writeback vs refill、invalidate vs read</td>
+</tr>
+<tr>
+<td>属性</td>
+<td>cacheable × shareable × security 组合</td>
+</tr>
+<tr>
+<td>边界</td>
+<td>offset 0 &#x2F; 最后字节、跨行、line 首尾</td>
+</tr>
+<tr>
+<td>多核</td>
+<td>2&#x2F;4&#x2F;8 核、ping-pong、读写混合</td>
+</tr>
+</tbody></table>
+<h2 id="十九、术语速查"><a href="#十九、术语速查" class="headerlink" title="十九、术语速查"></a>十九、术语速查</h2><table>
+<thead>
+<tr>
+<th>术语</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>line &#x2F; block</td>
+<td>cache 与下级交换数据的最小单位，常见 32&#x2F;64&#x2F;128 B</td>
+</tr>
+<tr>
+<td>set</td>
+<td>一组 way，index 选中一个 set</td>
+</tr>
+<tr>
+<td>way</td>
+<td>set 内的一行，相联度即 way 数</td>
+</tr>
+<tr>
+<td>tag</td>
+<td>地址高位，用于判断是否是同一行</td>
+</tr>
+<tr>
+<td>valid</td>
+<td>该行是否有效</td>
+</tr>
+<tr>
+<td>dirty</td>
+<td>该行是否被修改、与下级不一致</td>
+</tr>
+<tr>
+<td>victim</td>
+<td>被选中替换出去的行</td>
+</tr>
+<tr>
+<td>refill</td>
+<td>缺失后从下级装入整行的过程</td>
+</tr>
+<tr>
+<td>MSHR</td>
+<td>记录未完成 miss 的表项，用于合并与跟踪</td>
+</tr>
+<tr>
+<td>AMAT</td>
+<td>平均访存时间</td>
+</tr>
+<tr>
+<td>MPKI</td>
+<td>每千条指令的 miss 数</td>
+</tr>
+<tr>
+<td>snoop</td>
+<td>监听其他核的事务</td>
+</tr>
+<tr>
+<td>back-invalidate</td>
+<td>上级逐出时通知下级失效</td>
+</tr>
+<tr>
+<td>inclusive &#x2F; exclusive &#x2F; NINE</td>
+<td>多级 cache 的包含关系</td>
+</tr>
+<tr>
+<td>LL&#x2F;SC</td>
+<td>load-linked &#x2F; store-conditional，原子操作原语</td>
+</tr>
+<tr>
+<td>PIPT &#x2F; VIPT &#x2F; VIVT</td>
+<td>物理&#x2F;虚拟索引与标签的组合</td>
+</tr>
+<tr>
+<td>ASID</td>
+<td>地址空间标识，区分不同进程</td>
+</tr>
+<tr>
+<td>clean &#x2F; invalidate</td>
+<td>写回 &#x2F; 失效维护操作</td>
+</tr>
+</tbody></table>
+<h2 id="二十、小结"><a href="#二十、小结" class="headerlink" title="二十、小结"></a>二十、小结</h2><p>Cache 的知识点看起来零散，其实可以收敛成一条主线：</p>
+<ul>
+<li><strong>地址</strong>决定了它去哪（tag&#x2F;index&#x2F;offset），也决定了会不会别名。</li>
+<li><strong>映射</strong>决定了它能放哪，相联度是命中率和成本的调节旋钮。</li>
+<li><strong>替换</strong>决定了谁被换出，只在全 valid 时起作用，但影响长期性能。</li>
+<li><strong>写策略</strong>决定了 dirty 位，而 dirty 位决定了数据会不会丢。</li>
+<li><strong>多级包含关系</strong>决定了逐出时要不要通知下级。</li>
+<li><strong>一致性协议</strong>决定了多核之间谁失效谁，MESI 只是其中一种编码。</li>
+<li><strong>TLB 与维护操作</strong>是两个容易被忽略、但一定会遇到的边界。</li>
+</ul>
+<p>对验证工程师来说，最重要的不是背下这些定义，而是能把它们变成可检查的东西：参考模型里的状态、断言里的不变式、覆盖点里的组合、以及激励里那些“故意制造竞争”的序列。功能比对只能证明“这次对了”，只有状态检查、竞争注入和覆盖闭环，才能说明“它不会错”。</p>
+<p>如果只能记住一句话：<strong>Cache 的 bug 几乎都发生在“状态已经变了，但数据&#x2F;权限还没跟上”的那几拍里</strong>。找到那几拍，问题就解决了一半。</p>
+<p><em>文中所有容量、位宽、延迟均为说明性示例，实际项目请以 RTL 参数与架构 spec 为准。</em></p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer"><div class="passage-end-tag">
+  ------------- 本文结束 <i class="fa fa-paw"></i> 感谢阅读 -------------
+</div>
+
+
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wx.png" alt="nemo 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="nemo 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Cache/" rel="tag"># Cache</a>
+              <a href="/tags/MESI/" rel="tag"># MESI</a>
+              <a href="/tags/%E4%B8%80%E8%87%B4%E6%80%A7/" rel="tag"># 一致性</a>
+              <a href="/tags/UVM/" rel="tag"># UVM</a>
+              <a href="/tags/%E4%BD%93%E7%B3%BB%E7%BB%93%E6%9E%84/" rel="tag"># 体系结构</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/11/30/lpddr5-verification-svt-vip/" rel="prev" title="LPDDR5 验证入门：开行、读写、训练与 Synopsys SVT VIP 用法">
+                  <i class="fa fa-angle-left"></i> LPDDR5 验证入门：开行、读写、训练与 Synopsys SVT VIP 用法
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments" id="lv-container" data-id="city" data-uid="MTAyMC80MzU4NC8yMDEyMw=="></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">nemo</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">201k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">12:11</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button" tabindex="0" aria-label="切换侧栏">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="/js/third-party/comments/livere.js" defer></script>
+<script src="/js/clicklove.js?v=2"></script>
+<script src="/js/a11y.js?v=3"></script>
+<script src="/js/live2d-autoload.js?v=11"></script>
+
+<script src="/js/busuanzi.js?v=1"></script>
+
+<div class="sidebar-music" id="sidebar-music">
+  <div class="sidebar-music-head">
+    <span class="sidebar-music-brand"><i class="fa fa-headphones"></i> NEMO FM</span>
+    <button type="button" class="sidebar-music-status" id="nemo-music-status" aria-live="polite">连接中</button>
+  </div>
+  <div class="nemo-player" id="nemo-player">
+    <div class="nemo-player-loading">正在连接音乐源…</div>
+  </div>
+</div>
+<script src="/js/nemo-player.js?v=8"></script>
+
+</body>
+</html>
