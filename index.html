@@ -247,7 +247,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2026/12/01/cache-verification-basics/" class="post-title-link" itemprop="url">Cache 基础：从地址映射到 MESI 一致性协议</a>
+          <a href="/2026/12/01/cache-verification-basics/" class="post-title-link" itemprop="url">Cache 学习路线：从基本结构到一致性验证</a>
         </h2>
 
         <div class="post-meta-container">
@@ -277,18 +277,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>17k</span>
+      <span>18k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1:02</span>
+      <span>1:05</span>
     </span>
 </div>
 
-            <div class="post-description">面向验证工程师的 Cache 基础梳理：地址划分、映射方式、替换与写策略、多级包含关系、snooping 与 MESI、TLB 别名、AMAT 性能模型、DMA 维护及验证环境构建，附 16 幅示意图与 60 余张表格。</div>
+            <div class="post-description">按五个阶段组织的 Cache 学习路线：入门概念、基本结构、读写机制、高级机制与验证实战，涵盖地址映射、替换与写策略、MESI 一致性、TLB 别名、AMAT 模型及 Test Plan、断言、覆盖率与 Scoreboard，附 16 幅示意图。</div>
         </div>
       </header>
 
@@ -296,9 +296,49 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>Cache 是连接处理器核与主存的层次化存储结构。与总线协议或 DDR 接口不同，Cache 的行为在很大程度上由微架构实现决定：地址如何划分、替换如何选择、脏数据何时写回、多核之间如何维护副本一致性，均缺少统一的规范文本。验证实践中出现的偶发数据错误、多核压力测试下的间歇性失败，以及实测性能与预期值的偏离，大多可追溯至上述基础机制的实现细节。</p>
-<p>本文面向具备 SystemVerilog 与 UVM 基础、尚未系统接触 Cache 的数字验证人员。行文不以计算机体系结构教材的完整性为目标，而是围绕验证工作需要建模、检查与激励的对象展开。全文沿一条访存请求的生命周期组织：地址划分、组选择、命中判定、缺失处理、替换与写回、多核一致性维护，最后讨论验证环境的构建方法。</p>
-<p>文中包含 16 幅示意图与 60 余张表格，图片均可点击查看原图。示例中的容量、相联度与位宽取自常见配置，具体项目应以 RTL 参数与架构规格为准。</p>
+          <p>Cache 是连接处理器核与主存的层次化存储结构。其行为在很大程度上由微架构实现决定：地址如何划分、替换如何选择、脏数据何时写回、多核之间如何维护副本一致性，均缺少统一的规范文本。验证实践中出现的偶发数据错误、多核压力测试下的间歇性失败，以及实测性能与预期值的偏离，大多可追溯至这些基础机制的实现细节。</p>
+<p>本文按学习路径组织为五个阶段：入门概念、基本结构、读写机制、高级机制与验证实战。每个阶段围绕一组核心问题展开，并给出对应的自检标准。前四个阶段建立硬件行为的认知模型，第五阶段将其转化为可执行的验证资产。文中包含 16 幅示意图，均按知识点插入对应章节，可点击查看原图。</p>
+<p>各阶段的关系如下表所示。建议按顺序阅读；若已具备体系结构基础，可直接从第三阶段开始，并以第五阶段的清单反向检查知识缺口。</p>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>主题</th>
+<th>核心问题</th>
+<th>主要产出</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>第一阶段</td>
+<td>Cache 入门</td>
+<td>Cache 解决什么问题，命中与缺失如何定义</td>
+<td>建立延迟与局部性的数量级概念</td>
+</tr>
+<tr>
+<td>第二阶段</td>
+<td>基本结构</td>
+<td>一行由哪些字段组成，地址如何映射到组与路</td>
+<td>能根据参数手算 tag&#x2F;index&#x2F;offset</td>
+</tr>
+<tr>
+<td>第三阶段</td>
+<td>读写机制</td>
+<td>读写命中与缺失分别触发什么行为</td>
+<td>能画出一次访问的完整时序</td>
+</tr>
+<tr>
+<td>第四阶段</td>
+<td>高级机制</td>
+<td>替换、状态位、多核一致性与多级层次如何协同</td>
+<td>能解释一致性协议的状态转移</td>
+</tr>
+<tr>
+<td>第五阶段</td>
+<td>验证实战</td>
+<td>如何设计用例、检查与覆盖率并定位缺陷</td>
+<td>可运行的验证环境与回归清单</td>
+</tr>
+</tbody></table>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2026/12/01/cache-verification-basics/#more" rel="contents">
@@ -1284,13 +1324,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">202k</span>
+    <span title="站点总字数">203k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">12:15</span>
+    <span title="站点阅读时长">12:18</span>
   </span>
 </div>
 <div class="busuanzi-count">
