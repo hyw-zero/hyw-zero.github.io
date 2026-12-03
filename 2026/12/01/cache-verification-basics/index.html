@@ -316,7 +316,7 @@
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1:05</span>
+      <span>1:06</span>
     </span>
 </div>
 
@@ -560,7 +560,7 @@
 <td>密度</td>
 <td>低</td>
 <td>高</td>
-<td>介于二者之间（按层级）</td>
+<td>与 SRAM 同量级；L1 常用高速低密度单元，L3 可用高密度 SRAM</td>
 </tr>
 <tr>
 <td>单位成本</td>
@@ -579,7 +579,7 @@
 <ol>
 <li><strong>Cache 的容量受 SRAM 成本约束</strong>，因此必须分层：L1 小而快，L3 大而慢，主存容量最大但延迟最高。</li>
 <li><strong>Cache 不是一种器件</strong>，而是一种利用局部性、以 SRAM 实现的组织方式；讨论 Cache 时实际讨论的是映射、替换与一致性策略。</li>
-<li><strong>tag 阵列同样占用 SRAM 面积</strong>，高相联度意味着多份 tag 与比较器，这是相联度不能无限提高的物理原因。</li>
+<li><strong>tag 阵列同样占用 SRAM 面积</strong>，高相联度意味着每个组需要并行比较更多 tag（更多比较器），tag 位宽也会增加约 <code>log2(W)</code> 位，这是相联度不能无限提高的物理原因。</li>
 </ol>
 <p>下图给出典型的层次结构：每个核配置私有的 L1 指令与数据 Cache，簇内共享 L2，多个簇共享 L3 或系统级 Cache，最终经内存控制器访问 DRAM。图中同时标注了各层的典型延迟量级，用于建立“每下降一层，延迟上升一个数量级”的直觉。</p>
 <p><a href="/uploads/cache/01-hierarchy.svg"><img src="/uploads/cache/01-hierarchy.svg" alt="Cache 在存储层次中的位置：处理器核、L1I&#x2F;L1D、簇内共享 L2、L3 与内存控制器" loading="lazy"></a></p>
@@ -933,9 +933,9 @@
 </tr>
 <tr>
 <td>32 B</td>
-<td>约一半概率跨行</td>
-<td>offset 33 至 63 跨行</td>
-<td>必须拆分为两次访问</td>
+<td>32 B 行：offset 1 至 31 跨行</td>
+<td>64 B 行：offset 33 至 63 跨行</td>
+<td>按访问宽度对齐时不跨行；跨行需拆分</td>
 </tr>
 </tbody></table>
 <p>跨行访问需单独覆盖：该访问可能被拆分为两个请求，可能仅对第一条行执行替换，也可能在两条行分别缺失时引入顺序问题。部分偶发数据错误即源于跨行写仅更新了其中一行。</p>
@@ -1089,7 +1089,7 @@
 <td>VIVT</td>
 <td>VA</td>
 <td>VA</td>
-<td>严重（不同进程可能使用相同 VA）</td>
+<td>严重：同一 PA 可被多个 VA 索引形成多份副本；不同进程的相同 VA 还需 ASID 避免同名冲突</td>
 <td>最低</td>
 <td>早期设计、小容量 Cache</td>
 </tr>
@@ -1389,7 +1389,7 @@
 <td>WB + NWA</td>
 <td>直接写下级</td>
 <td>流式写不污染 Cache</td>
-<td>局部性较差时表现更优</td>
+<td>写后紧跟的读会缺失；局部性较好时收益不如 WB + WA</td>
 </tr>
 <tr>
 <td>WT + WA</td>
@@ -1401,7 +1401,7 @@
 <td>WT + NWA</td>
 <td>直接写下级</td>
 <td>实现最简单</td>
-<td>无写合并能力</td>
+<td>若不含合并缓冲，多次部分写会产生多次下级事务；可用 write-combining 缓解</td>
 </tr>
 </tbody></table>
 <p>写分配路径存在一处顺序约束：若填充尚未完成即接受后续对同一行的写，必须保证写操作作用于填充后的数据之上，而非被随后到达的填充数据覆盖。该竞争在突发写场景下较易触发，验证时应构造“写缺失尚未完成、同地址再次写入”的序列。</p>
@@ -1641,7 +1641,7 @@
 <td>校验位未随数据更新</td>
 </tr>
 </tbody></table>
-<p>dirty 位的生命周期可用下表概括。可归纳为一条原则：dirty 为 1 表示主存中的对应数据已过期，任何使该行失效的操作都必须先将新数据写出。</p>
+<p>dirty 位的生命周期可用下表概括。原则是：dirty 为 1 表示 Cache 中的副本比下级存储更新；由替换或一致性 snoop 引起的失效，必须先写回或转发脏数据；软件发起的 invalidate 则按数据新旧归属决定是否先 clean（见 3.5 节），不能一概写回。</p>
 <table>
 <thead>
 <tr>
@@ -1666,9 +1666,14 @@
 <td>数据尚未写回即清 0</td>
 </tr>
 <tr>
-<td>执行 invalidate</td>
-<td>若为 dirty 应先写回</td>
-<td>直接丢弃脏数据</td>
+<td>主动丢弃型 invalidate</td>
+<td>不写回，直接失效</td>
+<td>误写回会覆盖设备刚写入的新数据</td>
+</tr>
+<tr>
+<td>clean + invalidate</td>
+<td>先写回再失效，dirty 清 0</td>
+<td>未写回即失效会丢失脏数据</td>
 </tr>
 <tr>
 <td>行被替换</td>
@@ -1681,7 +1686,7 @@
 <td>复位后残留脏行</td>
 </tr>
 </tbody></table>
-<h3 id="4-3-LRU、FIFO-与-Random"><a href="#4-3-LRU、FIFO-与-Random" class="headerlink" title="4.3 LRU、FIFO 与 Random"></a>4.3 LRU、FIFO 与 Random</h3><p>三种经典策略的取舍集中在状态开销与可预测性上。真 LRU 需记录 W 路的完整顺序，状态数为 W!，编码所需位数为 <code>log2(W!)</code>：</p>
+<h3 id="4-3-LRU、FIFO-与-Random"><a href="#4-3-LRU、FIFO-与-Random" class="headerlink" title="4.3 LRU、FIFO 与 Random"></a>4.3 LRU、FIFO 与 Random</h3><p>三种经典策略的取舍集中在状态开销与可预测性上。真 LRU 需记录 W 路的完整顺序，状态数为 W!，编码所需位数为 <code>ceil(log2(W!))</code>：</p>
 <table>
 <thead>
 <tr>
@@ -1706,13 +1711,13 @@
 <tr>
 <td>8-way</td>
 <td>40320</td>
-<td>15 bit</td>
+<td>16 bit</td>
 <td>通常改用 PLRU</td>
 </tr>
 <tr>
 <td>16-way</td>
 <td>2.09e13</td>
-<td>44 bit</td>
+<td>45 bit</td>
 <td>基本不采用真 LRU</td>
 </tr>
 </tbody></table>
@@ -1882,10 +1887,22 @@
 <td>其他副本失效，不传输数据</td>
 </tr>
 <tr>
-<td>Flush &#x2F; Writeback</td>
+<td>Writeback</td>
 <td>持有者至下级</td>
-<td>将脏行写回</td>
+<td>仅将脏行写回下级，副本可保留</td>
 <td>无</td>
+</tr>
+<tr>
+<td>Flush</td>
+<td>持有者至请求者</td>
+<td>响应 BusRd：转发脏数据，通常同时写回内存</td>
+<td>请求者获得最新数据</td>
+</tr>
+<tr>
+<td>FlushOpt</td>
+<td>持有者至请求者</td>
+<td>响应 BusRd：转发脏数据但不写回内存（MOESI&#x2F;MESIF）</td>
+<td>请求者获得最新数据</td>
 </tr>
 <tr>
 <td>Invalidate Ack</td>
@@ -1900,7 +1917,7 @@
 <td>写回后仍保持 S 状态</td>
 </tr>
 </tbody></table>
-<p>其中存在一项关键顺序约束：必须在收到全部 Invalidate Ack 之后，写操作方可视为完成。若提前提交，其他核在该窗口内仍可能读取旧值。</p>
+<p>其中存在一项关键顺序约束：对于需要使其他核副本失效的写（BusUpgr &#x2F; BusRdX），必须收齐全部 Invalidate Ack 后写操作方可提交；E 或 M 状态下的本地写不受此约束。若提前提交，其他核在该窗口内仍可能读取旧值。</p>
 <h4 id="4-4-3-MESI-状态机"><a href="#4-4-3-MESI-状态机" class="headerlink" title="4.4.3 MESI 状态机"></a>4.4.3 MESI 状态机</h4><p>MESI 是最常见的写失效协议，名称来源于四种状态：</p>
 <table>
 <thead>
@@ -1987,7 +2004,7 @@
 <li><strong>M 至 S 必须先写回</strong>。收到 BusRd 时本地数据才是最新值，必须先将脏数据送出再降级。</li>
 <li><strong>S 至 I 与并发的读操作冲突</strong>。若本地正在读取该行并收到 BusRdX，不得出现数据已失效而读仍成功返回的情形。</li>
 </ol>
-<p>在 MESI 基础上还存在 MOESI 与 MESIF 两种变体：前者增加 O 状态，允许共享状态下由指定核转发数据；后者增加 F 状态，在多核均持有 S 时选定唯一转发者。</p>
+<p>在 MESI 基础上还存在 MOESI 与 MESIF 两种变体：前者增加 O（Owned）状态，表示副本为脏且可共享，主存已过期，由 O 状态核负责向其他请求者转发数据而不必先写回；后者增加 F（Forward）状态，在多核均持有干净副本时选定唯一转发者。</p>
 <table>
 <thead>
 <tr>
@@ -2688,7 +2705,7 @@
 <p>定向用例应尽量可观测：除最终数据外，还需记录命中信号、victim 路号、写回次数与状态变化，以便失败时直接定位到环节。</p>
 <h3 id="5-3-Constrained-Random-Test"><a href="#5-3-Constrained-Random-Test" class="headerlink" title="5.3 Constrained Random Test"></a>5.3 Constrained Random Test</h3><p>约束随机用于覆盖人工难以穷举的组合。其有效性取决于约束设计：约束过松会导致大量无效激励，过紧则退化为定向测试。</p>
 <p>以下是一个简化的 transaction 定义，用于说明常见约束的写法：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">class cache_txn extends uvm_sequence_item;</span><br><span class="line">  rand bit [31:0] addr;</span><br><span class="line">  rand int unsigned bytes;      // 1, 2, 4, 8, 16</span><br><span class="line">  rand bit is_write;</span><br><span class="line">  rand bit cacheable;</span><br><span class="line">  rand bit shareable;</span><br><span class="line">  rand bit cross_line;</span><br><span class="line"></span><br><span class="line">  constraint c_bytes  &#123; bytes inside &#123;1, 2, 4, 8, 16&#125;; &#125;</span><br><span class="line">  constraint c_align  &#123; (addr % bytes) == 0; &#125;</span><br><span class="line">  constraint c_cross  &#123; cross_line == 1 -&gt; (addr[5:0] + bytes &gt; 64); &#125;</span><br><span class="line">  constraint c_region &#123;</span><br><span class="line">    addr[31:28] dist &#123; 4&#x27;h0 := 30, [4&#x27;h1:4&#x27;h7] := 40, [4&#x27;h8:4&#x27;hF] := 30 &#125;;</span><br><span class="line">  &#125;</span><br><span class="line">endclass</span><br></pre></td></tr></table></figure>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line">class cache_txn extends uvm_sequence_item;</span><br><span class="line">  rand bit [31:0] addr;</span><br><span class="line">  rand int unsigned bytes;      // 1, 2, 4, 8, 16</span><br><span class="line">  rand bit is_write;</span><br><span class="line">  rand bit cacheable;</span><br><span class="line">  rand bit shareable;</span><br><span class="line">  rand bit cross_line;</span><br><span class="line"></span><br><span class="line">  constraint c_bytes  &#123; bytes inside &#123;1, 2, 4, 8, 16&#125;; &#125;</span><br><span class="line">  constraint c_align  &#123; addr[1:0] == 2&#x27;b0; &#125;   // 4 字节对齐，宽访问仍可跨行</span><br><span class="line">  constraint c_cross  &#123;</span><br><span class="line">    cross_line == 1 -&gt; bytes inside &#123;8, 16&#125;;</span><br><span class="line">    cross_line == 1 -&gt; (addr[5:0] + bytes &gt; 64);</span><br><span class="line">    cross_line == 0 -&gt; (addr[5:0] + bytes &lt;= 64);</span><br><span class="line">  &#125;</span><br><span class="line">  constraint c_region &#123;</span><br><span class="line">    addr[31:28] dist &#123; 4&#x27;h0 := 30, [4&#x27;h1:4&#x27;h7] := 40, [4&#x27;h8:4&#x27;hF] := 30 &#125;;</span><br><span class="line">  &#125;</span><br><span class="line">endclass</span><br></pre></td></tr></table></figure>
 
 <p>各约束的作用与验证目的如下：</p>
 <table>
@@ -2706,13 +2723,13 @@
 </tr>
 <tr>
 <td>c_align</td>
-<td>保证对齐</td>
-<td>与 c_cross 配合构造跨行</td>
+<td>保证 4 字节对齐</td>
+<td>避免完全随机地址，同时允许宽访问跨行</td>
 </tr>
 <tr>
 <td>c_cross</td>
-<td>定向产生跨行访问</td>
-<td>覆盖拆分与双行更新</td>
+<td>双向约束，定向产生或排除跨行；跨行只取 8&#x2F;16 B</td>
+<td>覆盖拆分与双行更新，同时保证约束可解</td>
 </tr>
 <tr>
 <td>c_region</td>
@@ -2758,7 +2775,7 @@
 <p>随机测试的常见问题是激励集中于少数地址区域，导致覆盖率长期不收敛。可通过分层随机解决：先随机选择区域，再在区域内随机地址，并对未覆盖的 bin 施加定向偏置。</p>
 <h3 id="5-4-Assertion"><a href="#5-4-Assertion" class="headerlink" title="5.4 Assertion"></a>5.4 Assertion</h3><p>断言用于描述“任何时刻都不得违反”的性质，其价值在于不依赖参考模型即可发现问题，尤其适合状态类与时序类缺陷。</p>
 <p>以下为若干可直接使用的性质：</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">// 命中定义：valid 且 tag 匹配时必须产生响应</span><br><span class="line">property p_hit_def;</span><br><span class="line">  @(posedge clk) disable iff (!rst_n)</span><br><span class="line">    (req_valid &amp;&amp; tag_hit &amp;&amp; line_valid) |-&gt; ##[1:3] resp_valid;</span><br><span class="line">endproperty</span><br><span class="line"></span><br><span class="line">// 脏行必须有效</span><br><span class="line">property p_dirty_valid;</span><br><span class="line">  @(posedge clk) disable iff (!rst_n) dirty |-&gt; valid;</span><br><span class="line">endproperty</span><br><span class="line"></span><br><span class="line">// 全局至多一个 M 状态</span><br><span class="line">property p_one_hot_m;</span><br><span class="line">  @(posedge clk) disable iff (!rst_n) $onehot0(m_state_vec);</span><br><span class="line">endproperty</span><br><span class="line"></span><br><span class="line">// 脏行逐出后必须写回</span><br><span class="line">property p_evict_writeback;</span><br><span class="line">  @(posedge clk) disable iff (!rst_n)</span><br><span class="line">    (evict_valid &amp;&amp; evict_dirty) |-&gt; ##[0:16] wb_valid;</span><br><span class="line">endproperty</span><br></pre></td></tr></table></figure>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">// 命中定义：valid 且 tag 匹配时必须产生响应</span><br><span class="line">property p_hit_def;</span><br><span class="line">  @(posedge clk) disable iff (!rst_n)</span><br><span class="line">    (req_valid &amp;&amp; tag_hit &amp;&amp; line_valid) |-&gt; ##[1:3] resp_valid;</span><br><span class="line">endproperty</span><br><span class="line"></span><br><span class="line">// 脏行必须有效</span><br><span class="line">property p_dirty_valid;</span><br><span class="line">  @(posedge clk) disable iff (!rst_n) dirty |-&gt; valid;</span><br><span class="line">endproperty</span><br><span class="line"></span><br><span class="line">// 全局至多一个 M 状态</span><br><span class="line">property p_one_hot_m;</span><br><span class="line">  @(posedge clk) disable iff (!rst_n) $onehot0(m_state_vec);</span><br><span class="line">endproperty</span><br><span class="line"></span><br><span class="line">// 脏行逐出后必须有同地址的写回（避免被其他行的写回误匹配）</span><br><span class="line">property p_evict_writeback;</span><br><span class="line">  int local_addr;</span><br><span class="line">  @(posedge clk) disable iff (!rst_n)</span><br><span class="line">    (evict_valid &amp;&amp; evict_dirty, local_addr = evict_addr) |-&gt;</span><br><span class="line">      ##[0:16] (wb_valid &amp;&amp; wb_addr == local_addr);</span><br><span class="line">endproperty</span><br></pre></td></tr></table></figure>
 
 <p>常用断言可分为四类：</p>
 <table>
@@ -3281,13 +3298,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">190k</span>
+    <span title="站点总字数">191k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">11:30</span>
+    <span title="站点阅读时长">11:34</span>
   </span>
 </div>
 <div class="busuanzi-count">
