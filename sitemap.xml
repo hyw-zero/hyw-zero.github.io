@@ -83,6 +83,60 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/2022/04/01/systemverilog-array-randomization/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/01/systemverilog-randcase/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/01/systemverilog-disable-randomization/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/01/systemverilog-randomize-methods/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/01/systemverilog-random-variables/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/01/systemverilog-randomization/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/2022/04/01/systemverilog-class-vs-struct/</loc>
     
     <lastmod>2022-04-01</lastmod>
@@ -750,14 +804,14 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/%E6%80%BB%E7%BA%BF/</loc>
+    <loc>https://hyw-zero.github.io/tags/APB/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/APB/</loc>
+    <loc>https://hyw-zero.github.io/tags/%E6%80%BB%E7%BA%BF/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -974,6 +1028,13 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/%E6%95%B0%E7%BB%84%E9%9A%8F%E6%9C%BA%E5%8C%96/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/%E5%85%B3%E8%81%94%E6%95%B0%E7%BB%84/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
@@ -1002,6 +1063,13 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/new/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/%E5%8F%A5%E6%9F%84/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
@@ -1017,13 +1085,6 @@
   
   <url>
     <loc>https://hyw-zero.github.io/tags/struct/</loc>
-    <lastmod>2026-12-03</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hyw-zero.github.io/tags/new/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1072,6 +1133,13 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/rand-mode/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
@@ -1100,14 +1168,14 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/foreach/</loc>
+    <loc>https://hyw-zero.github.io/tags/for/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/for/</loc>
+    <loc>https://hyw-zero.github.io/tags/foreach/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1212,7 +1280,28 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/repeat/</loc>
+    <loc>https://hyw-zero.github.io/tags/randcase/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/randc/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/%E9%9A%8F%E6%9C%BA%E5%8C%96/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/randomize/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1220,6 +1309,13 @@
   
   <url>
     <loc>https://hyw-zero.github.io/tags/%E8%B0%83%E5%BA%A6%E8%AF%AD%E4%B9%89/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/repeat/</loc>
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
