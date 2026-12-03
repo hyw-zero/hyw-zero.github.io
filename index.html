@@ -180,7 +180,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">44</span>
+          <span class="site-state-item-count">55</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -191,7 +191,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-count">71</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -1206,7 +1206,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/30/systemverilog-streaming-operators/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-fsm-enum-modeling/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -1224,7 +1224,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/30/systemverilog-streaming-operators/" class="post-title-link" itemprop="url">SystemVerilog streaming operators：位流打包与解包</a>
+          <a href="/2022/04/01/systemverilog-fsm-enum-modeling/" class="post-title-link" itemprop="url">SystemVerilog FSM enum modeling：三段式状态机写法</a>
         </h2>
 
         <div class="post-meta-container">
@@ -1235,7 +1235,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-30 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-30T09:00:00Z">2022-03-30</time>
+      <time title="创建时间：2022-03-31 18:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T18:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1254,7 +1254,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>437</span>
+      <span>413</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -1265,7 +1265,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 16 篇：讲解 >> 与 << 流操作符、big/little endian 控制、动态数组打包与协议字段映射。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 27 篇：用两段/三段式结构讲解枚举状态机、状态编码、非法态恢复与波形可读性。</div>
         </div>
       </header>
 
@@ -1273,10 +1273,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>流操作符 <code>&gt;&gt;</code> 与 <code>&lt;&lt;</code> 把任意大小的数据打包成比特流，或从比特流中解包到目标变量。它常用于总线协议、数据包序列化和配置寄存器转换。</p>
+          <p>用 <code>enum</code> 描述状态机，可以让状态在波形里直接显示为名字，并借助类型检查阻止非法赋值。配合 <code>always_comb</code> + <code>always_ff</code> 的两段式写法，是 RTL 中最稳妥的状态机建模方式。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/30/systemverilog-streaming-operators/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-fsm-enum-modeling/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1300,7 +1300,7 @@
 
 
   <nav class="pagination">
-    <span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><span class="space">&hellip;</span><a class="page-number" href="/page/5/">5</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/2/"><i class="fa fa-angle-right"></i></a>
+    <span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><span class="space">&hellip;</span><a class="page-number" href="/page/6/">6</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/2/"><i class="fa fa-angle-right"></i></a>
   </nav>
 
 </div>
@@ -1322,13 +1322,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">203k</span>
+    <span title="站点总字数">207k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">12:19</span>
+    <span title="站点阅读时长">12:33</span>
   </span>
 </div>
 <div class="busuanzi-count">

@@ -180,7 +180,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">44</span>
+          <span class="site-state-item-count">55</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -191,7 +191,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">56</span>
+        <span class="site-state-item-count">71</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -229,7 +229,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/28/systemverilog-associative-array/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-always-comb-ff/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -247,7 +247,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/28/systemverilog-associative-array/" class="post-title-link" itemprop="url">SystemVerilog associative array：稀疏键值存储与参考模型</a>
+          <a href="/2022/04/01/systemverilog-always-comb-ff/" class="post-title-link" itemprop="url">SystemVerilog always_comb 与 always_ff：意图明确的过程块</a>
         </h2>
 
         <div class="post-meta-container">
@@ -258,7 +258,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-28 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-28T09:00:00Z">2022-03-28</time>
+      <time title="创建时间：2022-03-31 17:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T17:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -277,18 +277,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>477</span>
+      <span>380</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 15 篇：讲解关联数组的声明、exists/delete、遍历顺序与在稀疏地址建模中的优势。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 26 篇：对比 always_comb/always_ff/always_latch 的语义、敏感列表推导与工具检查。</div>
         </div>
       </header>
 
@@ -296,10 +296,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>关联数组（associative array）以键值对存储数据，索引可以是整数、字符串或类句柄。它只占用已写入条目的空间，是稀疏地址空间建模的首选。</p>
+          <p>SystemVerilog 用 <code>always_comb</code>、<code>always_ff</code>、<code>always_latch</code> 取代含义模糊的 <code>always @*</code>。它们不仅简化敏感列表，更重要的是把设计意图交给工具检查。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/28/systemverilog-associative-array/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-always-comb-ff/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -330,7 +330,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/26/systemverilog-dynamic-array/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-unique-priority-case/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -348,7 +348,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/26/systemverilog-dynamic-array/" class="post-title-link" itemprop="url">SystemVerilog dynamic array：运行时确定长度的数组</a>
+          <a href="/2022/04/01/systemverilog-unique-priority-case/" class="post-title-link" itemprop="url">SystemVerilog unique/priority case：case 语句的完整性声明</a>
         </h2>
 
         <div class="post-meta-container">
@@ -359,7 +359,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-26 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-26T09:00:00Z">2022-03-26</time>
+      <time title="创建时间：2022-03-31 16:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T16:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -378,18 +378,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>446</span>
+      <span>368</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 14 篇：讲解 dynamic array 的 new[] 分配、size 变化、拷贝语义与配置驱动数据包建模。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 25 篇：讲解 unique case、priority case 与 casez/casex 的组合使用及默认值策略。</div>
         </div>
       </header>
 
@@ -397,10 +397,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>动态数组（dynamic array）的长度在仿真运行时确定，适合处理“配置决定 payload 长度”的场景。它与队列都可变长，但动态数组强调连续存储与随机访问。</p>
+          <p><code>case</code> 语句同样可以加 <code>unique</code> &#x2F; <code>priority</code> 修饰，用来声明分支互斥性或优先级。与 if-else 相比，case 更常用于译码器和状态机。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/26/systemverilog-dynamic-array/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-unique-priority-case/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -431,7 +431,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/24/systemverilog-queue/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/31/systemverilog-unique-priority-ifelse/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -449,7 +449,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/24/systemverilog-queue/" class="post-title-link" itemprop="url">SystemVerilog queue：可变长度队列与 FIFO 建模</a>
+          <a href="/2022/03/31/systemverilog-unique-priority-ifelse/" class="post-title-link" itemprop="url">SystemVerilog unique/priority if-else：让优先级意图可检查</a>
         </h2>
 
         <div class="post-meta-container">
@@ -460,7 +460,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-24 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-24T09:00:00Z">2022-03-24</time>
+      <time title="创建时间：2022-03-31 15:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T15:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -479,7 +479,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>426</span>
+      <span>428</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -490,7 +490,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 13 篇：讲解队列声明、push/pop、队首队尾操作与在事务 FIFO 中的典型用法。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 24 篇：讲解 unique if 与 priority if 的语义差异、工具检查能力及 RTL/验证适用场景。</div>
         </div>
       </header>
 
@@ -498,10 +498,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>队列（queue）是可变长度的连续元素集合，支持在两端高效增删。验证平台中的事务流、命令队列和scoreboard 期望队列通常用 queue 实现。</p>
+          <p><code>unique</code> 与 <code>priority</code> 是加在 <code>if...else</code> 前的约束关键字，用来向工具和后续读者表达设计意图：分支是否互斥、是否存在优先级。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/24/systemverilog-queue/#more" rel="contents">
+              <a class="btn" href="/2022/03/31/systemverilog-unique-priority-ifelse/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -532,7 +532,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/22/systemverilog-arrays-overview/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/31/systemverilog-break-continue/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -550,7 +550,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/22/systemverilog-arrays-overview/" class="post-title-link" itemprop="url">SystemVerilog arrays：定长数组与多维数组全景</a>
+          <a href="/2022/03/31/systemverilog-break-continue/" class="post-title-link" itemprop="url">SystemVerilog break 与 continue：改变循环节奏</a>
         </h2>
 
         <div class="post-meta-container">
@@ -561,7 +561,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-22 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-22T09:00:00Z">2022-03-22</time>
+      <time title="创建时间：2022-03-31 14:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T14:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -580,18 +580,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>436</span>
+      <span>355</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 12 篇：把 packed/unpacked、定长/动态、队列/关联数组放在一张图中对照，给出选型决策表。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 23 篇：讲解 break/continue 的作用范围、与命名块的配合及在 retry 机制中的用法。</div>
         </div>
       </header>
 
@@ -599,10 +599,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>SystemVerilog 的数组家族容易让人混淆：packed、unpacked、queue、dynamic、associative 各有不同语义。先建立一张选型表，再深入每种子类，会省去大量试错。</p>
+          <p><code>break</code> 提前结束所在循环，<code>continue</code> 跳过本次迭代直接进入下一轮。它们让循环激励可以表达“失败重试”和“跳过无效事务”等逻辑。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/22/systemverilog-arrays-overview/#more" rel="contents">
+              <a class="btn" href="/2022/03/31/systemverilog-break-continue/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -633,7 +633,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/20/systemverilog-unpacked-arrays/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/31/systemverilog-while-do-while/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -651,7 +651,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/20/systemverilog-unpacked-arrays/" class="post-title-link" itemprop="url">SystemVerilog unpacked array：非压缩数组与存储建模</a>
+          <a href="/2022/03/31/systemverilog-while-do-while/" class="post-title-link" itemprop="url">SystemVerilog while 与 do-while：条件驱动的循环</a>
         </h2>
 
         <div class="post-meta-container">
@@ -662,7 +662,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-20 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-20T09:00:00Z">2022-03-20</time>
+      <time title="创建时间：2022-03-31 13:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T13:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -681,18 +681,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>483</span>
+      <span>305</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 11 篇：讲解 unpacked array 的内存布局、多维声明、初始化与在存储器建模中的注意事项。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 22 篇：对比 while/do-while 的入口条件差异，讲解等待信号、超时保护和死循环防范。</div>
         </div>
       </header>
 
@@ -700,10 +700,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>unpacked array（非压缩数组）的成员在内存中独立存放，不能整体当作一个位向量。它适合描述存储阵列、事务列表和按索引访问的集合。</p>
+          <p><code>while</code> 在每次迭代前检查条件，<code>do...while</code> 至少执行一次后再检查。二者都属于验证侧控制流，RTL 中应避免依赖它们描述硬件。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/20/systemverilog-unpacked-arrays/#more" rel="contents">
+              <a class="btn" href="/2022/03/31/systemverilog-while-do-while/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -734,7 +734,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/18/systemverilog-array-manipulation/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/31/systemverilog-repeat-loop/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -752,7 +752,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/18/systemverilog-array-manipulation/" class="post-title-link" itemprop="url">SystemVerilog array manipulation：数组操作方法速查</a>
+          <a href="/2022/03/31/systemverilog-repeat-loop/" class="post-title-link" itemprop="url">SystemVerilog repeat：按次数重复激励</a>
         </h2>
 
         <div class="post-meta-container">
@@ -763,7 +763,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-18 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-18T09:00:00Z">2022-03-18</time>
+      <time title="创建时间：2022-03-31 12:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T12:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -782,18 +782,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>485</span>
+      <span>294</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 10 篇：整理 $size、$dimensions、数组拼接、排序与常用循环遍历方法及其边界行为。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 21 篇：讲解 repeat 的固定次数语义、计数表达式求值时点与典型验证场景。</div>
         </div>
       </header>
 
@@ -801,10 +801,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>SystemVerilog 为定长数组提供了一组查询与操作方法。它们大多用于验证代码和断言，能在不写显式循环的情况下获得数组结构信息。</p>
+          <p><code>repeat</code> 执行固定次数的循环，次数表达式在进入循环时求值一次，之后不再改变。它适合产生确定长度的脉冲串或等待固定周期数。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/18/systemverilog-array-manipulation/#more" rel="contents">
+              <a class="btn" href="/2022/03/31/systemverilog-repeat-loop/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -835,7 +835,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/16/systemverilog-packed-arrays/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/31/systemverilog-forever-loop/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -853,7 +853,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/16/systemverilog-packed-arrays/" class="post-title-link" itemprop="url">SystemVerilog packed array：压缩数组与位宽映射</a>
+          <a href="/2022/03/31/systemverilog-forever-loop/" class="post-title-link" itemprop="url">SystemVerilog forever：无限循环与时钟生成</a>
         </h2>
 
         <div class="post-meta-container">
@@ -864,7 +864,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-16 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-16T09:00:00Z">2022-03-16</time>
+      <time title="创建时间：2022-03-31 11:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T11:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -883,18 +883,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>446</span>
+      <span>278</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 9 篇：讲解 packed array 的维度顺序、位选择、整体运算与在总线建模中的用法。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 20 篇：讲解 forever 在时钟/激励生成中的用法，以及如何用 disable 或标志位安全退出。</div>
         </div>
       </header>
 
@@ -902,10 +902,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>packed array（压缩数组）是位宽连续、可作为一个向量整体访问的数组。它本质上是把多位向量按维度分组，便于按“字节&#x2F;半字&#x2F;字”等层次访问同一组比特。</p>
+          <p><code>forever</code> 是无限循环，只有验证环境会用到。最常见的用途是生成时钟和持续运行的激励流。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/16/systemverilog-packed-arrays/#more" rel="contents">
+              <a class="btn" href="/2022/03/31/systemverilog-forever-loop/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -936,7 +936,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/15/systemverilog-typedef-alias/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/31/systemverilog-foreach-loop/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -954,7 +954,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/15/systemverilog-typedef-alias/" class="post-title-link" itemprop="url">SystemVerilog typedef 与类型别名：建立可维护的类型体系</a>
+          <a href="/2022/03/31/systemverilog-foreach-loop/" class="post-title-link" itemprop="url">SystemVerilog foreach：按数组维度自动遍历</a>
         </h2>
 
         <div class="post-meta-container">
@@ -965,7 +965,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-15 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-15T09:00:00Z">2022-03-15</time>
+      <time title="创建时间：2022-03-31 10:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T10:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -984,18 +984,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>655</span>
+      <span>355</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 8 篇：介绍 typedef 的定义方式、强类型语义、package 共享、参数化替代方案与常见误区。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 19 篇：讲解 foreach 的索引推导、多维数组遍历、部分维度省略与越界注意事项。</div>
         </div>
       </header>
 
@@ -1003,10 +1003,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>typedef</code> 给已有类型起一个新名字。它看似只是简写，实际是 SystemVerilog 强类型体系的核心：同一份位向量，经过不同的 <code>typedef</code> 后就是不同类型，不能直接互换。</p>
+          <p><code>foreach</code> 专门为数组遍历设计。它不需要手写索引上界，直接使用数组各维度的声明范围，因此配置变化时代码无需修改。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/15/systemverilog-typedef-alias/#more" rel="contents">
+              <a class="btn" href="/2022/03/31/systemverilog-foreach-loop/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1037,7 +1037,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/13/systemverilog-union/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/31/systemverilog-for-loop/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -1055,7 +1055,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/13/systemverilog-union/" class="post-title-link" itemprop="url">SystemVerilog union：同一块存储的多种视图</a>
+          <a href="/2022/03/31/systemverilog-for-loop/" class="post-title-link" itemprop="url">SystemVerilog for loop：最可靠的两种用法</a>
         </h2>
 
         <div class="post-meta-container">
@@ -1066,7 +1066,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-13 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-13T09:00:00Z">2022-03-13</time>
+      <time title="创建时间：2022-03-31 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T09:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1085,18 +1085,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>665</span>
+      <span>323</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 7 篇：讲解 packed/unpacked union 与 tagged union 的语义、内存共享风险和验证中的适用边界。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 18 篇：讲解 for 循环在组合逻辑展开与验证遍历中的写法、变量声明作用域与综合边界。</div>
         </div>
       </header>
 
@@ -1104,10 +1104,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>union</code> 让多个成员共享同一块存储。它适合描述“同一组比特可以按不同格式解释”的场景，但也是最容易误用的类型之一：写入一个成员后读取另一个成员，结果依赖位模式解释，错误很难在波形上直接看出。</p>
+          <p><code>for</code> 是 SystemVerilog 中最常用的循环。它在 RTL 中承担“结构化复制硬件”的职责，在验证中承担“遍历事务集合”的职责。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/13/systemverilog-union/#more" rel="contents">
+              <a class="btn" href="/2022/03/31/systemverilog-for-loop/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1138,7 +1138,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/11/systemverilog-struct/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/31/systemverilog-loops/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -1156,7 +1156,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/03/11/systemverilog-struct/" class="post-title-link" itemprop="url">SystemVerilog struct：把相关信号组织成一个类型</a>
+          <a href="/2022/03/31/systemverilog-loops/" class="post-title-link" itemprop="url">SystemVerilog loops：过程循环与硬件循环的区别</a>
         </h2>
 
         <div class="post-meta-container">
@@ -1167,7 +1167,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-03-11 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-11T09:00:00Z">2022-03-11</time>
+      <time title="创建时间：2022-03-31 08:00:00" itemprop="dateCreated datePublished" datetime="2022-03-31T08:00:00Z">2022-03-31</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1186,18 +1186,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>654</span>
+      <span>275</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>1 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 6 篇：区分 packed 与 unpacked struct，说明成员访问、赋值、内存布局与可综合写法。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 17 篇：梳理 for/while/repeat/forever/foreach 语义，以及循环在 RTL 与验证中的不同含义。</div>
         </div>
       </header>
 
@@ -1205,10 +1205,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>struct</code> 把多个不同类型的信号组织成一个命名集合。它不改变硬件行为，但能显著减少端口数量、提升代码可读性，并在验证平台中承载事务字段。</p>
+          <p>SystemVerilog 的循环语句在 RTL 与 testbench 中有完全不同的含义：RTL 中的循环会被综合为硬件结构，验证中的循环只是软件控制流。理解这一点是避免“仿真通过但综合结果异常”的关键。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/03/11/systemverilog-struct/#more" rel="contents">
+              <a class="btn" href="/2022/03/31/systemverilog-loops/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1232,7 +1232,7 @@
 
 
   <nav class="pagination">
-    <a class="extend prev" rel="prev" title="上一页" aria-label="上一页" href="/"><i class="fa fa-angle-left"></i></a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><span class="space">&hellip;</span><a class="page-number" href="/page/5/">5</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/3/"><i class="fa fa-angle-right"></i></a>
+    <a class="extend prev" rel="prev" title="上一页" aria-label="上一页" href="/"><i class="fa fa-angle-left"></i></a><a class="page-number" href="/">1</a><span class="page-number current">2</span><a class="page-number" href="/page/3/">3</a><span class="space">&hellip;</span><a class="page-number" href="/page/6/">6</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/3/"><i class="fa fa-angle-right"></i></a>
   </nav>
 
 </div>
@@ -1254,13 +1254,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">203k</span>
+    <span title="站点总字数">207k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">12:19</span>
+    <span title="站点阅读时长">12:33</span>
   </span>
 </div>
 <div class="busuanzi-count">
