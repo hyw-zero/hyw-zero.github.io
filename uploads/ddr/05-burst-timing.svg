@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" role="img" aria-labelledby="title desc">
+<title id="title">BL8 突发、DQS preamble 与 postamble</title>
+<desc id="desc">一次读突发的命令、选通与数据在 CK 轴上的相对位置</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="540" fill="#fff"/>
+<text x="40" y="40" class="title">DDR 数据传输：BL8 突发与 DQS 选通</text><text x="1060" y="40" class="s" text-anchor="end">第一阶段 · 突发时序</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><text x="56" y="108" class="m">CK</text><path d="M150,128 L150,128 L150,100 L188,100 L188,128 L226,128 L226,128 L226,100 L264,100 L264,128 L302,128 L302,128 L302,100 L340,100 L340,128 L378,128 L378,128 L378,100 L416,100 L416,128 L454,128 L454,128 L454,100 L492,100 L492,128 L530,128 L530,128 L530,100 L568,100 L568,128 L606,128 L606,128 L606,100 L644,100 L644,128 L682,128 L682,128 L682,100 L720,100 L720,128 L758,128 L758,128 L758,100 L796,100 L796,128 L834,128 L834,128 L834,100 L872,100 L872,128 L910,128" class="arrow" fill="none"/><line x1="150" y1="90" x2="150" y2="340" class="grid"/><text x="188" y="82" class="m2" text-anchor="middle">0</text><line x1="226" y1="90" x2="226" y2="340" class="grid" stroke-dasharray="3 4"/><text x="264" y="82" class="m2" text-anchor="middle">1</text><line x1="302" y1="90" x2="302" y2="340" class="grid" stroke-dasharray="3 4"/><text x="340" y="82" class="m2" text-anchor="middle">2</text><line x1="378" y1="90" x2="378" y2="340" class="grid" stroke-dasharray="3 4"/><text x="416" y="82" class="m2" text-anchor="middle">3</text><line x1="454" y1="90" x2="454" y2="340" class="grid" stroke-dasharray="3 4"/><text x="492" y="82" class="m2" text-anchor="middle">4</text><line x1="530" y1="90" x2="530" y2="340" class="grid" stroke-dasharray="3 4"/><text x="568" y="82" class="m2" text-anchor="middle">5</text><line x1="606" y1="90" x2="606" y2="340" class="grid" stroke-dasharray="3 4"/><text x="644" y="82" class="m2" text-anchor="middle">6</text><line x1="682" y1="90" x2="682" y2="340" class="grid" stroke-dasharray="3 4"/><text x="720" y="82" class="m2" text-anchor="middle">7</text><line x1="758" y1="90" x2="758" y2="340" class="grid" stroke-dasharray="3 4"/><text x="796" y="82" class="m2" text-anchor="middle">8</text><line x1="834" y1="90" x2="834" y2="340" class="grid" stroke-dasharray="3 4"/><text x="872" y="82" class="m2" text-anchor="middle">9</text><line x1="910" y1="90" x2="910" y2="340" class="grid"/><text x="948" y="82" class="m2" text-anchor="middle">10</text><text x="56" y="180" class="m">CMD</text><rect x="226" y="160" width="76" height="30" class="cmd" rx="8"/><text x="264" y="180" class="m" text-anchor="middle">RD</text><text x="492" y="180" class="s" text-anchor="middle">NOP</text><text x="720" y="180" class="m" text-anchor="middle">PRE</text><text x="56" y="252" class="m">DQS</text><line x1="297.20000000000005" y1="250" x2="317.20000000000005" y2="250" class="arrow"/><path d="M317.20000000000005,250 L317.20000000000005,214 L336.20000000000005,214 L336.20000000000005,250 L355.20000000000005,250 L355.20000000000005,214 L374.20000000000005,214 L374.20000000000005,250 L393.20000000000005,250 L393.20000000000005,214 L412.20000000000005,214 L412.20000000000005,250 L431.20000000000005,250 L431.20000000000005,214 L450.20000000000005,214 L450.20000000000005,250 L469.20000000000005,250 L469.20000000000005,214 L488.20000000000005,214 L488.20000000000005,250 L507.20000000000005,250 L507.20000000000005,214 L526.2,214 L526.2,250 L545.2,250 L545.2,214 L564.2,214 L564.2,250 L583.2,250 L583.2,214 L602.2,214 L602.2,250 L621.2,250 " class="arrow" fill="none"/><line x1="621.2" y1="250" x2="645.2" y2="250" class="arrow"/><text x="309.20000000000005" y="274" class="s" text-anchor="end">preamble</text><text x="625.2" y="274" class="s">postamble</text><text x="56" y="330" class="m">DQ</text><rect x="317.20000000000005" y="306" width="38" height="32" class="dat"/><text x="336.20000000000005" y="327" class="m2" text-anchor="middle">D0</text><rect x="355.20000000000005" y="306" width="38" height="32" class="dat"/><text x="374.20000000000005" y="327" class="m2" text-anchor="middle">D1</text><rect x="393.20000000000005" y="306" width="38" height="32" class="dat"/><text x="412.20000000000005" y="327" class="m2" text-anchor="middle">D2</text><rect x="431.20000000000005" y="306" width="38" height="32" class="dat"/><text x="450.20000000000005" y="327" class="m2" text-anchor="middle">D3</text><rect x="469.20000000000005" y="306" width="38" height="32" class="dat"/><text x="488.20000000000005" y="327" class="m2" text-anchor="middle">D4</text><rect x="507.20000000000005" y="306" width="38" height="32" class="dat"/><text x="526.2" y="327" class="m2" text-anchor="middle">D5</text><rect x="545.2" y="306" width="38" height="32" class="dat"/><text x="564.2" y="327" class="m2" text-anchor="middle">D6</text><rect x="583.2" y="306" width="38" height="32" class="dat"/><text x="602.2" y="327" class="m2" text-anchor="middle">D7</text><line x1="317.20000000000005" y1="292" x2="621.2" y2="292" stroke="#2b6cb0" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="469.20000000000005" y="308" class="m" text-anchor="middle">BL8：8 次传输 = 4 个 CK</text><rect x="40" y="356" width="1020" height="156" class="panel" rx="8"/><text x="56" y="382" class="t2">四个必须同时成立的边界</text><text x="56" y="408" class="bluet">命令边界</text><text x="140" y="408" class="s">RD/WR 是 2 CK 命令（LPDDR）或 1 CK（DDR3/4/5），先确认命令占几个周期再算延迟</text><text x="56" y="434" class="bluet">数据边界</text><text x="140" y="434" class="s">BL8 占 4 个 CK；BL16 占 8 个 CK。DDR5 BL16 固定，LPDDR5 可选 BL16/BL32</text><text x="56" y="460" class="bluet">选通边界</text><text x="140" y="460" class="s">DQS 在数据前有 preamble、数据后有 postamble，二者都不能被下一条命令打断</text><text x="56" y="486" class="bluet">方向边界</text><text x="140" y="486" class="s">读转写、写转读需要总线周转时间（tWTR/tRTW），DQS 与 ODT 也必须同步切换</text>
+</svg>

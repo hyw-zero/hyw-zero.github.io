@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR4 电源状态机与 DVFS 档位</title>
+<desc id="desc">Active/Idle/Power-Down/Self-Refresh/Deep Power-Down 的转换与退出时间，以及频率电压档位</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="620" fill="#fff"/>
+<text x="40" y="40" class="title">LPDDR4 的低功耗状态与 DVFS</text><text x="1060" y="40" class="s" text-anchor="end">第五阶段 · 低功耗</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="430" y="110" width="240" height="70" class="box4" rx="8"/><text x="550" y="138" class="t2" text-anchor="middle">Active</text><text x="550" y="162" class="s" text-anchor="middle">正常读写，时钟运行</text><rect x="430" y="230" width="240" height="70" class="box4" rx="8"/><text x="550" y="258" class="t2" text-anchor="middle">Idle</text><text x="550" y="282" class="s" text-anchor="middle">无事务，时钟仍开</text><rect x="110" y="230" width="220" height="70" class="box4" rx="8"/><text x="220" y="258" class="t2" text-anchor="middle">Power-Down</text><text x="220" y="282" class="s" text-anchor="middle">CKE 低，退出 tXP</text><rect x="110" y="370" width="220" height="70" class="box4" rx="8"/><text x="220" y="398" class="t2" text-anchor="middle">Self-Refresh</text><text x="220" y="422" class="s" text-anchor="middle">内部刷新，退出 tXSR</text><rect x="430" y="400" width="240" height="70" class="warn" rx="8"/><text x="550" y="428" class="t2" text-anchor="middle">Deep Power-Down</text><text x="550" y="452" class="s" text-anchor="middle">数据丢失，退出 tDPD</text><line x1="550" y1="182" x2="550" y2="228" class="arrow" marker-end="url(#a)"/><text x="560" y="210" class="s">无事务</text><line x1="548" y1="228" x2="548" y2="184" class="arrow" marker-end="url(#a)"/><text x="430" y="212" class="s" text-anchor="end">新请求</text><line x1="428" y1="264" x2="332" y2="264" class="arrow" marker-end="url(#a)"/><text x="380" y="256" class="m2" text-anchor="middle">PDE</text><line x1="332" y1="288" x2="428" y2="288" class="arrow" marker-end="url(#a)"/><text x="380" y="306" class="m2" text-anchor="middle">PDX / tXP</text><line x1="220" y1="302" x2="220" y2="368" class="arrow" marker-end="url(#a)"/><text x="230" y="340" class="m2">SRE</text><line x1="290" y1="368" x2="290" y2="302" class="arrow" marker-end="url(#a)"/><text x="300" y="344" class="m2">SRX / tXSR</text><line x1="360" y1="438" x2="428" y2="438" class="ar" marker-end="url(#ar)"/><text x="394" y="430" class="m2" text-anchor="middle">DPD</text><line x1="428" y1="452" x2="360" y2="452" class="ar" marker-end="url(#ar)"/><text x="394" y="470" class="m2" text-anchor="middle">tDPD</text><rect x="700" y="100" width="360" height="240" class="panel" rx="8"/><text x="716" y="128" class="t2">DVFS：频率与电压成对调整</text><text x="716" y="158" class="m2">频率档</text><text x="790" y="158" class="s">CK</text><text x="930" y="158" class="s">VDDQ（4X）</text><text x="716" y="186" class="m2">F0</text><text x="790" y="186" class="s">800 MHz</text><text x="930" y="186" class="s">0.6 V</text><text x="716" y="214" class="m2">F1</text><text x="790" y="214" class="s">533 MHz</text><text x="930" y="214" class="s">0.6 V</text><text x="716" y="242" class="m2">F2</text><text x="790" y="242" class="s">400 MHz</text><text x="930" y="242" class="s">0.5 V</text><text x="716" y="270" class="m2">F3</text><text x="790" y="270" class="s">200 MHz</text><text x="930" y="270" class="s">0.5 V</text><text x="716" y="306" class="s">切频前必须完成所有未完成事务，</text><text x="716" y="326" class="s">并在新频率下重新训练。</text><rect x="40" y="500" width="1020" height="100" class="panel" rx="8"/><text x="56" y="528" class="t2">低功耗验证的三个层次</text><text x="56" y="556" class="s">进入条件：有未完成事务、刷新正在进行、训练未完成时，控制器应等待还是拒绝进入？</text><text x="56" y="580" class="s">退出后果：退出后的第一次读写是否需要重新 ACT、重新同步 DQS、重新加载模式寄存器？</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" role="img" aria-labelledby="title desc">
+<title id="title">Bank Group 结构与同组/跨组列命令间隔</title>
+<desc id="desc">4 组 × 4 Bank 的组织方式，以及 tCCD_L 与 tCCD_S 对背靠背命令的影响</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="620" fill="#fff"/>
+<text x="40" y="40" class="title">DDR4 Bank Group 与 tCCD_L / tCCD_S</text><text x="1060" y="40" class="s" text-anchor="end">第三阶段 · Bank Group</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="60" y="92" width="236" height="148" class="panel" rx="8"/><text x="72" y="116" class="t2">Bank Group 0</text><rect x="72" y="132" width="100" height="40" class="lane" rx="8"/><text x="122" y="157" class="s" text-anchor="middle">Bank 0</text><rect x="180" y="132" width="100" height="40" class="lane" rx="8"/><text x="230" y="157" class="s" text-anchor="middle">Bank 1</text><rect x="72" y="180" width="100" height="40" class="lane" rx="8"/><text x="122" y="205" class="s" text-anchor="middle">Bank 2</text><rect x="180" y="180" width="100" height="40" class="lane" rx="8"/><text x="230" y="205" class="s" text-anchor="middle">Bank 3</text><rect x="312" y="92" width="236" height="148" class="panel" rx="8"/><text x="324" y="116" class="t2">Bank Group 1</text><rect x="324" y="132" width="100" height="40" class="lane" rx="8"/><text x="374" y="157" class="s" text-anchor="middle">Bank 4</text><rect x="432" y="132" width="100" height="40" class="lane" rx="8"/><text x="482" y="157" class="s" text-anchor="middle">Bank 5</text><rect x="324" y="180" width="100" height="40" class="lane" rx="8"/><text x="374" y="205" class="s" text-anchor="middle">Bank 6</text><rect x="432" y="180" width="100" height="40" class="lane" rx="8"/><text x="482" y="205" class="s" text-anchor="middle">Bank 7</text><rect x="564" y="92" width="236" height="148" class="panel" rx="8"/><text x="576" y="116" class="t2">Bank Group 2</text><rect x="576" y="132" width="100" height="40" class="lane" rx="8"/><text x="626" y="157" class="s" text-anchor="middle">Bank 8</text><rect x="684" y="132" width="100" height="40" class="lane" rx="8"/><text x="734" y="157" class="s" text-anchor="middle">Bank 9</text><rect x="576" y="180" width="100" height="40" class="lane" rx="8"/><text x="626" y="205" class="s" text-anchor="middle">Bank 10</text><rect x="684" y="180" width="100" height="40" class="lane" rx="8"/><text x="734" y="205" class="s" text-anchor="middle">Bank 11</text><rect x="816" y="92" width="236" height="148" class="panel" rx="8"/><text x="828" y="116" class="t2">Bank Group 3</text><rect x="828" y="132" width="100" height="40" class="lane" rx="8"/><text x="878" y="157" class="s" text-anchor="middle">Bank 12</text><rect x="936" y="132" width="100" height="40" class="lane" rx="8"/><text x="986" y="157" class="s" text-anchor="middle">Bank 13</text><rect x="828" y="180" width="100" height="40" class="lane" rx="8"/><text x="878" y="205" class="s" text-anchor="middle">Bank 14</text><rect x="936" y="180" width="100" height="40" class="lane" rx="8"/><text x="986" y="205" class="s" text-anchor="middle">Bank 15</text><text x="60" y="268" class="s">同一 Bank Group 内的 4 个 Bank 共享内部资源；跨组可以更早发下一条列命令。</text><text x="40" y="312" class="t2">同组背靠背：受 tCCD_L 限制</text><text x="40" y="348" class="m">CK</text><path d="M150,368 L150,368 L150,340 L187,340 L187,368 L224,368 L224,368 L224,340 L261,340 L261,368 L298,368 L298,368 L298,340 L335,340 L335,368 L372,368 L372,368 L372,340 L409,340 L409,368 L446,368 L446,368 L446,340 L483,340 L483,368 L520,368 L520,368 L520,340 L557,340 L557,368 L594,368 L594,368 L594,340 L631,340 L631,368 L668,368 L668,368 L668,340 L705,340 L705,368 L742,368 L742,368 L742,340 L779,340 L779,368 L816,368 L816,368 L816,340 L853,340 L853,368 L890,368 L890,368 L890,340 L927,340 L927,368 L964,368 L964,368 L964,340 L1001,340 L1001,368 L1038,368" class="arrow" fill="none"/><rect x="157.4" y="390" width="59.2" height="26" class="cmd" rx="8"/><text x="187" y="408" class="m" text-anchor="middle">RD</text><rect x="601.4" y="390" width="59.2" height="26" class="cmd" rx="8"/><text x="631" y="408" class="m" text-anchor="middle">RD</text><line x1="187" y1="334" x2="631" y2="334" stroke="#c53030" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="409" y="326" class="m2" text-anchor="middle">tCCD_L</text><text x="40" y="468" class="t2">跨组背靠背：受 tCCD_S 限制</text><text x="40" y="504" class="m">CK</text><path d="M150,524 L150,524 L150,496 L187,496 L187,524 L224,524 L224,524 L224,496 L261,496 L261,524 L298,524 L298,524 L298,496 L335,496 L335,524 L372,524 L372,524 L372,496 L409,496 L409,524 L446,524 L446,524 L446,496 L483,496 L483,524 L520,524 L520,524 L520,496 L557,496 L557,524 L594,524 L594,524 L594,496 L631,496 L631,524 L668,524 L668,524 L668,496 L705,496 L705,524 L742,524 L742,524 L742,496 L779,496 L779,524 L816,524 L816,524 L816,496 L853,496 L853,524 L890,524 L890,524 L890,496 L927,496 L927,524 L964,524 L964,524 L964,496 L1001,496 L1001,524 L1038,524" class="arrow" fill="none"/><rect x="157.4" y="546" width="59.2" height="26" class="cmd" rx="8"/><text x="187" y="564" class="m" text-anchor="middle">RD</text><rect x="453.4" y="546" width="59.2" height="26" class="cmd" rx="8"/><text x="483" y="564" class="m" text-anchor="middle">RD</text><line x1="187" y1="490" x2="483" y2="490" stroke="#2f855a" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="335" y="482" class="m2" text-anchor="middle">tCCD_S</text><text x="60" y="606" class="mut">注意：tCCD_S 之后仍要满足 tRRD_L/S 与 tFAW；跨组并行不是无限制的。</text>
+</svg>

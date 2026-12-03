@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" role="img" aria-labelledby="title desc">
+<title id="title">DDR5 五步训练流程</title>
+<desc id="desc">CA/CS 训练、写均衡、读居中与 Vref/DFE 的顺序与判定方式</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="560" fill="#fff"/>
+<text x="40" y="40" class="title">DDR5 高速接口训练流程</text><text x="1060" y="40" class="s" text-anchor="end">第四阶段 · 训练</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="40" y="110" width="184" height="120" class="box" rx="8"/><text x="132" y="138" class="t2" text-anchor="middle">1. CA Training</text><text x="132" y="166" class="m2" text-anchor="middle">CA[6:0] 与 CS</text><text x="132" y="192" class="s" text-anchor="middle">对齐命令总线建立/保持窗口</text><line x1="225" y1="170" x2="237" y2="170" class="arrow" marker-end="url(#a)"/><rect x="238" y="110" width="184" height="120" class="box" rx="8"/><text x="330" y="138" class="t2" text-anchor="middle">2. CS Training</text><text x="330" y="166" class="m2" text-anchor="middle">片选时序</text><text x="330" y="192" class="s" text-anchor="middle">多 Rank 下逐 CS 对齐</text><line x1="423" y1="170" x2="435" y2="170" class="arrow" marker-end="url(#a)"/><rect x="436" y="110" width="184" height="120" class="box" rx="8"/><text x="528" y="138" class="t2" text-anchor="middle">3. Write Leveling</text><text x="528" y="166" class="m2" text-anchor="middle">DQS 与 CK</text><text x="528" y="192" class="s" text-anchor="middle">补偿 fly-by 偏斜，逐字节</text><line x1="621" y1="170" x2="633" y2="170" class="arrow" marker-end="url(#a)"/><rect x="634" y="110" width="184" height="120" class="box4" rx="8"/><text x="726" y="138" class="t2" text-anchor="middle">4. Read Centering</text><text x="726" y="166" class="m2" text-anchor="middle">读眼图</text><text x="726" y="192" class="s" text-anchor="middle">延迟 + Vref 扫描，逐位</text><line x1="819" y1="170" x2="831" y2="170" class="arrow" marker-end="url(#a)"/><rect x="832" y="110" width="184" height="120" class="box" rx="8"/><text x="924" y="138" class="t2" text-anchor="middle">5. Vref / DFE</text><text x="924" y="166" class="m2" text-anchor="middle">判决反馈均衡</text><text x="924" y="192" class="s" text-anchor="middle">高速档下补偿码间干扰</text><text x="40" y="258" class="s">每次上电、切频、电压调整、Rank 变化后都要重跑；训练结果写入延迟寄存器与 Vref 寄存器。</text><rect x="40" y="282" width="1020" height="150" class="panel" rx="8"/><text x="56" y="310" class="t2">CA Training 的判定方式</text><text x="56" y="356" class="m">CK</text><path d="M120,376 L120,376 L120,348 L158,348 L158,376 L196,376 L196,376 L196,348 L234,348 L234,376 L272,376 L272,376 L272,348 L310,348 L310,376 L348,376 L348,376 L348,348 L386,348 L386,376 L424,376 L424,376 L424,348 L462,348 L462,376 L500,376 L500,376 L500,348 L538,348 L538,376 L576,376 L576,376 L576,348 L614,348 L614,376 L652,376 L652,376 L652,348 L690,348 L690,376 L728,376 L728,376 L728,348 L766,348 L766,376 L804,376" class="arrow" fill="none"/><text x="56" y="414" class="m">CA</text><rect x="158" y="392" width="60.800000000000004" height="26" class="dat"/><text x="188.4" y="410" class="m2" text-anchor="middle">0</text><rect x="234" y="392" width="60.800000000000004" height="26" class="dat"/><text x="264.4" y="410" class="m2" text-anchor="middle">1</text><rect x="310" y="392" width="60.800000000000004" height="26" class="dat"/><text x="340.4" y="410" class="m2" text-anchor="middle">0</text><rect x="386" y="392" width="60.800000000000004" height="26" class="dat"/><text x="416.4" y="410" class="m2" text-anchor="middle">1</text><rect x="462" y="392" width="60.800000000000004" height="26" class="dat"/><text x="492.4" y="410" class="m2" text-anchor="middle">0</text><rect x="538" y="392" width="60.800000000000004" height="26" class="dat"/><text x="568.4" y="410" class="m2" text-anchor="middle">1</text><line x1="158" y1="386" x2="598.8" y2="386" stroke="#2b6cb0" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="378.4" y="378" class="m2" text-anchor="middle">DRAM 回送的训练图案，控制器逐相位采样</text><rect x="40" y="452" width="1020" height="90" class="panel" rx="8"/><text x="56" y="478" class="t2">训练失败的典型现象</text><text x="56" y="504" class="s">CA 训练失败 → 命令被误译，表现为“随机 Bank 被打开”或“写到了错误地址”；Write Leveling 失败 → 高负载下偶发写错；</text><text x="56" y="528" class="s">Read Centering 失败 → 读数据在特定图案下出错，重跑一遍又通过。训练类缺陷的共同点是“与数据图案、温度、电压相关”。</text>
+</svg>

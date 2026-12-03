@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 620" width="1100" height="620" role="img" aria-labelledby="title desc">
+<title id="title">DDR3 die 的功能框图</title>
+<desc id="desc">8 Bank 阵列、8n 预取、DLL、ODT、ZQ 校准与模式寄存器的位置关系</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="620" fill="#fff"/>
+<text x="40" y="40" class="title">DDR3 架构：8 Bank、8n 预取与 DLL</text><text x="1060" y="40" class="s" text-anchor="end">第二阶段 · DDR3</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="60" y="84" width="980" height="380" class="panel" rx="8"/><text x="80" y="112" class="t2">DDR3 die</text><rect x="84" y="140" width="170" height="84" class="box4" rx="8"/><text x="169" y="168" class="n" text-anchor="middle">命令译码</text><text x="169" y="192" class="m2" text-anchor="middle">CS/RAS/CAS/WE</text><text x="169" y="212" class="s" text-anchor="middle">地址寄存器</text><text x="60" y="130" class="m">CA</text><rect x="300" y="112" width="520" height="26" class="box3" rx="8"/><text x="560" y="130" class="n" text-anchor="middle">行译码器（Row Decoder）</text><rect x="300" y="152" width="118" height="66" class="lane" rx="8"/><text x="359" y="178" class="n" text-anchor="middle">Bank 0</text><text x="359" y="200" class="s" text-anchor="middle">行 × 列阵列</text><rect x="432" y="152" width="118" height="66" class="lane" rx="8"/><text x="491" y="178" class="n" text-anchor="middle">Bank 1</text><text x="491" y="200" class="s" text-anchor="middle">行 × 列阵列</text><rect x="564" y="152" width="118" height="66" class="box2" rx="8"/><text x="623" y="178" class="n" text-anchor="middle">Bank 2</text><text x="623" y="200" class="s" text-anchor="middle">行 × 列阵列</text><rect x="696" y="152" width="118" height="66" class="lane" rx="8"/><text x="755" y="178" class="n" text-anchor="middle">Bank 3</text><text x="755" y="200" class="s" text-anchor="middle">行 × 列阵列</text><rect x="300" y="232" width="118" height="66" class="lane" rx="8"/><text x="359" y="258" class="n" text-anchor="middle">Bank 4</text><text x="359" y="280" class="s" text-anchor="middle">行 × 列阵列</text><rect x="432" y="232" width="118" height="66" class="lane" rx="8"/><text x="491" y="258" class="n" text-anchor="middle">Bank 5</text><text x="491" y="280" class="s" text-anchor="middle">行 × 列阵列</text><rect x="564" y="232" width="118" height="66" class="lane" rx="8"/><text x="623" y="258" class="n" text-anchor="middle">Bank 6</text><text x="623" y="280" class="s" text-anchor="middle">行 × 列阵列</text><rect x="696" y="232" width="118" height="66" class="lane" rx="8"/><text x="755" y="258" class="n" text-anchor="middle">Bank 7</text><text x="755" y="280" class="s" text-anchor="middle">行 × 列阵列</text><text x="560" y="306" class="s" text-anchor="middle">8 个独立 Bank：可交错激活，用 tRRD / tFAW 约束</text><rect x="300" y="320" width="520" height="26" class="box3" rx="8"/><text x="560" y="338" class="n" text-anchor="middle">列译码 + 列选择</text><rect x="300" y="360" width="300" height="60" class="box2" rx="8"/><text x="450" y="386" class="n" text-anchor="middle">8n 预取寄存器</text><text x="450" y="408" class="s" text-anchor="middle">一次阵列访问 → 8 × 位宽</text><rect x="624" y="360" width="196" height="60" class="box4" rx="8"/><text x="722" y="386" class="n" text-anchor="middle">DQ 输入/输出</text><text x="722" y="408" class="s" text-anchor="middle">DQS / DM / ODT</text><rect x="850" y="140" width="170" height="66" class="box5" rx="8"/><text x="935" y="166" class="n" text-anchor="middle">DLL</text><text x="935" y="188" class="s" text-anchor="middle">延迟锁定：对齐 DQS 与 CK</text><rect x="850" y="218" width="170" height="66" class="box5" rx="8"/><text x="935" y="244" class="n" text-anchor="middle">ODT</text><text x="935" y="266" class="s" text-anchor="middle">片内端接：多 Rank 必需</text><rect x="850" y="296" width="170" height="66" class="box5" rx="8"/><text x="935" y="322" class="n" text-anchor="middle">ZQ 校准</text><text x="935" y="344" class="s" text-anchor="middle">外部 240 Ω 参考</text><rect x="850" y="374" width="170" height="66" class="box5" rx="8"/><text x="935" y="400" class="n" text-anchor="middle">模式寄存器 MR0–MR3</text><text x="935" y="422" class="s" text-anchor="middle">CL / AL / BL / ODT</text><line x1="254" y1="182" x2="298" y2="125" class="arrow" marker-end="url(#a)"/><line x1="560" y1="138" x2="560" y2="150" class="arrow" marker-end="url(#a)"/><line x1="560" y1="312" x2="560" y2="318" class="arrow" marker-end="url(#a)"/><line x1="600" y1="386" x2="622" y2="386" class="arrow" marker-end="url(#a)"/><rect x="40" y="484" width="1020" height="112" class="panel" rx="8"/><text x="56" y="510" class="t2">DDR3 的四个关键参数</text><text x="56" y="538" class="s">8n 预取：内部阵列一次取 8 × 位宽，外部按 BL8 在 4 个 CK 内送完；BC4 是截断突发，不是另一种预取。</text><text x="56" y="562" class="s">DLL：把内部阵列输出对齐到外部 CK，DLL 未锁定（tDLLK）前不能正常读写，复位或频率切换后需重新锁定。</text><text x="56" y="586" class="s">ODT / ZQ：ODT 决定未选中 Rank 的端接阻抗，ZQ 校准把输出驱动与端接阻抗校准到外部参考电阻。</text>
+</svg>

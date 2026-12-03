@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 的 WCK 比例、启停与 WCK2CK 同步</title>
+<desc id="desc">WCK:CK 的 2:1/4:1 关系、WCK 按需启停，以及 leveling 的扫描方法</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="640" fill="#fff"/>
+<text x="40" y="40" class="title">LPDDR5 的 WCK 与 WCK2CK 同步</text><text x="1060" y="40" class="s" text-anchor="end">第六阶段 · LPDDR5</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><text x="40" y="100" class="m">CK</text><path d="M120,120 L120,120 L120,92 L160,92 L160,120 L200,120 L200,120 L200,92 L240,92 L240,120 L280,120 L280,120 L280,92 L320,92 L320,120 L360,120 L360,120 L360,92 L400,92 L400,120 L440,120 L440,120 L440,92 L480,92 L480,120 L520,120 L520,120 L520,92 L560,92 L560,120 L600,120 L600,120 L600,92 L640,92 L640,120 L680,120 L680,120 L680,92 L720,92 L720,120 L760,120" class="arrow" fill="none"/><text x="40" y="156" class="m">WCK 2:1</text>0<path d="M120,176 L120,148 L140,148 L140,176 L160,176 M160,176 L160,148 L180,148 L180,176 L200,176 M200,176 L200,148 L220,148 L220,176 L240,176 M240,176 L240,148 L260,148 L260,176 L280,176 M280,176 L280,148 L300,148 L300,176 L320,176 M320,176 L320,148 L340,148 L340,176 L360,176 M360,176 L360,148 L380,148 L380,176 L400,176 M400,176 L400,148 L420,148 L420,176 L440,176 M440,176 L440,148 L460,148 L460,176 L480,176 M480,176 L480,148 L500,148 L500,176 L520,176 M520,176 L520,148 L540,148 L540,176 L560,176 M560,176 L560,148 L580,148 L580,176 L600,176 M600,176 L600,148 L620,148 L620,176 L640,176 M640,176 L640,148 L660,148 L660,176 L680,176 M680,176 L680,148 L700,148 L700,176 L720,176 M720,176 L720,148 L740,148 L740,176 L760,176" class="ag" fill="none"/><text x="40" y="212" class="m">WCK 4:1</text><path d="M120,232 L120,204 L130,204 L130,232 L140,232 M140,232 L140,204 L150,204 L150,232 L160,232 M160,232 L160,204 L170,204 L170,232 L180,232 M180,232 L180,204 L190,204 L190,232 L200,232 M200,232 L200,204 L210,204 L210,232 L220,232 M220,232 L220,204 L230,204 L230,232 L240,232 M240,232 L240,204 L250,204 L250,232 L260,232 M260,232 L260,204 L270,204 L270,232 L280,232 M280,232 L280,204 L290,204 L290,232 L300,232 M300,232 L300,204 L310,204 L310,232 L320,232 M320,232 L320,204 L330,204 L330,232 L340,232 M340,232 L340,204 L350,204 L350,232 L360,232 M360,232 L360,204 L370,204 L370,232 L380,232 M380,232 L380,204 L390,204 L390,232 L400,232 M400,232 L400,204 L410,204 L410,232 L420,232 M420,232 L420,204 L430,204 L430,232 L440,232 M440,232 L440,204 L450,204 L450,232 L460,232 M460,232 L460,204 L470,204 L470,232 L480,232 M480,232 L480,204 L490,204 L490,232 L500,232 M500,232 L500,204 L510,204 L510,232 L520,232 M520,232 L520,204 L530,204 L530,232 L540,232 M540,232 L540,204 L550,204 L550,232 L560,232 M560,232 L560,204 L570,204 L570,232 L580,232 M580,232 L580,204 L590,204 L590,232 L600,232 M600,232 L600,204 L610,204 L610,232 L620,232 M620,232 L620,204 L630,204 L630,232 L640,232 M640,232 L640,204 L650,204 L650,232 L660,232 M660,232 L660,204 L670,204 L670,232 L680,232 M680,232 L680,204 L690,204 L690,232 L700,232 M700,232 L700,204 L710,204 L710,232 L720,232 M720,232 L720,204 L730,204 L730,232 L740,232 M740,232 L740,204 L750,204 L750,232 L760,232" class="ao" fill="none"/><text x="440" y="258" class="s" text-anchor="middle">CK 只负责命令；WCK 负责数据，频率是 CK 的 2 倍或 4 倍</text><rect x="40" y="282" width="1020" height="120" class="panel" rx="8"/><text x="56" y="310" class="t2">WCK 不是常开时钟：按需启动、按时停止</text><text x="56" y="356" class="m">WCK</text><path d="M120,368 L260,368 L260,340 L295,340 L295,368 L470,368" class="ao" fill="none"/><text x="274" y="336" class="s">tWCKOFF</text><text x="162" y="332" class="s">running</text><text x="498" y="372" class="s">stopped</text><line x1="274" y1="388" x2="295" y2="388" stroke="#b7791f" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="284.5" y="404" class="m2" text-anchor="middle">启动窗口</text><text x="760" y="320" class="s">读：WCK 先稳定，再按 RL 取数</text><text x="760" y="344" class="s">写：控制器按 WL 对齐 WCK 与 DQ</text><text x="760" y="368" class="s">空闲：停止 WCK 以省电</text><rect x="40" y="424" width="1020" height="190" class="panel" rx="8"/><text x="56" y="452" class="t2">WCK2CK Leveling：把 WCK 的相位对齐到 CK 域</text><text x="56" y="500" class="m">CK</text><path d="M120,520 L120,520 L120,492 L158,492 L158,520 L196,520 L196,520 L196,492 L234,492 L234,520 L272,520 L272,520 L272,492 L310,492 L310,520 L348,520 L348,520 L348,492 L386,492 L386,520 L424,520 L424,520 L424,492 L462,492 L462,520 L500,520 L500,520 L500,492 L538,492 L538,520 L576,520" class="arrow" fill="none"/><text x="56" y="556" class="m">WCK</text><path d="M120,576 L120,548 L139,548 L139,576 L158,576 M158,576 L158,548 L177,548 L177,576 L196,576 M196,576 L196,548 L215,548 L215,576 L234,576 M234,576 L234,548 L253,548 L253,576 L272,576 M272,576 L272,548 L291,548 L291,576 L310,576 M310,576 L310,548 L329,548 L329,576 L348,576 M348,576 L348,548 L367,548 L367,576 L386,576 M386,576 L386,548 L405,548 L405,576 L424,576 M424,576 L424,548 L443,548 L443,576 L462,576 M462,576 L462,548 L481,548 L481,576 L500,576 M500,576 L500,548 L519,548 L519,576 L538,576 M538,576 L538,548 L557,548 L557,576 L576,576" class="ag" fill="none"/><line x1="135.2" y1="540" x2="173.2" y2="540" stroke="#2f855a" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="154.2" y="532" class="m2" text-anchor="middle">相位误差 → 扫描延迟补偿</text><text x="620" y="500" class="s">① 停止 WCK，发 MPC 进入 leveling</text><text x="620" y="522" class="s">② 逐档调整 WCK 延迟，采样 CK 图案</text><text x="620" y="544" class="s">③ 记录通过窗口的中点，写入 MR</text><text x="620" y="566" class="s">④ 退出后用读写回环确认</text>
+</svg>

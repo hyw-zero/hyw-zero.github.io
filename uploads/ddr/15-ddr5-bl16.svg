@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" role="img" aria-labelledby="title desc">
+<title id="title">DDR5 BL16 突发与 32B/64B 访问粒度</title>
+<desc id="desc">BL16 在 CK 轴上的位置，以及 BL16 与 BL8 对应的传输字节数</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="540" fill="#fff"/>
+<text x="40" y="40" class="title">DDR5 的 BL16 与 32B / 64B 访问粒度</text><text x="1060" y="40" class="s" text-anchor="end">第四阶段 · 突发与粒度</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><text x="40" y="150" class="m">CK</text><path d="M130,170 L130,170 L130,142 L166,142 L166,170 L202,170 L202,170 L202,142 L238,142 L238,170 L274,170 L274,170 L274,142 L310,142 L310,170 L346,170 L346,170 L346,142 L382,142 L382,170 L418,170 L418,170 L418,142 L454,142 L454,170 L490,170 L490,170 L490,142 L526,142 L526,170 L562,170 L562,170 L562,142 L598,142 L598,170 L634,170 L634,170 L634,142 L670,142 L670,170 L706,170 L706,170 L706,142 L742,142 L742,170 L778,170 L778,170 L778,142 L814,142 L814,170 L850,170 L850,170 L850,142 L886,142 L886,170 L922,170 L922,170 L922,142 L958,142 L958,170 L994,170" class="arrow" fill="none"/><line x1="130" y1="132" x2="130" y2="262" class="grid"/><text x="166" y="124" class="m2" text-anchor="middle">0</text><line x1="202" y1="132" x2="202" y2="262" class="grid" stroke-dasharray="3 4"/><text x="238" y="124" class="m2" text-anchor="middle">1</text><line x1="274" y1="132" x2="274" y2="262" class="grid" stroke-dasharray="3 4"/><text x="310" y="124" class="m2" text-anchor="middle">2</text><line x1="346" y1="132" x2="346" y2="262" class="grid" stroke-dasharray="3 4"/><text x="382" y="124" class="m2" text-anchor="middle">3</text><line x1="418" y1="132" x2="418" y2="262" class="grid" stroke-dasharray="3 4"/><text x="454" y="124" class="m2" text-anchor="middle">4</text><line x1="490" y1="132" x2="490" y2="262" class="grid" stroke-dasharray="3 4"/><text x="526" y="124" class="m2" text-anchor="middle">5</text><line x1="562" y1="132" x2="562" y2="262" class="grid" stroke-dasharray="3 4"/><text x="598" y="124" class="m2" text-anchor="middle">6</text><line x1="634" y1="132" x2="634" y2="262" class="grid" stroke-dasharray="3 4"/><text x="670" y="124" class="m2" text-anchor="middle">7</text><line x1="706" y1="132" x2="706" y2="262" class="grid" stroke-dasharray="3 4"/><text x="742" y="124" class="m2" text-anchor="middle">8</text><line x1="778" y1="132" x2="778" y2="262" class="grid" stroke-dasharray="3 4"/><text x="814" y="124" class="m2" text-anchor="middle">9</text><line x1="850" y1="132" x2="850" y2="262" class="grid" stroke-dasharray="3 4"/><text x="886" y="124" class="m2" text-anchor="middle">10</text><line x1="922" y1="132" x2="922" y2="262" class="grid" stroke-dasharray="3 4"/><text x="958" y="124" class="m2" text-anchor="middle">11</text><line x1="994" y1="132" x2="994" y2="262" class="grid"/><text x="1030" y="124" class="m2" text-anchor="middle">12</text><text x="40" y="226" class="m">CMD</text><rect x="137.2" y="208" width="57.6" height="28" class="cmd" rx="8"/><text x="166" y="227" class="m" text-anchor="middle">RD</text><text x="40" y="292" class="m">DQ</text><rect x="360.4" y="270" width="36" height="30" class="dat"/><text x="378.4" y="290" class="m2" text-anchor="middle">D0</text><rect x="396.4" y="270" width="36" height="30" class="dat"/><text x="414.4" y="290" class="m2" text-anchor="middle">D1</text><rect x="432.4" y="270" width="36" height="30" class="dat"/><text x="450.4" y="290" class="m2" text-anchor="middle">D2</text><rect x="468.4" y="270" width="36" height="30" class="dat"/><text x="486.4" y="290" class="m2" text-anchor="middle">D3</text><rect x="504.4" y="270" width="36" height="30" class="dat"/><text x="522.4" y="290" class="m2" text-anchor="middle">D4</text><rect x="540.4" y="270" width="36" height="30" class="dat"/><text x="558.4" y="290" class="m2" text-anchor="middle">D5</text><rect x="576.4" y="270" width="36" height="30" class="dat"/><text x="594.4" y="290" class="m2" text-anchor="middle">D6</text><rect x="612.4" y="270" width="36" height="30" class="dat"/><text x="630.4" y="290" class="m2" text-anchor="middle">D7</text><rect x="648.4" y="270" width="36" height="30" class="dat"/><text x="666.4" y="290" class="m2" text-anchor="middle">D8</text><rect x="684.4" y="270" width="36" height="30" class="dat"/><text x="702.4" y="290" class="m2" text-anchor="middle">D9</text><rect x="720.4" y="270" width="36" height="30" class="dat"/><text x="738.4" y="290" class="m2" text-anchor="middle">D10</text><rect x="756.4" y="270" width="36" height="30" class="dat"/><text x="774.4" y="290" class="m2" text-anchor="middle">D11</text><rect x="792.4" y="270" width="36" height="30" class="dat"/><text x="810.4" y="290" class="m2" text-anchor="middle">D12</text><rect x="828.4" y="270" width="36" height="30" class="dat"/><text x="846.4" y="290" class="m2" text-anchor="middle">D13</text><rect x="864.4" y="270" width="36" height="30" class="dat"/><text x="882.4" y="290" class="m2" text-anchor="middle">D14</text><rect x="900.4" y="270" width="36" height="30" class="dat"/><text x="918.4" y="290" class="m2" text-anchor="middle">D15</text><line x1="360.4" y1="262" x2="936.4" y2="262" stroke="#2b6cb0" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="648.4" y="254" class="m" text-anchor="middle">BL16 = 8 CK = 16 次传输</text><rect x="40" y="330" width="500" height="150" class="panel" rx="8"/><text x="56" y="358" class="t2">BL16（默认）</text><text x="56" y="386" class="n">32-bit 子通道 × 16 = 512 bit = 64 B</text><text x="56" y="410" class="s">一次命令覆盖一整条 Cache 行</text><text x="56" y="434" class="s">适合顺序流与整行填充</text><text x="56" y="462" class="s">控制器无需拆分，命令数最少</text><rect x="560" y="330" width="500" height="150" class="panel" rx="8"/><text x="576" y="358" class="t2">BL8（Burst Chop）</text><text x="576" y="386" class="n">32-bit 子通道 × 8 = 256 bit = 32 B</text><text x="576" y="410" class="s">半行访问，适合随机小颗粒度</text><text x="576" y="434" class="s">同一行可分两次取，粒度更细</text><text x="576" y="462" class="s">命令数翻倍，调度开销上升</text><rect x="40" y="496" width="1020" height="36" class="gooddash" rx="8"/><text x="56" y="521" class="n">验证点：BL16 与 BL8 的数据包长度不同，scoreboard 必须按配置的 burst 长度切分，否则会在第二条命令处整体错位。</text>
+</svg>

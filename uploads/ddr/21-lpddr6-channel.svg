@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" width="1100" height="640" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR6 的 24-bit 通道与 12-bit 子通道</title>
+<desc id="desc">每子通道 4 CA、16 Bank，共享 CK，以及与 LPDDR5X 的引脚与突发长度差异</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="640" fill="#fff"/>
+<text x="40" y="40" class="title">LPDDR6 的 24-bit 通道与双 12-bit 子通道</text><text x="1060" y="40" class="s" text-anchor="end">第七阶段 · LPDDR6</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="40" y="88" width="1020" height="300" class="panel" rx="8"/><text x="56" y="116" class="t2">JESD209-6：一个 24-bit 通道 = 两个 12-bit 子通道</text><rect x="56" y="136" width="470" height="210" class="box4" rx="8"/><text x="72" y="162" class="t2">Sub-channel 0</text><text x="72" y="186" class="m2">DQ[11:0] · CA0[3:0] · CS0</text><text x="72" y="208" class="s">每子通道 4 CA、独立 CS</text><rect x="72" y="224" width="104" height="46" class="lane" rx="8"/><text x="124" y="244" class="n" text-anchor="middle">BG0</text><text x="124" y="262" class="s" text-anchor="middle">4 Bank</text><rect x="184" y="224" width="104" height="46" class="lane" rx="8"/><text x="236" y="244" class="n" text-anchor="middle">BG1</text><text x="236" y="262" class="s" text-anchor="middle">4 Bank</text><rect x="296" y="224" width="104" height="46" class="lane" rx="8"/><text x="348" y="244" class="n" text-anchor="middle">BG2</text><text x="348" y="262" class="s" text-anchor="middle">4 Bank</text><rect x="408" y="224" width="104" height="46" class="lane" rx="8"/><text x="460" y="244" class="n" text-anchor="middle">BG3</text><text x="460" y="262" class="s" text-anchor="middle">4 Bank</text><text x="72" y="300" class="s">16 Bank / 子通道 · BL24 · 32B 访问粒度</text><rect x="574" y="136" width="470" height="210" class="box4" rx="8"/><text x="590" y="162" class="t2">Sub-channel 1</text><text x="590" y="186" class="m2">DQ[11:0] · CA1[3:0] · CS1</text><text x="590" y="208" class="s">每子通道 4 CA、独立 CS</text><rect x="590" y="224" width="104" height="46" class="lane" rx="8"/><text x="642" y="244" class="n" text-anchor="middle">BG0</text><text x="642" y="262" class="s" text-anchor="middle">4 Bank</text><rect x="702" y="224" width="104" height="46" class="lane" rx="8"/><text x="754" y="244" class="n" text-anchor="middle">BG1</text><text x="754" y="262" class="s" text-anchor="middle">4 Bank</text><rect x="814" y="224" width="104" height="46" class="lane" rx="8"/><text x="866" y="244" class="n" text-anchor="middle">BG2</text><text x="866" y="262" class="s" text-anchor="middle">4 Bank</text><rect x="926" y="224" width="104" height="46" class="lane" rx="8"/><text x="978" y="244" class="n" text-anchor="middle">BG3</text><text x="978" y="262" class="s" text-anchor="middle">4 Bank</text><text x="590" y="300" class="s">16 Bank / 子通道 · BL24 · 32B 访问粒度</text><text x="500" y="372" class="s">CK 由两个子通道共享；每子通道有独立的 4 根 CA 与 CS，可独立调度</text><rect x="40" y="410" width="1020" height="200" class="panel" rx="8"/><text x="56" y="438" class="t2">与 LPDDR5X 的接口对比</text><text x="56" y="466" class="bluet">通道位宽</text><text x="200" y="466" class="s">16 bit / 通道</text><text x="560" y="466" class="s">24 bit / 通道（2 × 12）</text><text x="56" y="486" class="bluet">CA 引脚</text><text x="200" y="486" class="s">7 根共享</text><text x="560" y="486" class="s">每子通道 4 根，共 8 根</text><text x="56" y="506" class="bluet">CS</text><text x="200" y="506" class="s">1 或 2 根</text><text x="560" y="506" class="s">每子通道 1 或 2 根</text><text x="56" y="526" class="bluet">CK</text><text x="200" y="526" class="s">每通道一对</text><text x="560" y="526" class="s">一对 CK 可跨子通道共享</text><text x="56" y="546" class="bluet">突发</text><text x="200" y="546" class="s">BL16 / BL32</text><text x="560" y="546" class="s">BL24 / BL48，支持动态切换</text><text x="56" y="566" class="bluet">数据率</text><text x="200" y="566" class="s">8533 / 9600 Mbps</text><text x="560" y="566" class="s">10667 – 14400 Mbps</text><text x="56" y="586" class="bluet">DMI</text><text x="200" y="586" class="s">独立 DMI 引脚</text><text x="560" y="586" class="s">取消独立引脚，元数据并入数据包</text>
+</svg>

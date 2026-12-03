@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 570" width="1100" height="570" role="img" aria-labelledby="title desc">
+<title id="title">SRAM、DRAM 与 SDRAM 的单元结构对比</title>
+<desc id="desc">三种存储单元的结构、延迟、密度与刷新需求对照</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="570" fill="#fff"/>
+<text x="40" y="40" class="title">从 SRAM 到 DRAM：三种存储单元与阵列</text><text x="1060" y="40" class="s" text-anchor="end">第一阶段 · 基础知识</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="40" y="80" width="320" height="296" class="panel" rx="8"/><text x="56" y="108" class="t2">SRAM：6 管双稳态</text><line x1="56" y1="120" x2="344" y2="120" class="solid"/><rect x="390" y="80" width="320" height="296" class="panel" rx="8"/><text x="406" y="108" class="t2">DRAM：1 管 1 电容</text><line x1="406" y1="120" x2="694" y2="120" class="solid"/><rect x="740" y="80" width="320" height="296" class="panel" rx="8"/><text x="756" y="108" class="t2">SDRAM：阵列 + 行缓冲</text><line x1="756" y1="120" x2="1044" y2="120" class="solid"/><text x="60" y="146" class="m">WL</text><line x1="60" y1="154" x2="340" y2="154" class="arrow"/><text x="98" y="314" class="m" text-anchor="middle">BL</text><text x="302" y="314" class="m" text-anchor="middle">BLB</text><line x1="98" y1="154" x2="98" y2="290" class="arrow"/><line x1="302" y1="154" x2="302" y2="290" class="arrow"/><rect x="90" y="188" width="16" height="16" class="box3"/><rect x="294" y="188" width="16" height="16" class="box3"/><rect x="132" y="176" width="136" height="56" class="box4" rx="8"/><text x="200" y="200" class="n" text-anchor="middle">交叉耦合反相器</text><text x="200" y="220" class="s" text-anchor="middle">（4 管锁存）</text><line x1="106" y1="196" x2="132" y2="196" class="arrow"/><line x1="268" y1="196" x2="294" y2="196" class="arrow"/><text x="200" y="266" class="s" text-anchor="middle">读出：位线差分 → 感放</text><text x="200" y="288" class="s" text-anchor="middle">写入：位线强驱动翻转</text><text x="200" y="320" class="okt" text-anchor="middle">静态保持，无刷新</text><text x="410" y="146" class="m">WL</text><line x1="410" y1="154" x2="540" y2="154" class="arrow"/><text x="502" y="184" class="m">BL</text><line x1="486" y1="154" x2="486" y2="290" class="arrow"/><rect x="476" y="176" width="20" height="20" class="box3"/><text x="486" y="172" class="m" text-anchor="middle">T</text><line x1="486" y1="196" x2="486" y2="220" class="arrow"/><line x1="460" y1="228" x2="512" y2="228" class="arrow"/><line x1="460" y1="238" x2="512" y2="238" class="arrow"/><text x="486" y="260" class="m" text-anchor="middle">Cs</text><line x1="486" y1="220" x2="486" y2="228" class="solid"/><line x1="486" y1="238" x2="486" y2="270" class="solid"/><line x1="474" y1="270" x2="498" y2="270" class="solid"/><polygon points="550,220 550,280 586,250" class="box3"/><text x="558" y="254" class="m">SA</text><line x1="512" y1="233" x2="550" y2="250" class="grid"/><text x="630" y="230" class="s">电荷泄漏</text><text x="630" y="250" class="s">需周期性刷新</text><text x="630" y="280" class="s">读出即破坏</text><text x="550" y="320" class="warnt" text-anchor="middle">密度最高，速度最慢</text><rect x="780" y="142" width="240" height="70" class="lane" rx="8"/><line x1="780" y1="159" x2="1020" y2="159" class="grid"/><line x1="780" y1="176" x2="1020" y2="176" class="grid"/><line x1="780" y1="193" x2="1020" y2="193" class="grid"/><line x1="820" y1="142" x2="820" y2="212" class="grid"/><line x1="860" y1="142" x2="860" y2="212" class="grid"/><line x1="900" y1="142" x2="900" y2="212" class="grid"/><line x1="940" y1="142" x2="940" y2="212" class="grid"/><line x1="980" y1="142" x2="980" y2="212" class="grid"/><rect x="780" y="236" width="240" height="24" class="box4" rx="8"/><text x="900" y="253" class="s" text-anchor="middle">行缓冲 / 感放（整行）</text><rect x="780" y="268" width="240" height="24" class="box3" rx="8"/><text x="900" y="285" class="s" text-anchor="middle">列选择 → 突发输出</text><line x1="796" y1="212" x2="796" y2="234" class="ag" marker-end="url(#ag)"/><text x="900" y="314" class="s" text-anchor="middle">存储阵列（行 × 列）→ 行缓冲 → 列选</text><text x="900" y="336" class="n" text-anchor="middle">ACT 打开一行，列命令在行内</text><rect x="40" y="400" width="1020" height="130" class="panel" rx="8"/><text x="56" y="426" class="t2">对比项</text><text x="190" y="426" class="t2">SRAM</text><text x="500" y="426" class="t2">DRAM</text><text x="810" y="426" class="t2">SDRAM</text><line x1="40" y1="436" x2="1060" y2="436" class="solid"/><text x="56" y="462" class="s">访问延迟</text><text x="190" y="462" class="n">0.3 – 1 ns</text><text x="500" y="462" class="n">30 – 50 ns</text><text x="810" y="462" class="n">数拍（同步接口）</text><text x="56" y="484" class="s">单元面积</text><text x="190" y="484" class="n">6 管，密度低</text><text x="500" y="484" class="n">1T1C，密度最高</text><text x="810" y="484" class="n">同 DRAM</text><text x="56" y="506" class="s">刷新</text><text x="190" y="506" class="n">不需要</text><text x="500" y="506" class="n">需要，tREFI 周期</text><text x="810" y="506" class="n">以行为单位刷新</text><text x="56" y="528" class="s">典型用途</text><text x="190" y="528" class="n">Cache、寄存器堆、TLB</text><text x="500" y="528" class="n">DDR / LPDDR / HBM 主存</text><text x="810" y="528" class="n">DDR3/4/5、LPDDR 全系</text>
+</svg>

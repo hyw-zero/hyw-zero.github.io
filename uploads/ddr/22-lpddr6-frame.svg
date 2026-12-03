@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 540" width="1100" height="540" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR6 BL24 的 288-bit 数据帧</title>
+<desc id="desc">256 bit 用户数据与 32 bit 元数据/链路保护的开销结构，以及带宽换算</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="540" fill="#fff"/>
+<text x="40" y="40" class="title">LPDDR6 的 BL24 数据帧：256 + 32 bit</text><text x="1060" y="40" class="s" text-anchor="end">第七阶段 · 数据通路</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="80" y="110" width="835.5555555555555" height="90" class="box4" rx="8"/><text x="497.77777777777777" y="148" class="t2" text-anchor="middle">用户数据 256 bit</text><text x="497.77777777777777" y="172" class="s" text-anchor="middle">12 DQ × 24 拍 中的 256 位</text><rect x="915.5555555555555" y="110" width="104.44444444444444" height="90" class="box3" rx="8"/><text x="967.7777777777777" y="144" class="t2" text-anchor="middle">32 bit</text><text x="967.7777777777777" y="168" class="s" text-anchor="middle">开销</text><text x="967.7777777777777" y="186" class="s" text-anchor="middle">M / L</text><text x="80" y="98" class="s">一次 BL24 突发 = 288 bit（每子通道）</text><line x1="80" y1="214" x2="1020" y2="214" stroke="#2b6cb0" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="550" y="230" class="m" text-anchor="middle">256 / 288 = 88.9% 有效载荷</text><rect x="80" y="250" width="300" height="120" class="panel" rx="8"/><text x="96" y="278" class="t2">32 bit 开销的用途</text><text x="96" y="306" class="s">M[15:0]：元数据 / 内存标记</text><text x="96" y="330" class="s">L[15:0]：链路保护 / ECC</text><text x="96" y="354" class="s">（部分实现拆分为 I/L/M 三段）</text><rect x="410" y="250" width="300" height="120" class="panel" rx="8"/><text x="426" y="278" class="t2">为什么取消 DMI 引脚</text><text x="426" y="306" class="s">DBI、mask、元数据都并入</text><text x="426" y="330" class="s">数据包，减少引脚与走线</text><text x="426" y="354" class="s">代价：88.9% 的载荷效率</text><rect x="740" y="250" width="280" height="120" class="panel" rx="8"/><text x="756" y="278" class="t2">带宽换算</text><text x="756" y="306" class="s">10.667 Gbps × 3 B × 0.889</text><text x="756" y="330" class="n">≈ 28.5 GB/s</text><text x="756" y="354" class="n">14.4 Gbps → ≈ 38.4 GB/s</text><rect x="80" y="396" width="940" height="110" class="panel" rx="8"/><text x="96" y="424" class="t2">验证要点</text><text x="96" y="452" class="s">① 帧边界：BL24 不是 2 的幂，按 8/16 拍切分的模型会在第 24 拍错位；地址递增也要按 24 拍计算。</text><text x="96" y="476" class="s">② 开销位：M/L 字段的内容由协议规定，scoreboard 必须跳过这 32 bit，不能当成用户数据比较。</text><text x="96" y="500" class="s">③ 动态突发：32B/64B 切换时帧长变化，覆盖点需同时包含两种粒度与切换瞬间。</text>
+</svg>

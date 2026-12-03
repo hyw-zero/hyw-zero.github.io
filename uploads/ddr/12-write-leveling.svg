@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 580" width="1100" height="580" role="img" aria-labelledby="title desc">
+<title id="title">Write Leveling 的原理与逐字节扫描</title>
+<desc id="desc">fly-by 拓扑下的 CK 偏斜，以及通过扫描 DQS 延迟找到对齐点的方法</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="580" fill="#fff"/>
+<text x="40" y="40" class="title">Write Leveling：补偿 fly-by 走线偏斜</text><text x="1060" y="40" class="s" text-anchor="end">第三阶段 · 写方向训练</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="40" y="90" width="190" height="120" class="box4" rx="8"/><text x="135" y="126" class="t2" text-anchor="middle">控制器</text><text x="135" y="152" class="s" text-anchor="middle">按字节通道</text><text x="135" y="174" class="s" text-anchor="middle">独立调整 DQS</text><text x="300" y="118" class="m">CK（fly-by）</text><line x1="230" y1="126" x2="1010" y2="126" class="arrow"/><line x1="430" y1="126" x2="430" y2="170" class="arrow"/><rect x="370" y="170" width="120" height="56" class="lane" rx="8"/><text x="430" y="194" class="n" text-anchor="middle">DRAM 0</text><text x="430" y="214" class="s" text-anchor="middle">CK 到达 +1·Δt</text><line x1="640" y1="126" x2="640" y2="170" class="arrow"/><rect x="580" y="170" width="120" height="56" class="lane" rx="8"/><text x="640" y="194" class="n" text-anchor="middle">DRAM 1</text><text x="640" y="214" class="s" text-anchor="middle">CK 到达 +2·Δt</text><line x1="850" y1="126" x2="850" y2="170" class="arrow"/><rect x="790" y="170" width="120" height="56" class="lane" rx="8"/><text x="850" y="194" class="n" text-anchor="middle">DRAM 2</text><text x="850" y="214" class="s" text-anchor="middle">CK 到达 +3·Δt</text><text x="960" y="118" class="s" text-anchor="end">同一 CK 到达各颗粒的时刻不同</text><rect x="40" y="260" width="1020" height="250" class="panel" rx="8"/><text x="56" y="288" class="t2">每个字节通道独立扫描 DQS 延迟，直到采样到 CK 的正确电平</text><text x="56" y="334" class="m">CK</text><path d="M120,354 L120,354 L120,326 L159,326 L159,354 L198,354 L198,354 L198,326 L237,326 L237,354 L276,354 L276,354 L276,326 L315,326 L315,354 L354,354 L354,354 L354,326 L393,326 L393,354 L432,354 L432,354 L432,326 L471,326 L471,354 L510,354 L510,354 L510,326 L549,326 L549,354 L588,354 L588,354 L588,326 L627,326 L627,354 L666,354 L666,354 L666,326 L705,326 L705,354 L744,354 L744,354 L744,326 L783,326 L783,354 L822,354 L822,354 L822,326 L861,326 L861,354 L900,354" class="arrow" fill="none"/><text x="56" y="400" class="m">DQS</text><path d="M166.8,420 L166.8,420 L166.8,392 L205.8,392 L205.8,420 L244.8,420 L244.8,420 L244.8,392 L283.8,392 L283.8,420 L322.8,420 L322.8,420 L322.8,392 L361.8,392 L361.8,420 L400.8,420 L400.8,420 L400.8,392 L439.8,392 L439.8,420 L478.8,420 L478.8,420 L478.8,392 L517.8,392 L517.8,420 L556.8,420 L556.8,420 L556.8,392 L595.8,392 L595.8,420 L634.8,420 L634.8,420 L634.8,392 L673.8,392 L673.8,420 L712.8,420 L712.8,420 L712.8,392 L751.8,392 L751.8,420 L790.8,420 L790.8,420 L790.8,392 L829.8,392 L829.8,420 L868.8,420" class="ao" fill="none"/><line x1="143.4" y1="384" x2="190.2" y2="384" stroke="#b7791f" stroke-width="1.4" marker-start="url(#ak)" marker-end="url(#ak)"/><text x="166.8" y="376" class="m2" text-anchor="middle">delay</text><text x="56" y="470" class="m2">采样</text><rect x="182.4" y="452" width="56.400000000000006" height="26" class="bad"/><text x="210.60000000000002" y="470" class="m2" text-anchor="middle">0</text><rect x="244.8" y="452" width="56.400000000000006" height="26" class="bad"/><text x="273" y="470" class="m2" text-anchor="middle">0</text><rect x="307.20000000000005" y="452" width="56.400000000000006" height="26" class="bad"/><text x="335.40000000000003" y="470" class="m2" text-anchor="middle">0</text><rect x="369.6" y="452" width="56.400000000000006" height="26" class="good"/><text x="397.8" y="470" class="m2" text-anchor="middle">1</text><rect x="432" y="452" width="56.400000000000006" height="26" class="good"/><text x="460.2" y="470" class="m2" text-anchor="middle">1</text><rect x="494.40000000000003" y="452" width="56.400000000000006" height="26" class="good"/><text x="522.6" y="470" class="m2" text-anchor="middle">1</text><rect x="556.8" y="452" width="56.400000000000006" height="26" class="good"/><text x="585" y="470" class="m2" text-anchor="middle">1</text><rect x="619.2" y="452" width="56.400000000000006" height="26" class="bad"/><text x="647.4000000000001" y="470" class="m2" text-anchor="middle">0</text><text x="60" y="506" class="s">0 → 1 的跳变点即“CK 与 DQS 边沿对齐”的位置；取跳变窗口的中点作为最终延迟，写入该字节通道的延迟寄存器。</text><rect x="40" y="530" width="1020" height="42" class="gooddash" rx="8"/><text x="56" y="557" class="n">验证点：每个字节通道必须独立收敛；颗粒数变化、走线长度变化、温度电压变化后需要重新训练。</text>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 600" width="1100" height="600" role="img" aria-labelledby="title desc">
+<title id="title">DDR3 命令真值表与 ACT 引脚波形</title>
+<desc id="desc">CS/RAS/CAS/WE 的电平组合如何编码命令，以及 ACT 在引脚上的时序</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="600" fill="#fff"/>
+<text x="40" y="40" class="title">DDR3 命令与地址：同一组引脚的电平组合</text><text x="1060" y="40" class="s" text-anchor="end">第二阶段 · Command 与 Address</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="60" y="96" width="1020" height="30" class="box4" rx="8"/><text x="145" y="116" class="t2" text-anchor="middle">命令</text><text x="265" y="116" class="t2" text-anchor="middle">CS#</text><text x="335" y="116" class="t2" text-anchor="middle">RAS#</text><text x="405" y="116" class="t2" text-anchor="middle">CAS#</text><text x="475" y="116" class="t2" text-anchor="middle">WE#</text><text x="770" y="116" class="t2" text-anchor="middle">地址 / 说明</text><rect x="60" y="126" width="1020" height="30" class="panel" rx="8"/><text x="145" y="146" class="n" text-anchor="middle">ACT</text><text x="265" y="146" class="m" text-anchor="middle">L</text><text x="335" y="146" class="m" text-anchor="middle">L</text><text x="405" y="146" class="m" text-anchor="middle">H</text><text x="475" y="146" class="m" text-anchor="middle">H</text><text x="770" y="146" class="n" text-anchor="middle">Bank + Row：打开一行</text><rect x="60" y="156" width="1020" height="30" class="lane" rx="8"/><text x="145" y="176" class="n" text-anchor="middle">RD</text><text x="265" y="176" class="m" text-anchor="middle">L</text><text x="335" y="176" class="m" text-anchor="middle">H</text><text x="405" y="176" class="m" text-anchor="middle">L</text><text x="475" y="176" class="m" text-anchor="middle">H</text><text x="770" y="176" class="n" text-anchor="middle">Bank + Col：读，可带 AP</text><rect x="60" y="186" width="1020" height="30" class="panel" rx="8"/><text x="145" y="206" class="n" text-anchor="middle">WR</text><text x="265" y="206" class="m" text-anchor="middle">L</text><text x="335" y="206" class="m" text-anchor="middle">H</text><text x="405" y="206" class="m" text-anchor="middle">L</text><text x="475" y="206" class="m" text-anchor="middle">L</text><text x="770" y="206" class="n" text-anchor="middle">Bank + Col：写，可带 AP</text><rect x="60" y="216" width="1020" height="30" class="lane" rx="8"/><text x="145" y="236" class="n" text-anchor="middle">PRE</text><text x="265" y="236" class="m" text-anchor="middle">L</text><text x="335" y="236" class="m" text-anchor="middle">L</text><text x="405" y="236" class="m" text-anchor="middle">H</text><text x="475" y="236" class="m" text-anchor="middle">L</text><text x="770" y="236" class="n" text-anchor="middle">A10=1 全 Bank，A10=0 单 Bank</text><rect x="60" y="246" width="1020" height="30" class="panel" rx="8"/><text x="145" y="266" class="n" text-anchor="middle">REF</text><text x="265" y="266" class="m" text-anchor="middle">L</text><text x="335" y="266" class="m" text-anchor="middle">L</text><text x="405" y="266" class="m" text-anchor="middle">L</text><text x="475" y="266" class="m" text-anchor="middle">H</text><text x="770" y="266" class="n" text-anchor="middle">刷新，地址位为 Don’t Care</text><rect x="60" y="276" width="1020" height="30" class="lane" rx="8"/><text x="145" y="296" class="n" text-anchor="middle">MRS</text><text x="265" y="296" class="m" text-anchor="middle">L</text><text x="335" y="296" class="m" text-anchor="middle">L</text><text x="405" y="296" class="m" text-anchor="middle">L</text><text x="475" y="296" class="m" text-anchor="middle">L</text><text x="770" y="296" class="n" text-anchor="middle">Bank 选 MR0–MR3，地址为寄存器值</text><rect x="60" y="306" width="1020" height="30" class="panel" rx="8"/><text x="145" y="326" class="n" text-anchor="middle">ZQCL</text><text x="265" y="326" class="m" text-anchor="middle">L</text><text x="335" y="326" class="m" text-anchor="middle">H</text><text x="405" y="326" class="m" text-anchor="middle">H</text><text x="475" y="326" class="m" text-anchor="middle">L</text><text x="770" y="326" class="n" text-anchor="middle">长校准，上电后执行</text><rect x="60" y="336" width="1020" height="30" class="lane" rx="8"/><text x="145" y="356" class="n" text-anchor="middle">NOP / DES</text><text x="265" y="356" class="m" text-anchor="middle">L</text><text x="335" y="356" class="m" text-anchor="middle">H</text><text x="405" y="356" class="m" text-anchor="middle">H</text><text x="475" y="356" class="m" text-anchor="middle">H</text><text x="770" y="356" class="n" text-anchor="middle">空操作，不改变状态</text><text x="60" y="404" class="t2">同一条 ACT 在引脚上的样子（1 CK 命令）</text><text x="60" y="450" class="m">CK</text><path d="M150,470 L150,470 L150,442 L195,442 L195,470 L240,470 L240,470 L240,442 L285,442 L285,470 L330,470 L330,470 L330,442 L375,442 L375,470 L420,470 L420,470 L420,442 L465,442 L465,470 L510,470 L510,470 L510,442 L555,442 L555,470 L600,470 L600,470 L600,442 L645,442 L645,470 L690,470" class="arrow" fill="none"/><line x1="150" y1="432" x2="150" y2="552" class="grid"/><text x="195" y="424" class="m2" text-anchor="middle">0</text><line x1="240" y1="432" x2="240" y2="552" class="grid" stroke-dasharray="3 4"/><text x="285" y="424" class="m2" text-anchor="middle">1</text><line x1="330" y1="432" x2="330" y2="552" class="grid" stroke-dasharray="3 4"/><text x="375" y="424" class="m2" text-anchor="middle">2</text><line x1="420" y1="432" x2="420" y2="552" class="grid" stroke-dasharray="3 4"/><text x="465" y="424" class="m2" text-anchor="middle">3</text><line x1="510" y1="432" x2="510" y2="552" class="grid" stroke-dasharray="3 4"/><text x="555" y="424" class="m2" text-anchor="middle">4</text><line x1="600" y1="432" x2="600" y2="552" class="grid" stroke-dasharray="3 4"/><text x="645" y="424" class="m2" text-anchor="middle">5</text><line x1="690" y1="432" x2="690" y2="552" class="grid"/><text x="735" y="424" class="m2" text-anchor="middle">6</text><text x="60" y="505" class="m2">CS#</text><rect x="156" y="492" width="78" height="20" class="dat"/><text x="195" y="506" class="m2" text-anchor="middle">L</text><rect x="246" y="492" width="78" height="20" class="lane"/><text x="285" y="506" class="m2" text-anchor="middle">H</text><rect x="336" y="492" width="78" height="20" class="lane"/><text x="375" y="506" class="m2" text-anchor="middle">H</text><text x="60" y="527" class="m2">RAS#</text><rect x="156" y="514" width="78" height="20" class="dat"/><text x="195" y="528" class="m2" text-anchor="middle">L</text><rect x="246" y="514" width="78" height="20" class="lane"/><text x="285" y="528" class="m2" text-anchor="middle">H</text><rect x="336" y="514" width="78" height="20" class="lane"/><text x="375" y="528" class="m2" text-anchor="middle">H</text><text x="60" y="549" class="m2">CAS#</text><rect x="156" y="536" width="78" height="20" class="lane"/><text x="195" y="550" class="m2" text-anchor="middle">H</text><rect x="246" y="536" width="78" height="20" class="lane"/><text x="285" y="550" class="m2" text-anchor="middle">H</text><rect x="336" y="536" width="78" height="20" class="lane"/><text x="375" y="550" class="m2" text-anchor="middle">H</text><text x="60" y="571" class="m2">WE#</text><rect x="156" y="558" width="78" height="20" class="lane"/><text x="195" y="572" class="m2" text-anchor="middle">H</text><rect x="246" y="558" width="78" height="20" class="lane"/><text x="285" y="572" class="m2" text-anchor="middle">H</text><rect x="336" y="558" width="78" height="20" class="lane"/><text x="375" y="572" class="m2" text-anchor="middle">H</text><text x="195" y="484" class="m" text-anchor="middle">ACT</text><text x="285" y="484" class="s" text-anchor="middle">NOP</text><text x="375" y="484" class="s" text-anchor="middle">NOP</text>
+</svg>
