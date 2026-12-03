@@ -180,18 +180,18 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">28</span>
+          <span class="site-state-item-count">36</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
       <div class="site-state-item site-state-categories">
           <a href="/categories/">
-        <span class="site-state-item-count">9</span>
+        <span class="site-state-item-count">10</span>
         <span class="site-state-item-name">分类</span></a>
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">31</span>
+        <span class="site-state-item-count">46</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -1206,7 +1206,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2021/08/30/python-fund-change-push/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/15/systemverilog-typedef-alias/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -1224,7 +1224,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2021/08/30/python-fund-change-push/" class="post-title-link" itemprop="url">python实现基金涨跌幅播报</a>
+          <a href="/2022/03/15/systemverilog-typedef-alias/" class="post-title-link" itemprop="url">SystemVerilog typedef 与类型别名：建立可维护的类型体系</a>
         </h2>
 
         <div class="post-meta-container">
@@ -1235,7 +1235,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2021-08-29 20:52:22" itemprop="dateCreated datePublished" datetime="2021-08-29T20:52:22Z">2021-08-29</time>
+      <time title="创建时间：2022-03-15 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-15T09:00:00Z">2022-03-15</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1243,7 +1243,7 @@
       </span>
       <span class="post-meta-item-text">分类于</span>
         <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
-          <a href="/categories/python%E7%88%AC%E8%99%AB/" itemprop="url" rel="index"><span itemprop="name">python爬虫</span></a>
+          <a href="/categories/SystemVerilog/" itemprop="url" rel="index"><span itemprop="name">SystemVerilog</span></a>
         </span>
     </span>
 
@@ -1254,7 +1254,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>502</span>
+      <span>655</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -1265,6 +1265,7 @@
     </span>
 </div>
 
+            <div class="post-description">原创 SystemVerilog 系列第 8 篇：介绍 typedef 的定义方式、强类型语义、package 共享、参数化替代方案与常见误区。</div>
         </div>
       </header>
 
@@ -1272,13 +1273,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>最近玩基金，上班期间看支付宝估值太麻烦，于是花点时间用Python做了个基金涨跌幅播报,</p>
-<p>主要使用 ServerChan 和 钉钉群机器人进行推送  </p>
-<p> <a target="_blank" rel="noopener" href="https://github.com/hyw-zero/fund_report.git">源码地址</a></p>
-<h2 id="1-实现原理"><a href="#1-实现原理" class="headerlink" title="1.实现原理"></a>1.实现原理</h2><p><img src="/uploads/cnblogs/python-fund-change-push/img-01-w1138.webp" alt="image-20210829195623893" loading="lazy" srcset="/uploads/cnblogs/python-fund-change-push/img-01-w640.webp 640w, /uploads/cnblogs/python-fund-change-push/img-01-w800.webp 800w, /uploads/cnblogs/python-fund-change-push/img-01-w1138.webp 1138w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/cnblogs/python-fund-change-push/img-01.png" width="1138" height="255" decoding="async"></p>
+          <p><code>typedef</code> 给已有类型起一个新名字。它看似只是简写，实际是 SystemVerilog 强类型体系的核心：同一份位向量，经过不同的 <code>typedef</code> 后就是不同类型，不能直接互换。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2021/08/30/python-fund-change-push/#more" rel="contents">
+              <a class="btn" href="/2022/03/15/systemverilog-typedef-alias/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1302,7 +1300,7 @@
 
 
   <nav class="pagination">
-    <span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><a class="page-number" href="/page/3/">3</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/2/"><i class="fa fa-angle-right"></i></a>
+    <span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><span class="space">&hellip;</span><a class="page-number" href="/page/4/">4</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/2/"><i class="fa fa-angle-right"></i></a>
   </nav>
 
 </div>
@@ -1324,13 +1322,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">194k</span>
+    <span title="站点总字数">200k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">11:44</span>
+    <span title="站点阅读时长">12:06</span>
   </span>
 </div>
 <div class="busuanzi-count">
