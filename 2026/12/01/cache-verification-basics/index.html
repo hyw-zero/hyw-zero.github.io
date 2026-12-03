@@ -19,17 +19,18 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT&#x2F;TLB、读写与维护、MESI 与 store buffer&#x2F;内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 19 幅示意图。">
+    <meta name="description" content="按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT&#x2F;TLB、读写与维护、MESI 与 store buffer&#x2F;内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 20 幅示意图。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Cache 学习路线：从基本结构到一致性验证">
 <meta property="og:url" content="https://hyw-zero.github.io/2026/12/01/cache-verification-basics/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT&#x2F;TLB、读写与维护、MESI 与 store buffer&#x2F;内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 19 幅示意图。">
+<meta property="og:description" content="按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT&#x2F;TLB、读写与维护、MESI 与 store buffer&#x2F;内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 20 幅示意图。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/17-locality.svg">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/01-hierarchy.svg">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/04-access-flow.svg">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/02-address-split.svg">
+<meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/20-set-associative.svg">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/03-mapping.svg">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/12-tlb-vipt.svg">
 <meta property="og:image" content="https://hyw-zero.github.io/uploads/cache/06-write-policy.svg">
@@ -192,7 +193,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E5%85%A5%E9%97%A8"><span class="nav-text">第一阶段：Cache 入门</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E4%BB%80%E4%B9%88%E6%98%AF-Cache"><span class="nav-text">1.1 什么是 Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-Cache"><span class="nav-text">1.2 为什么需要 Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-Cache-%E4%B8%8E-SRAM%E3%80%81DRAM-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="nav-text">1.3 Cache 与 SRAM、DRAM 的关系</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-Cache-Hit-%E4%B8%8E-Miss"><span class="nav-text">1.4 Cache Hit 与 Miss</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">1.5 第一阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84"><span class="nav-text">第二阶段：Cache 基本结构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-Cache-Line"><span class="nav-text">2.1 Cache Line</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-Tag%E3%80%81Index-%E4%B8%8E-Offset"><span class="nav-text">2.2 Tag、Index 与 Offset</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-Direct-Mapped-Cache"><span class="nav-text">2.3 Direct Mapped Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-Set-Associative-Cache"><span class="nav-text">2.4 Set Associative Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-Fully-Associative-Cache"><span class="nav-text">2.5 Fully Associative Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-%E5%BB%B6%E4%BC%B8%EF%BC%9A%E5%9C%B0%E5%9D%80%E7%BF%BB%E8%AF%91%E4%B8%8E-VIPT-%E5%88%AB%E5%90%8D"><span class="nav-text">2.6 延伸：地址翻译与 VIPT 别名</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-7-%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">2.7 第二阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E8%AF%BB%E5%86%99%E6%9C%BA%E5%88%B6"><span class="nav-text">第三阶段：Cache 读写机制</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-Read-Hit-%E4%B8%8E-Read-Miss"><span class="nav-text">3.1 Read Hit 与 Read Miss</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-Write-Hit-%E4%B8%8E-Write-Miss"><span class="nav-text">3.2 Write Hit 与 Write Miss</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-Write-Through-%E4%B8%8E-Write-Back"><span class="nav-text">3.3 Write Through 与 Write Back</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-Write-Allocate-%E4%B8%8E-No-Write-Allocate"><span class="nav-text">3.4 Write Allocate 与 No Write Allocate</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-%E5%BB%B6%E4%BC%B8%EF%BC%9ADMA-%E4%B8%8E%E7%BB%B4%E6%8A%A4%E6%93%8D%E4%BD%9C"><span class="nav-text">3.5 延伸：DMA 与维护操作</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-%E7%AC%AC%E4%B8%89%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">3.6 第三阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E5%9B%9B%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E9%AB%98%E7%BA%A7%E6%9C%BA%E5%88%B6"><span class="nav-text">第四阶段：Cache 高级机制</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-Replacement-Policy"><span class="nav-text">4.1 Replacement Policy</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-Valid-Bit-%E4%B8%8E-Dirty-Bit"><span class="nav-text">4.2 Valid Bit 与 Dirty Bit</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-LRU%E3%80%81FIFO-%E4%B8%8E-Random"><span class="nav-text">4.3 LRU、FIFO 与 Random</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-Cache-Coherence"><span class="nav-text">4.4 Cache Coherence</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-1-%E4%B8%A4%E7%A7%8D%E6%8B%93%E6%89%91"><span class="nav-text">4.4.1 两种拓扑</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-2-snoop-%E4%BA%8B%E5%8A%A1"><span class="nav-text">4.4.2 snoop 事务</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-3-MESI-%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="nav-text">4.4.3 MESI 状态机</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-4-%E4%B8%80%E6%AC%A1%E5%AE%8C%E6%95%B4%E4%BA%A4%E4%BA%92"><span class="nav-text">4.4.4 一次完整交互</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-5-%E5%8E%9F%E5%AD%90%E6%93%8D%E4%BD%9C"><span class="nav-text">4.4.5 原子操作</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-5-Store-Buffer-%E4%B8%8E%E5%86%85%E5%AD%98%E4%B8%80%E8%87%B4%E6%80%A7"><span class="nav-text">4.5 Store Buffer 与内存一致性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-6-%E4%BC%AA%E5%85%B1%E4%BA%AB%E4%B8%8E%E5%B8%83%E5%B1%80%E6%95%8F%E6%84%9F%E6%80%A7"><span class="nav-text">4.6 伪共享与布局敏感性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-7-Multi-level-Cache"><span class="nav-text">4.7 Multi-level Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-8-%E6%80%A7%E8%83%BD%E8%A7%86%E8%A7%92%EF%BC%9AAMAT-%E4%B8%8E%E7%BC%BA%E5%A4%B1%E5%88%86%E7%B1%BB"><span class="nav-text">4.8 性能视角：AMAT 与缺失分类</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-9-%E7%AC%AC%E5%9B%9B%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">4.9 第四阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%BA%94%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E9%AA%8C%E8%AF%81%E5%AE%9E%E6%88%98"><span class="nav-text">第五阶段：Cache 验证实战</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-Test-Plan"><span class="nav-text">5.1 Test Plan</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-Directed-Test"><span class="nav-text">5.2 Directed Test</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-Constrained-Random-Test"><span class="nav-text">5.3 Constrained Random Test</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-4-Assertion"><span class="nav-text">5.4 Assertion</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-5-Functional-Coverage"><span class="nav-text">5.5 Functional Coverage</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-6-Scoreboard"><span class="nav-text">5.6 Scoreboard</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-7-Bug-Debug"><span class="nav-text">5.7 Bug Debug</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-8-%E7%AC%AC%E4%BA%94%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">5.8 第五阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF%E6%80%BB%E7%BB%93"><span class="nav-text">学习路线总结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9C%AF%E8%AF%AD%E8%A1%A8"><span class="nav-text">术语表</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%93%E8%AF%AD"><span class="nav-text">结语</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E5%85%A5%E9%97%A8"><span class="nav-text">第一阶段：Cache 入门</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E4%BB%80%E4%B9%88%E6%98%AF-Cache"><span class="nav-text">1.1 什么是 Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-Cache"><span class="nav-text">1.2 为什么需要 Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-Cache-%E4%B8%8E-SRAM%E3%80%81DRAM-%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="nav-text">1.3 Cache 与 SRAM、DRAM 的关系</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-Cache-Hit-%E4%B8%8E-Miss"><span class="nav-text">1.4 Cache Hit 与 Miss</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E7%AC%AC%E4%B8%80%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">1.5 第一阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84"><span class="nav-text">第二阶段：Cache 基本结构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-Cache-Line"><span class="nav-text">2.1 Cache Line</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-Tag%E3%80%81Index-%E4%B8%8E-Offset"><span class="nav-text">2.2 Tag、Index 与 Offset</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-Direct-Mapped-Cache"><span class="nav-text">2.3 Direct Mapped Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-Set-Associative-Cache"><span class="nav-text">2.4 Set Associative Cache</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#2-4-1-%E5%8F%82%E6%95%B0%E5%A6%82%E4%BD%95%E8%AE%A1%E7%AE%97"><span class="nav-text">2.4.1 参数如何计算</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-4-2-%E6%9F%A5%E6%89%BE%E8%B7%AF%E5%BE%84%E4%B8%8E%E7%A1%AC%E4%BB%B6%E4%BB%A3%E4%BB%B7"><span class="nav-text">2.4.2 查找路径与硬件代价</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#2-4-3-%E9%AA%8C%E8%AF%81%E5%85%B3%E6%B3%A8%E7%82%B9"><span class="nav-text">2.4.3 验证关注点</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-Fully-Associative-Cache"><span class="nav-text">2.5 Fully Associative Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-%E5%BB%B6%E4%BC%B8%EF%BC%9A%E5%9C%B0%E5%9D%80%E7%BF%BB%E8%AF%91%E4%B8%8E-VIPT-%E5%88%AB%E5%90%8D"><span class="nav-text">2.6 延伸：地址翻译与 VIPT 别名</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-7-%E7%AC%AC%E4%BA%8C%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">2.7 第二阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%B8%89%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E8%AF%BB%E5%86%99%E6%9C%BA%E5%88%B6"><span class="nav-text">第三阶段：Cache 读写机制</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-Read-Hit-%E4%B8%8E-Read-Miss"><span class="nav-text">3.1 Read Hit 与 Read Miss</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-Write-Hit-%E4%B8%8E-Write-Miss"><span class="nav-text">3.2 Write Hit 与 Write Miss</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-Write-Through-%E4%B8%8E-Write-Back"><span class="nav-text">3.3 Write Through 与 Write Back</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-Write-Allocate-%E4%B8%8E-No-Write-Allocate"><span class="nav-text">3.4 Write Allocate 与 No Write Allocate</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-%E5%BB%B6%E4%BC%B8%EF%BC%9ADMA-%E4%B8%8E%E7%BB%B4%E6%8A%A4%E6%93%8D%E4%BD%9C"><span class="nav-text">3.5 延伸：DMA 与维护操作</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-%E7%AC%AC%E4%B8%89%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">3.6 第三阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E5%9B%9B%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E9%AB%98%E7%BA%A7%E6%9C%BA%E5%88%B6"><span class="nav-text">第四阶段：Cache 高级机制</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-Replacement-Policy"><span class="nav-text">4.1 Replacement Policy</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-Valid-Bit-%E4%B8%8E-Dirty-Bit"><span class="nav-text">4.2 Valid Bit 与 Dirty Bit</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-LRU%E3%80%81FIFO-%E4%B8%8E-Random"><span class="nav-text">4.3 LRU、FIFO 与 Random</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-Cache-Coherence"><span class="nav-text">4.4 Cache Coherence</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-1-%E4%B8%A4%E7%A7%8D%E6%8B%93%E6%89%91"><span class="nav-text">4.4.1 两种拓扑</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-2-snoop-%E4%BA%8B%E5%8A%A1"><span class="nav-text">4.4.2 snoop 事务</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-3-MESI-%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="nav-text">4.4.3 MESI 状态机</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-4-%E4%B8%80%E6%AC%A1%E5%AE%8C%E6%95%B4%E4%BA%A4%E4%BA%92"><span class="nav-text">4.4.4 一次完整交互</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-5-%E5%8E%9F%E5%AD%90%E6%93%8D%E4%BD%9C"><span class="nav-text">4.4.5 原子操作</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-5-Store-Buffer-%E4%B8%8E%E5%86%85%E5%AD%98%E4%B8%80%E8%87%B4%E6%80%A7"><span class="nav-text">4.5 Store Buffer 与内存一致性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-6-%E4%BC%AA%E5%85%B1%E4%BA%AB%E4%B8%8E%E5%B8%83%E5%B1%80%E6%95%8F%E6%84%9F%E6%80%A7"><span class="nav-text">4.6 伪共享与布局敏感性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-7-Multi-level-Cache"><span class="nav-text">4.7 Multi-level Cache</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-8-%E6%80%A7%E8%83%BD%E8%A7%86%E8%A7%92%EF%BC%9AAMAT-%E4%B8%8E%E7%BC%BA%E5%A4%B1%E5%88%86%E7%B1%BB"><span class="nav-text">4.8 性能视角：AMAT 与缺失分类</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-9-%E7%AC%AC%E5%9B%9B%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">4.9 第四阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%AC%AC%E4%BA%94%E9%98%B6%E6%AE%B5%EF%BC%9ACache-%E9%AA%8C%E8%AF%81%E5%AE%9E%E6%88%98"><span class="nav-text">第五阶段：Cache 验证实战</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-Test-Plan"><span class="nav-text">5.1 Test Plan</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-Directed-Test"><span class="nav-text">5.2 Directed Test</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-Constrained-Random-Test"><span class="nav-text">5.3 Constrained Random Test</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-4-Assertion"><span class="nav-text">5.4 Assertion</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-5-Functional-Coverage"><span class="nav-text">5.5 Functional Coverage</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-6-Scoreboard"><span class="nav-text">5.6 Scoreboard</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-7-Bug-Debug"><span class="nav-text">5.7 Bug Debug</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-8-%E7%AC%AC%E4%BA%94%E9%98%B6%E6%AE%B5%E8%87%AA%E6%A3%80"><span class="nav-text">5.8 第五阶段自检</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF%E6%80%BB%E7%BB%93"><span class="nav-text">学习路线总结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%9C%AF%E8%AF%AD%E8%A1%A8"><span class="nav-text">术语表</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%BB%93%E8%AF%AD"><span class="nav-text">结语</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -271,7 +272,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="Cache 学习路线：从基本结构到一致性验证 | NEMO">
-      <meta itemprop="description" content="按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT&#x2F;TLB、读写与维护、MESI 与 store buffer&#x2F;内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 19 幅示意图。">
+      <meta itemprop="description" content="按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT&#x2F;TLB、读写与维护、MESI 与 store buffer&#x2F;内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 20 幅示意图。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -312,18 +313,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>20k</span>
+      <span>21k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1:14</span>
+      <span>1:17</span>
     </span>
 </div>
 
-            <div class="post-description">按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT/TLB、读写与维护、MESI 与 store buffer/内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 19 幅示意图。</div>
+            <div class="post-description">按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT/TLB、读写与维护、MESI 与 store buffer/内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 20 幅示意图。</div>
         </div>
       </header>
 
@@ -332,7 +333,7 @@
     
     <div class="post-body" itemprop="articleBody">
 <p>Cache 是连接处理器核与主存的层次化存储结构。其行为在很大程度上由微架构实现决定：地址如何划分、替换如何选择、脏数据何时写回、多核之间如何维护副本一致性，均缺少统一的规范文本。验证实践中出现的偶发数据错误、多核压力测试下的间歇性失败，以及实测性能与预期值的偏离，大多可追溯至这些基础机制的实现细节。</p>
-<p>本文按学习路径组织为五个阶段：入门概念、基本结构、读写机制、高级机制与验证实战。每个阶段围绕一组核心问题展开，并给出对应的自检标准。前四个阶段建立硬件行为的认知模型，覆盖从程序局部性、地址映射到 MESI、store buffer、内存模型与伪共享的完整链条；第五阶段将其转化为可执行的验证资产。文中包含 19 幅示意图，均按知识点插入对应章节，可点击查看原图。</p>
+<p>本文按学习路径组织为五个阶段：入门概念、基本结构、读写机制、高级机制与验证实战。每个阶段围绕一组核心问题展开，并给出对应的自检标准。前四个阶段建立硬件行为的认知模型，覆盖从程序局部性、地址映射到 MESI、store buffer、内存模型与伪共享的完整链条；第五阶段将其转化为可执行的验证资产。文中包含 20 幅示意图，均按知识点插入对应章节，可点击查看原图。</p>
 <p>各阶段的关系如下表所示。建议按顺序阅读；若已具备体系结构基础，可直接从第三阶段开始，并以第五阶段的清单反向检查知识缺口。</p>
 <table>
 <thead>
@@ -981,14 +982,54 @@
 <td>不应发生替换</td>
 </tr>
 </tbody></table>
-<h3 id="2-4-Set-Associative-Cache"><a href="#2-4-Set-Associative-Cache" class="headerlink" title="2.4 Set Associative Cache"></a>2.4 Set Associative Cache</h3><p>组相联在每个 index 对应的一组内提供 W 个位置（W 路），地址可落入组内任意一路，具体路号由替换策略决定。查找时并行比较 W 个 tag，任一匹配即为命中。</p>
-<p>W 增大可减少冲突缺失，但比较器、读出端口与替换状态的开销均随 W 线性增长。工程实践中 4 至 8 路通常为性价比拐点，继续提高相联度的命中率收益有限。</p>
+<h3 id="2-4-Set-Associative-Cache"><a href="#2-4-Set-Associative-Cache" class="headerlink" title="2.4 Set Associative Cache"></a>2.4 Set Associative Cache</h3><p>组相联（set associative）把 Cache 划分为若干<strong>组（set）</strong>，每组包含 W 个<strong>路（way）</strong>。地址中的 index 先选中一个组，tag 再在该组内与 W 路并行比较：命中时由 W 选 1 的 MUX 选出对应路的数据；缺失时由替换策略在本组内选一路作为 victim。直接映射可视为 W&#x3D;1 的特例，全相联则是只有 1 个组、W 等于全部行数的特例。</p>
+<h4 id="2-4-1-参数如何计算"><a href="#2-4-1-参数如何计算" class="headerlink" title="2.4.1 参数如何计算"></a>2.4.1 参数如何计算</h4><p>设 Cache 容量为 C、行大小为 L、相联度为 W，则：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">组数 sets   = C / (L × W)</span><br><span class="line">offset 位数 = log2(L)</span><br><span class="line">index  位数 = log2(sets)</span><br><span class="line">tag    位数 = 地址宽度 − index − offset</span><br></pre></td></tr></table></figure>
+
+<p>以 64 B Cache、8 B 行、2-way 为例：每路 32 B，每路 4 行，因此共 4 个组；offset 需 3 bit，index 需 2 bit，其余为 tag。地址 <code>0x00</code>、<code>0x40</code>、<code>0x80</code> 的 index 均为 0，但 tag 不同：</p>
+<table>
+<thead>
+<tr>
+<th>地址</th>
+<th>index</th>
+<th>落入的组</th>
+<th>直接映射结果</th>
+<th>2-way 结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0x00</td>
+<td>0</td>
+<td>set 0</td>
+<td>way0 &#x3D; 0x00</td>
+<td>way0 &#x3D; 0x00</td>
+</tr>
+<tr>
+<td>0x40</td>
+<td>0</td>
+<td>set 0</td>
+<td>way0 &#x3D; 0x40（替换 0x00）</td>
+<td>way1 &#x3D; 0x40（与 0x00 共存）</td>
+</tr>
+<tr>
+<td>0x80</td>
+<td>0</td>
+<td>set 0</td>
+<td>way0 &#x3D; 0x80（再次替换）</td>
+<td>按 LRU 淘汰 way0 的 0x00，写入 0x80</td>
+</tr>
+</tbody></table>
+<p><img src="/uploads/cache/20-set-associative.svg" alt="2-way 组相联：同一 index 的两路如何分担冲突" loading="lazy"></p>
+<p>三次访问在直接映射下全部缺失，在 2-way 下只有前两次缺失。这就是组相联降低<strong>冲突缺失</strong>的本质：给 index 相同的地址提供更多可放置位置，而不是增加 Cache 总容量。</p>
+<h4 id="2-4-2-查找路径与硬件代价"><a href="#2-4-2-查找路径与硬件代价" class="headerlink" title="2.4.2 查找路径与硬件代价"></a>2.4.2 查找路径与硬件代价</h4><p>一次组相联查找包含六步：拆出 offset&#x2F;index → 按 index 读出该组全部 W 路的 tag 与 data → W 个 tag 与地址 tag 并行比较 → <code>valid &amp;&amp; tag_match</code> 产生 hit → MUX 选出命中路的数据 → 若 miss 则由替换状态选出 victim 并发起填充。</p>
+<p>代价随 W 增长：</p>
 <table>
 <thead>
 <tr>
 <th>相联度</th>
 <th>冲突缺失</th>
-<th>比较器数量</th>
+<th>并行 tag 比较器</th>
+<th>数据 MUX 输入数</th>
 <th>替换状态开销</th>
 <th>典型用途</th>
 </tr>
@@ -997,12 +1038,14 @@
 <td>1-way</td>
 <td>最多</td>
 <td>1</td>
+<td>1</td>
 <td>无</td>
 <td>大容量、低功耗结构</td>
 </tr>
 <tr>
 <td>2-way</td>
 <td>较多</td>
+<td>2</td>
 <td>2</td>
 <td>1 bit</td>
 <td>低功耗 L1</td>
@@ -1011,12 +1054,14 @@
 <td>4-way</td>
 <td>中等</td>
 <td>4</td>
+<td>4</td>
 <td>5 bit（真 LRU）</td>
 <td>主流 L1 D-Cache</td>
 </tr>
 <tr>
 <td>8-way</td>
 <td>较少</td>
+<td>8</td>
 <td>8</td>
 <td>通常改用 PLRU</td>
 <td>L2</td>
@@ -1025,11 +1070,52 @@
 <td>16-way</td>
 <td>很少</td>
 <td>16</td>
+<td>16</td>
 <td>PLRU</td>
 <td>L3</td>
 </tr>
 </tbody></table>
-<p>组相联还带来一处验证难点：多路可能同时出现 tag 匹配。正常情况下同一组内不应存在两份相同的 tag，若出现则说明填充路径未正确失效旧行，属于严重错误。</p>
+<p>固定容量下 W 每翻倍，组数减半：index 少 1 bit、tag 多 1 bit，tag 阵列面积反而略增。相联度提高的收益来自冲突缺失下降，代价则是比较器、MUX、读出端口与命中延迟的增加。工程中 4 至 8 路通常是性价比拐点；更高相联度常用 way prediction 隐藏选择延迟，或用 victim cache 以较小成本补回部分冲突缺失。</p>
+<h4 id="2-4-3-验证关注点"><a href="#2-4-3-验证关注点" class="headerlink" title="2.4.3 验证关注点"></a>2.4.3 验证关注点</h4><table>
+<thead>
+<tr>
+<th>检查项</th>
+<th>构造方法</th>
+<th>期望行为与常见缺陷</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>同组多路命中</td>
+<td>先写入两个 index 相同、tag 不同的地址，再交替读</td>
+<td>两次均命中；缺陷：只保留一路或 tag 比较被短路</td>
+</tr>
+<tr>
+<td>重复 tag</td>
+<td>后门检查同一组是否出现两份相同 tag</td>
+<td>不应出现；出现说明填充未失效旧行</td>
+</tr>
+<tr>
+<td>victim 选择</td>
+<td>填满一组后按 LRU&#x2F;PLRU 顺序访问</td>
+<td>淘汰应为最久未用路；缺陷：按固定路号覆盖</td>
+</tr>
+<tr>
+<td>MUX 选路</td>
+<td>命中路位于 way1&#x2F;way2 等非 0 路</td>
+<td>返回数据必须来自命中路，而非第 0 路</td>
+</tr>
+<tr>
+<td>状态同步</td>
+<td>替换后检查 valid、dirty、ECC&#x2F;parity</td>
+<td>三者必须随同一路更新，不能出现脏行被静默丢弃</td>
+</tr>
+<tr>
+<td>切频&#x2F;复位</td>
+<td>在填充进行中切频或复位</td>
+<td>组内状态一致，无半填充行残留</td>
+</tr>
+</tbody></table>
+<p>其中“同一组内两份相同 tag”属于严重错误：后续命中判断将依赖 MUX 的固定优先级，结果随实现而变化，功能比对可能在多数用例中通过，却留下偶发数据错误。组相联的验证不能只看数据阵列，必须同时检查 tag 阵列与替换状态。</p>
 <h3 id="2-5-Fully-Associative-Cache"><a href="#2-5-Fully-Associative-Cache" class="headerlink" title="2.5 Fully Associative Cache"></a>2.5 Fully Associative Cache</h3><p>全相联仅存在一个组，任意地址可放置于任意位置。冲突缺失降为零，但每次查找需与全部行比较，通常采用 CAM 实现，仅适用于容量较小的结构，如 TLB、victim cache 与分支目标缓冲。</p>
 <table>
 <thead>
@@ -3448,13 +3534,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">193k</span>
+    <span title="站点总字数">194k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">11:41</span>
+    <span title="站点阅读时长">11:44</span>
   </span>
 </div>
 <div class="busuanzi-count">
