@@ -277,18 +277,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>18k</span>
+      <span>20k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1:06</span>
+      <span>1:14</span>
     </span>
 </div>
 
-            <div class="post-description">按五个阶段组织的 Cache 学习路线：入门概念、基本结构、读写机制、高级机制与验证实战，涵盖地址映射、替换与写策略、MESI 一致性、TLB 别名、AMAT 模型及 Test Plan、断言、覆盖率与 Scoreboard，附 16 幅示意图。</div>
+            <div class="post-description">按五个阶段组织的 Cache 学习路线：局部性与延迟、地址映射与 VIPT/TLB、读写与维护、MESI 与 store buffer/内存一致性、伪共享与 AMAT，以及 Test Plan、断言、覆盖率与 Scoreboard，附 19 幅示意图。</div>
         </div>
       </header>
 
@@ -297,7 +297,7 @@
     
     <div class="post-body" itemprop="articleBody">
           <p>Cache 是连接处理器核与主存的层次化存储结构。其行为在很大程度上由微架构实现决定：地址如何划分、替换如何选择、脏数据何时写回、多核之间如何维护副本一致性，均缺少统一的规范文本。验证实践中出现的偶发数据错误、多核压力测试下的间歇性失败，以及实测性能与预期值的偏离，大多可追溯至这些基础机制的实现细节。</p>
-<p>本文按学习路径组织为五个阶段：入门概念、基本结构、读写机制、高级机制与验证实战。每个阶段围绕一组核心问题展开，并给出对应的自检标准。前四个阶段建立硬件行为的认知模型，第五阶段将其转化为可执行的验证资产。文中包含 16 幅示意图，均按知识点插入对应章节，可点击查看原图。</p>
+<p>本文按学习路径组织为五个阶段：入门概念、基本结构、读写机制、高级机制与验证实战。每个阶段围绕一组核心问题展开，并给出对应的自检标准。前四个阶段建立硬件行为的认知模型，覆盖从程序局部性、地址映射到 MESI、store buffer、内存模型与伪共享的完整链条；第五阶段将其转化为可执行的验证资产。文中包含 19 幅示意图，均按知识点插入对应章节，可点击查看原图。</p>
 <p>各阶段的关系如下表所示。建议按顺序阅读；若已具备体系结构基础，可直接从第三阶段开始，并以第五阶段的清单反向检查知识缺口。</p>
 <table>
 <thead>
@@ -329,8 +329,8 @@
 <tr>
 <td>第四阶段</td>
 <td>高级机制</td>
-<td>替换、状态位、多核一致性与多级层次如何协同</td>
-<td>能解释一致性协议的状态转移</td>
+<td>替换、MESI、store buffer、伪共享与多级层次如何协同</td>
+<td>能区分缓存一致性与内存一致性，并解释状态转移</td>
 </tr>
 <tr>
 <td>第五阶段</td>
@@ -1324,13 +1324,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">191k</span>
+    <span title="站点总字数">193k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">11:34</span>
+    <span title="站点阅读时长">11:41</span>
   </span>
 </div>
 <div class="busuanzi-count">
