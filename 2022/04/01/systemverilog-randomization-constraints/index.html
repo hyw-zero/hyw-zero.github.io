@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/css/fontawesome-subset.css?v=e4300ea3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="系统梳理 SystemVerilog 约束随机：rand&#x2F;randc、约束块与开关、inside&#x2F;dist&#x2F;蕴含&#x2F;soft&#x2F;solve before、数组与 unique、随机化回调、randcase，以及 AXI 与内存分区约束实战。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SystemVerilog 随机化与约束：从 rand 到协议约束">
+<meta property="og:url" content="https://hyw-zero.github.io/2022/04/01/systemverilog-randomization-constraints/index.html">
+<meta property="og:site_name" content="NEMO">
+<meta property="og:description" content="系统梳理 SystemVerilog 约束随机：rand&#x2F;randc、约束块与开关、inside&#x2F;dist&#x2F;蕴含&#x2F;soft&#x2F;solve before、数组与 unique、随机化回调、randcase，以及 AXI 与内存分区约束实战。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2022-04-01T09:40:00.000Z">
+<meta property="article:modified_time" content="2022-04-01T09:40:00.000Z">
+<meta property="article:author" content="nemo">
+<meta property="article:tag" content="SystemVerilog">
+<meta property="article:tag" content="constraint">
+<meta property="article:tag" content="dist">
+<meta property="article:tag" content="inside">
+<meta property="article:tag" content="rand">
+<meta property="article:tag" content="randc">
+<meta property="article:tag" content="randcase">
+<meta property="article:tag" content="randomize">
+<meta property="article:tag" content="soft">
+<meta property="article:tag" content="solve before">
+<meta property="article:tag" content="unique">
+<meta property="article:tag" content="随机化">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://hyw-zero.github.io/2022/04/01/systemverilog-randomization-constraints/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/04/01/systemverilog-randomization-constraints/","path":"2022/04/01/systemverilog-randomization-constraints/","title":"SystemVerilog 随机化与约束：从 rand 到协议约束"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>SystemVerilog 随机化与约束：从 rand 到协议约束 | NEMO</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","display_overflow":"scroll","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+<link rel="preconnect" href="https://busuanzi.ibruce.info">
+<link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
+<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
+<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
+<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NEMO</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">keep  learning, be  curious !</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-pdf"><a href="/pdf/" rel="section"><i class="fa fa-book fa-fw"></i>图书</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E7%BA%A6%E6%9D%9F%E9%9A%8F%E6%9C%BA%E7%9A%84%E5%B7%A5%E4%BD%9C%E6%A8%A1%E5%9E%8B"><span class="nav-text">1. 约束随机的工作模型</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%85%E8%81%94%E7%BA%A6%E6%9D%9F"><span class="nav-text">内联约束</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%A7%8D%E5%AD%90%E4%B8%8E%E5%A4%8D%E7%8E%B0"><span class="nav-text">种子与复现</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9D%9E%E7%B1%BB%E5%8F%98%E9%87%8F%E7%9A%84%E9%9A%8F%E6%9C%BA%E5%8C%96"><span class="nav-text">非类变量的随机化</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-rand%E3%80%81randc-%E4%B8%8E-rand-mode"><span class="nav-text">2. rand、randc 与 rand_mode</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B3%E9%97%AD%E6%9F%90%E4%B8%AA%E5%8F%98%E9%87%8F%E7%9A%84%E9%9A%8F%E6%9C%BA%E5%8C%96"><span class="nav-text">关闭某个变量的随机化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9D%9E-rand-%E6%88%90%E5%91%98"><span class="nav-text">非 rand 成员</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E7%BA%A6%E6%9D%9F%E5%9D%97%E4%B8%8E%E5%BC%80%E5%85%B3"><span class="nav-text">3. 约束块与开关</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%91%BD%E5%90%8D%E7%BA%A6%E6%9D%9F"><span class="nav-text">命名约束</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#constraint-mode"><span class="nav-text">constraint_mode</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%A7%E6%89%BF%E4%B8%AD%E7%9A%84%E8%A6%86%E7%9B%96"><span class="nav-text">继承中的覆盖</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#static-%E7%BA%A6%E6%9D%9F"><span class="nav-text">static 约束</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#extern-%E7%BA%A6%E6%9D%9F"><span class="nav-text">extern 约束</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E7%BA%A6%E6%9D%9F%E8%A1%A8%E8%BE%BE%E5%BC%8F"><span class="nav-text">4. 约束表达式</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#inside%EF%BC%9A%E5%85%81%E8%AE%B8%E5%93%AA%E4%BA%9B%E5%80%BC"><span class="nav-text">inside：允许哪些值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#dist%EF%BC%9A%E5%90%84%E5%80%BC%E5%87%BA%E7%8E%B0%E5%A4%9A%E9%A2%91%E7%B9%81"><span class="nav-text">dist：各值出现多频繁</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%95%B4%E5%90%AB%E4%B8%8E-if-else"><span class="nav-text">蕴含与 if-else</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#soft%EF%BC%9A%E5%81%8F%E5%A5%BD%E8%80%8C%E4%B8%8D%E6%98%AF%E8%A7%84%E5%88%99"><span class="nav-text">soft：偏好而不是规则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#solve-before%EF%BC%9A%E6%B1%82%E8%A7%A3%E9%A1%BA%E5%BA%8F%E6%8F%90%E7%A4%BA"><span class="nav-text">solve before：求解顺序提示</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9D%A1%E4%BB%B6%E8%A1%A8%E8%BE%BE%E5%BC%8F%E9%80%9F%E6%9F%A5"><span class="nav-text">条件表达式速查</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E6%95%B0%E7%BB%84%E4%B8%8E%E5%8A%A8%E6%80%81%E5%B0%BA%E5%AF%B8%E9%9A%8F%E6%9C%BA%E5%8C%96"><span class="nav-text">5. 数组与动态尺寸随机化</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%BA%E5%AE%9A%E6%95%B0%E7%BB%84"><span class="nav-text">固定数组</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E4%B8%8E%E9%98%9F%E5%88%97"><span class="nav-text">动态数组与队列</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#foreach-%E5%85%B3%E7%B3%BB%E7%BA%A6%E6%9D%9F"><span class="nav-text">foreach 关系约束</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#unique%EF%BC%9A%E4%BA%92%E4%B8%8D%E7%9B%B8%E5%90%8C"><span class="nav-text">unique：互不相同</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E7%BB%84%E5%90%88"><span class="nav-text">常见组合</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E9%9A%8F%E6%9C%BA%E5%8C%96%E5%9B%9E%E8%B0%83"><span class="nav-text">6. 随机化回调</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-randcase"><span class="nav-text">7. randcase</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E5%8D%8F%E8%AE%AE%E7%BA%A6%E6%9D%9F%E5%AE%9E%E6%88%98"><span class="nav-text">8. 协议约束实战</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#AXI-%E9%A3%8E%E6%A0%BC%E4%BA%8B%E5%8A%A1"><span class="nav-text">AXI 风格事务</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%85%E5%AD%98%E5%88%86%E5%8C%BA"><span class="nav-text">内存分区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%94%99%E8%AF%AF%E6%B3%A8%E5%85%A5"><span class="nav-text">错误注入</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-%E8%B0%83%E8%AF%95%E4%B8%8E%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">9. 调试与常见误区</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#randomize-%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%8E%92%E6%9F%A5%E9%A1%BA%E5%BA%8F"><span class="nav-text">randomize 失败的排查顺序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%80%A7%E8%83%BD%E6%8F%90%E7%A4%BA"><span class="nav-text">性能提示</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-%E5%B0%8F%E7%BB%93"><span class="nav-text">10. 小结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="nemo"
+      src="/uploads/avatar.jpg">
+  <p class="site-author-name" itemprop="name">nemo</p>
+  <div class="site-description" itemprop="description">NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">56</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hyw-zero" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hyw-zero" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hyw33666@gmail.com" title="E-Mail → mailto:hyw33666@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-randomization-constraints/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/avatar.jpg">
+      <meta itemprop="name" content="nemo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NEMO">
+      <meta itemprop="description" content="NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="SystemVerilog 随机化与约束：从 rand 到协议约束 | NEMO">
+      <meta itemprop="description" content="系统梳理 SystemVerilog 约束随机：rand&#x2F;randc、约束块与开关、inside&#x2F;dist&#x2F;蕴含&#x2F;soft&#x2F;solve before、数组与 unique、随机化回调、randcase，以及 AXI 与内存分区约束实战。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          SystemVerilog 随机化与约束：从 rand 到协议约束
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-04-01 09:40:00" itemprop="dateCreated datePublished" datetime="2022-04-01T09:40:00Z">2022-04-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/SystemVerilog/" itemprop="url" rel="index"><span itemprop="name">SystemVerilog</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>3.2k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>12 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">系统梳理 SystemVerilog 约束随机：rand/randc、约束块与开关、inside/dist/蕴含/soft/solve before、数组与 unique、随机化回调、randcase，以及 AXI 与内存分区约束实战。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<p>约束随机验证的价值在于：用少量规则描述“什么是合法激励”，让求解器生成大量测试向量。手写定向用例只能覆盖工程师想到的场景，约束随机还能撞出没想到的组合。</p>
+<p>但约束随机也有自己的坑：<code>randomize()</code> 静默返回 0、约束互相冲突、randc 被当成计数器、soft 被当成硬约束。这些问题大多不是语法不会写，而是没有理解求解器的工作方式。</p>
+<p>本文先讲随机化模型和语法，再讲数组、回调和 randcase，最后用 AXI 与内存分区两个例子把约束落到协议上。</p>
+<span id="more"></span>
+
+<h2 id="1-约束随机的工作模型"><a href="#1-约束随机的工作模型" class="headerlink" title="1. 约束随机的工作模型"></a>1. 约束随机的工作模型</h2><p>一个类里，只有声明为 <code>rand</code> 或 <code>randc</code> 的成员参与随机化。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> packet;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>]  len;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>]  payload[];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_len     &#123; len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">64</span>]&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_payload &#123; payload<span class="variable">.size</span>() == len; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line">packet p = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (!p<span class="variable">.randomize</span>())</span><br><span class="line">        <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;randomize failed&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>randomize()</code> 做三件事：</p>
+<ol>
+<li>收集当前对象所有启用的约束。</li>
+<li>为所有 rand &#x2F; randc 变量求一组满足约束的值。</li>
+<li>成功返回 1，失败返回 0。</li>
+</ol>
+<p>失败不会抛异常，也不会自动打印原因。所以每次调用都应该检查返回值，至少在回归环境中要检查。</p>
+<h3 id="内联约束"><a href="#内联约束" class="headerlink" title="内联约束"></a>内联约束</h3><p><code>randomize() with { ... }</code> 在本次调用上追加约束，不影响类内定义：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (!p<span class="variable">.randomize</span>() <span class="keyword">with</span> &#123; addr == <span class="number">32&#x27;h1000</span>; &#125;)</span><br><span class="line">    <span class="built_in">$error</span>(<span class="string">&quot;inline constraint conflict&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>内联约束只能追加，不能删除类内约束。类内约束与内联约束冲突时，<code>randomize()</code> 返回 0。</p>
+<h3 id="种子与复现"><a href="#种子与复现" class="headerlink" title="种子与复现"></a>种子与复现</h3><p>随机失败必须能复现，否则调试无从下手。对象可以单独设种子：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">p<span class="variable">.srandom</span>(<span class="number">32&#x27;h1234_5678</span>);</span><br><span class="line"><span class="keyword">if</span> (!p<span class="variable">.randomize</span>()) ...</span><br></pre></td></tr></table></figure>
+
+<p>也可以给全局随机数发生器设种子：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$urandom(<span class="number">32&#x27;h1234_5678</span>);</span><br><span class="line"><span class="keyword">int</span> x = $urandom_range(<span class="number">0</span>, <span class="number">15</span>);</span><br></pre></td></tr></table></figure>
+
+<p>回归脚本应记录每个用例的种子。复现时用同一个种子、同一个约束集合、同一个仿真器版本，才能得到相同结果。</p>
+<h3 id="非类变量的随机化"><a href="#非类变量的随机化" class="headerlink" title="非类变量的随机化"></a>非类变量的随机化</h3><p><code>std::randomize()</code> 可以随机化作用域里的普通变量：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a, b;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (!std::randomize(a, b) <span class="keyword">with</span> &#123; a &lt; b; a <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">15</span>]&#125;; &#125;)</span><br><span class="line">    <span class="built_in">$error</span>(<span class="string">&quot;scope randomize failed&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>它适合小段临时激励，不适合替代事务类上的约束模型。</p>
+<h2 id="2-rand、randc-与-rand-mode"><a href="#2-rand、randc-与-rand-mode" class="headerlink" title="2. rand、randc 与 rand_mode"></a>2. rand、randc 与 rand_mode</h2><p><code>rand</code> 每次独立取值，可能连续取到相同值；<code>randc</code> 在满足约束的取值集合内循环，一轮取完之前不重复。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> t;</span><br><span class="line">    <span class="keyword">rand</span>  <span class="keyword">bit</span> [<span class="number">1</span>:<span class="number">0</span>] a;    <span class="comment">// 可能 1, 1, 3, 0, ...</span></span><br><span class="line">    <span class="keyword">randc</span> <span class="keyword">bit</span> [<span class="number">1</span>:<span class="number">0</span>] b;    <span class="comment">// 0, 2, 1, 3 轮完才重复</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p><code>randc</code> 不是计数器，它只保证“不重复”，不保证递增。位宽很大时，<code>randc</code> 需要记录已经用过的值，开销会明显上升。</p>
+<h3 id="关闭某个变量的随机化"><a href="#关闭某个变量的随机化" class="headerlink" title="关闭某个变量的随机化"></a>关闭某个变量的随机化</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">p<span class="variable">.addr</span><span class="variable">.rand_mode</span>(<span class="number">0</span>);   <span class="comment">// addr 保持当前值</span></span><br><span class="line">p<span class="variable">.randomize</span>();</span><br><span class="line">p<span class="variable">.addr</span><span class="variable">.rand_mode</span>(<span class="number">1</span>);   <span class="comment">// 恢复</span></span><br></pre></td></tr></table></figure>
+
+<p><code>rand_mode</code> 常用于“其他字段继续随机，只固定地址”的定向场景。</p>
+<h3 id="非-rand-成员"><a href="#非-rand-成员" class="headerlink" title="非 rand 成员"></a>非 rand 成员</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> t;</span><br><span class="line">    <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] base = <span class="number">32&#x27;h1000</span>;   <span class="comment">// 不参与随机</span></span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] offset;</span><br><span class="line">    <span class="keyword">constraint</span> c &#123; offset &lt; base; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>非 rand 成员在 <code>randomize()</code> 中保持原值，但约束可以读取它。<code>base</code> 变了，<code>offset</code> 的取值范围也会跟着变。</p>
+<h2 id="3-约束块与开关"><a href="#3-约束块与开关" class="headerlink" title="3. 约束块与开关"></a>3. 约束块与开关</h2><h3 id="命名约束"><a href="#命名约束" class="headerlink" title="命名约束"></a>命名约束</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> txn;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] len;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_addr &#123; addr <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">127</span>]&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_len  &#123; len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">8</span>]&#125;; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>一个类里的多个约束块同时生效，关系是逻辑与。约束块的书写顺序不影响求解结果。</p>
+<h3 id="constraint-mode"><a href="#constraint-mode" class="headerlink" title="constraint_mode"></a>constraint_mode</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">txn t = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line">t<span class="variable">.c_len</span><span class="variable">.constraint_mode</span>(<span class="number">0</span>);   <span class="comment">// 只关闭这个实例的 c_len</span></span><br><span class="line"><span class="keyword">if</span> (!t<span class="variable">.randomize</span>()) ...</span><br><span class="line">t<span class="variable">.c_len</span><span class="variable">.constraint_mode</span>(<span class="number">1</span>);   <span class="comment">// 恢复</span></span><br></pre></td></tr></table></figure>
+
+<p>关闭约束后，求解器不再要求该条件成立。定向测试、错误注入都靠它。</p>
+<h3 id="继承中的覆盖"><a href="#继承中的覆盖" class="headerlink" title="继承中的覆盖"></a>继承中的覆盖</h3><p>派生类可以定义同名约束，覆盖父类版本：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> ext_txn <span class="keyword">extends</span> txn;</span><br><span class="line">    <span class="keyword">constraint</span> c_len &#123; len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">4</span>]&#125;; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>覆盖后只保留派生类版本，父类的 <code>c_len</code> 不再生效。需要保留父类规则时，换一个约束名，或者在派生约束里显式写出更完整的条件。</p>
+<h3 id="static-约束"><a href="#static-约束" class="headerlink" title="static 约束"></a>static 约束</h3><p><code>static constraint</code> 与普通约束的逻辑相同，区别只在 <code>constraint_mode()</code> 的作用范围：静态约束的开关状态由整个类共享。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> txn;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] len;</span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">constraint</span> c_len &#123; len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">8</span>]&#125;; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line">txn::c_len<span class="variable">.constraint_mode</span>(<span class="number">0</span>);   <span class="comment">// 对所有实例关闭</span></span><br></pre></td></tr></table></figure>
+
+<p>静态约束仍然可以引用实例成员。它适合“整个类型统一打开或关闭”的规则，不适合需要按实例微调的场景。</p>
+<h3 id="extern-约束"><a href="#extern-约束" class="headerlink" title="extern 约束"></a>extern 约束</h3><p>约束实现也可以放在类外：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> txn;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">extern</span> <span class="keyword">constraint</span> c_addr;</span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">constraint</span> txn::c_addr &#123; addr <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">127</span>]&#125;; &#125;</span><br></pre></td></tr></table></figure>
+
+<p>它和 <code>extern</code> 方法一样，只是把定义与类声明分开，便于按文件组织大型约束库。</p>
+<h2 id="4-约束表达式"><a href="#4-约束表达式" class="headerlink" title="4. 约束表达式"></a>4. 约束表达式</h2><h3 id="inside：允许哪些值"><a href="#inside：允许哪些值" class="headerlink" title="inside：允许哪些值"></a>inside：允许哪些值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_addr &#123;</span><br><span class="line">    addr <span class="keyword">inside</span> &#123;[<span class="number">32&#x27;h0000</span>:<span class="number">32&#x27;h00FF</span>], <span class="number">32&#x27;h200</span>, <span class="number">32&#x27;h400</span>&#125;;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">constraint</span> c_excl &#123;</span><br><span class="line">    !(addr <span class="keyword">inside</span> &#123;[<span class="number">32&#x27;h100</span>:<span class="number">32&#x27;h1FF</span>]&#125;);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>inside</code> 是硬约束：值必须落在集合内。集合可以是单个值、区间，也可以混合。</p>
+<h3 id="dist：各值出现多频繁"><a href="#dist：各值出现多频繁" class="headerlink" title="dist：各值出现多频繁"></a>dist：各值出现多频繁</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_kind &#123;</span><br><span class="line">    kind <span class="keyword">dist</span> &#123;READ := <span class="number">8</span>, WRITE := <span class="number">2</span>&#125;;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">constraint</span> c_len_dist &#123;</span><br><span class="line">    len <span class="keyword">dist</span> &#123;[<span class="number">1</span>:<span class="number">4</span>] :/ <span class="number">80</span>, [<span class="number">5</span>:<span class="number">8</span>] :/ <span class="number">20</span>&#125;;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>:=</code></td>
+<td>给列表中每个值相同的权重</td>
+</tr>
+<tr>
+<td><code>:/</code></td>
+<td>把权重平均分给区间内的每个值</td>
+</tr>
+</tbody></table>
+<p><code>dist</code> 只控制分布倾向，不保证精确比例。权重是相对值，总和不必是 100。</p>
+<h3 id="蕴含与-if-else"><a href="#蕴含与-if-else" class="headerlink" title="蕴含与 if-else"></a>蕴含与 if-else</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_fast &#123;</span><br><span class="line">    (mode == FAST) -&gt; (len &lt;= <span class="number">4</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>-&gt;</code> 是单向条件：前件为假时，后件不受任何约束。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_mode &#123;</span><br><span class="line">    <span class="keyword">if</span> (mode == FAST) len &lt;= <span class="number">4</span>;</span><br><span class="line">    <span class="keyword">else</span>              len &gt;= <span class="number">8</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>if-else</code> 会约束两个分支。需要“否则必须如何”时用 if-else；只需要“若 A 则 B”时用蕴含。</p>
+<h3 id="soft：偏好而不是规则"><a href="#soft：偏好而不是规则" class="headerlink" title="soft：偏好而不是规则"></a>soft：偏好而不是规则</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_default &#123;</span><br><span class="line">    <span class="keyword">soft</span> len == <span class="number">4</span>;</span><br><span class="line">    len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">8</span>]&#125;;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>soft</code> 是“尽量满足”。当它与硬约束冲突时，求解器丢弃 soft，保证硬约束成立。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">p<span class="variable">.randomize</span>() <span class="keyword">with</span> &#123; len == <span class="number">8</span>; &#125;;   <span class="comment">// soft len == 4 被丢弃</span></span><br></pre></td></tr></table></figure>
+
+<p>正确性永远不能只靠 soft。soft 适合默认值、偏好分布和可以被测试覆盖的弱规则。</p>
+<h3 id="solve-before：求解顺序提示"><a href="#solve-before：求解顺序提示" class="headerlink" title="solve before：求解顺序提示"></a>solve before：求解顺序提示</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_order &#123;</span><br><span class="line">    <span class="keyword">solve</span> mode <span class="keyword">before</span> len;</span><br><span class="line">    (mode == FAST) -&gt; (len &lt;= <span class="number">4</span>);</span><br><span class="line">    (mode == SLOW) -&gt; (len &gt;= <span class="number">8</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>solve...before</code> 不改变解空间，只告诉求解器先确定哪个变量，以减少分支和求解时间。它不能解决约束冲突。</p>
+<h3 id="条件表达式速查"><a href="#条件表达式速查" class="headerlink" title="条件表达式速查"></a>条件表达式速查</h3><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+<th>前件为假时</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>A -&gt; B</code></td>
+<td>若 A 则 B</td>
+<td>B 不受约束</td>
+</tr>
+<tr>
+<td><code>if (A) B; else C;</code></td>
+<td>二选一</td>
+<td>C 必须成立</td>
+</tr>
+<tr>
+<td><code>soft A</code></td>
+<td>尽量满足 A</td>
+<td>可被硬约束覆盖</td>
+</tr>
+<tr>
+<td><code>solve a before b</code></td>
+<td>先算 a</td>
+<td>只影响顺序</td>
+</tr>
+</tbody></table>
+<h2 id="5-数组与动态尺寸随机化"><a href="#5-数组与动态尺寸随机化" class="headerlink" title="5. 数组与动态尺寸随机化"></a>5. 数组与动态尺寸随机化</h2><p>数组随机化通常分三层：尺寸、元素、元素之间的关系。</p>
+<h3 id="固定数组"><a href="#固定数组" class="headerlink" title="固定数组"></a>固定数组</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> pkt;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] data[<span class="number">4</span>];</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p><code>randomize()</code> 时四个元素各自独立取值。</p>
+<h3 id="动态数组与队列"><a href="#动态数组与队列" class="headerlink" title="动态数组与队列"></a>动态数组与队列</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> frame;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] payload[];</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">int</span> <span class="keyword">unsigned</span> len;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_size &#123;</span><br><span class="line">        len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">64</span>]&#125;;</span><br><span class="line">        payload<span class="variable">.size</span>() == len;</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>动态数组和队列的长度也可以随机。先约束 <code>size()</code>，求解器才会在对应长度上分配元素。</p>
+<h3 id="foreach-关系约束"><a href="#foreach-关系约束" class="headerlink" title="foreach 关系约束"></a>foreach 关系约束</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> ramp;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] data[<span class="number">8</span>];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_inc &#123;</span><br><span class="line">        <span class="keyword">foreach</span> (data[i])</span><br><span class="line">            <span class="keyword">if</span> (i &gt; <span class="number">0</span>) data[i] &gt; data[i-<span class="number">1</span>];</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>二维数组同样可以逐元素约束：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] grid[<span class="number">4</span>][<span class="number">4</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">constraint</span> c_grid &#123;</span><br><span class="line">    <span class="keyword">foreach</span> (grid[i,j])</span><br><span class="line">        grid[i][j] == i * <span class="number">4</span> + j;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>注意边界索引。<code>i == 0</code> 时访问 <code>data[i-1]</code> 会越界，必须用 <code>if</code> 保护。</p>
+<h3 id="unique：互不相同"><a href="#unique：互不相同" class="headerlink" title="unique：互不相同"></a>unique：互不相同</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> id_pool;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] id[<span class="number">8</span>];</span><br><span class="line">    <span class="keyword">constraint</span> c_uniq &#123; <span class="keyword">unique</span> &#123;id&#125;; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>等价的显式写法：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_uniq &#123;</span><br><span class="line">    <span class="keyword">foreach</span> (id[i])</span><br><span class="line">        <span class="keyword">foreach</span> (id[j])</span><br><span class="line">            <span class="keyword">if</span> (i != j) id[i] != id[j];</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>唯一性是全局约束，元素越多求解越慢。元素个数接近取值范围上限时，可能直接无解。</p>
+<h3 id="常见组合"><a href="#常见组合" class="headerlink" title="常见组合"></a>常见组合</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> burst;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] data[];</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] len;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_burst &#123;</span><br><span class="line">        len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">16</span>]&#125;;</span><br><span class="line">        data<span class="variable">.size</span>() == len;</span><br><span class="line">        <span class="keyword">foreach</span> (data[i])</span><br><span class="line">            data[i] <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">127</span>]&#125;;</span><br><span class="line">        <span class="keyword">unique</span> &#123;data&#125;;</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>尺寸、元素范围、元素关系同时成立，才是一组完整的数组约束。</p>
+<h2 id="6-随机化回调"><a href="#6-随机化回调" class="headerlink" title="6. 随机化回调"></a>6. 随机化回调</h2><p><code>pre_randomize()</code> 在求解前执行，<code>post_randomize()</code> 在成功赋值后执行。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> txn;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">bit</span> fast_mode;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_align &#123; addr % <span class="number">4</span> == <span class="number">0</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> pre_randomize();</span><br><span class="line">        c_align<span class="variable">.constraint_mode</span>(fast_mode ? <span class="number">0</span> : <span class="number">1</span>);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> post_randomize();</span><br><span class="line">        <span class="keyword">if</span> (addr % <span class="number">4</span> != <span class="number">0</span>)</span><br><span class="line">            `uvm_error(<span class="string">&quot;ALIGN&quot;</span>, <span class="string">&quot;addr not aligned&quot;</span>)</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>典型用法：</p>
+<ul>
+<li><code>pre_randomize</code>：根据模式打开&#x2F;关闭约束，准备随机化所需的状态。</li>
+<li><code>post_randomize</code>：计算结果字段、做合法性检查、记录统计。</li>
+</ul>
+<p>注意两点：</p>
+<ol>
+<li><code>randomize()</code> 失败时 <code>post_randomize()</code> 不执行。</li>
+<li>在 <code>post_randomize()</code> 里修改随机字段，不会重新求解，可能破坏约束。</li>
+</ol>
+<p>回调里不要做重计算或阻塞等待，否则会拖慢整个随机化过程。</p>
+<h2 id="7-randcase"><a href="#7-randcase" class="headerlink" title="7. randcase"></a>7. randcase</h2><p><code>randcase</code> 按权重选择一个分支执行，适合混合正常、错误、边界激励。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">randcase</span></span><br><span class="line">    <span class="number">8</span>: drive_normal();</span><br><span class="line">    <span class="number">2</span>: drive_error();</span><br><span class="line">    <span class="number">1</span>: drive_boundary();</span><br><span class="line"><span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
+
+<p>权重是相对比例，总权重不必为 100。所有分支权重都为 0 时行为没有意义，必须避免。</p>
+<table>
+<thead>
+<tr>
+<th>语句</th>
+<th>选择依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>case</code></td>
+<td>表达式的值</td>
+</tr>
+<tr>
+<td><code>randcase</code></td>
+<td>权重随机</td>
+</tr>
+<tr>
+<td><code>if-else</code></td>
+<td>条件真假</td>
+</tr>
+</tbody></table>
+<p><code>randcase</code> 是过程语句，只能出现在 initial、always、task、function 中，不可综合。</p>
+<h2 id="8-协议约束实战"><a href="#8-协议约束实战" class="headerlink" title="8. 协议约束实战"></a>8. 协议约束实战</h2><h3 id="AXI-风格事务"><a href="#AXI-风格事务" class="headerlink" title="AXI 风格事务"></a>AXI 风格事务</h3><p>把协议条款逐条翻译成约束：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> axi_txn;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>]  len;      <span class="comment">// AxLEN，实际拍数 = len + 1</span></span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">2</span>:<span class="number">0</span>]  size;     <span class="comment">// 每拍字节数 = 1 &lt;&lt; size</span></span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">1</span>:<span class="number">0</span>]  burst;    <span class="comment">// 0 FIXED, 1 INCR, 2 WRAP</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_burst &#123; burst <span class="keyword">inside</span> &#123;<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_len   &#123; len <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">15</span>]&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_size  &#123; size <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">3</span>]&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_align &#123; addr % (<span class="number">1</span> &lt;&lt; size) == <span class="number">0</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 一次突发不能跨 4 KB 边界</span></span><br><span class="line">    <span class="keyword">constraint</span> c_4k &#123;</span><br><span class="line">        (addr[<span class="number">11</span>:<span class="number">0</span>] + (len + <span class="number">1</span>) * (<span class="number">1</span> &lt;&lt; size)) &lt;= <span class="number">4096</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// WRAP 的拍数只能是 2、4、8、16</span></span><br><span class="line">    <span class="keyword">constraint</span> c_wrap_len &#123;</span><br><span class="line">        (burst == <span class="number">2</span>) -&gt; ((len + <span class="number">1</span>) <span class="keyword">inside</span> &#123;<span class="number">2</span>, <span class="number">4</span>, <span class="number">8</span>, <span class="number">16</span>&#125;);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// WRAP 的起始地址按整个传输大小对齐</span></span><br><span class="line">    <span class="keyword">constraint</span> c_wrap_align &#123;</span><br><span class="line">        (burst == <span class="number">2</span>) -&gt; (addr % ((len + <span class="number">1</span>) * (<span class="number">1</span> &lt;&lt; size)) == <span class="number">0</span>);</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>约束</th>
+<th>协议含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>c_burst</code></td>
+<td>只允许 FIXED &#x2F; INCR &#x2F; WRAP</td>
+</tr>
+<tr>
+<td><code>c_len</code></td>
+<td>AxLEN 范围 0–15，对应 1–16 拍</td>
+</tr>
+<tr>
+<td><code>c_size</code></td>
+<td>每拍 1、2、4、8 字节</td>
+</tr>
+<tr>
+<td><code>c_align</code></td>
+<td>地址按传输宽度对齐</td>
+</tr>
+<tr>
+<td><code>c_4k</code></td>
+<td>突发不跨 4 KB 边界</td>
+</tr>
+<tr>
+<td><code>c_wrap_len</code></td>
+<td>WRAP 拍数只能为 2&#x2F;4&#x2F;8&#x2F;16</td>
+</tr>
+<tr>
+<td><code>c_wrap_align</code></td>
+<td>WRAP 起始地址按总传输大小对齐</td>
+</tr>
+</tbody></table>
+<p>这些约束是“协议合法”的子集，不是全部。写完后先跑一次 <code>randomize()</code> 确认可满足，再逐步加入更细的规则。</p>
+<h3 id="内存分区"><a href="#内存分区" class="headerlink" title="内存分区"></a>内存分区</h3><p>把地址空间切成若干区域，用 <code>dist</code> 控制访问频率，用蕴含把区域与地址绑定：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> mem_txn;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">1</span>:<span class="number">0</span>]  region;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_region &#123;</span><br><span class="line">        region <span class="keyword">dist</span> &#123;<span class="number">0</span> := <span class="number">5</span>, <span class="number">1</span> := <span class="number">3</span>, <span class="number">2</span> := <span class="number">2</span>&#125;;</span><br><span class="line">        (region == <span class="number">0</span>) -&gt; (addr <span class="keyword">inside</span> &#123;[<span class="number">32&#x27;h0000</span>:<span class="number">32&#x27;h0FFF</span>]&#125;);</span><br><span class="line">        (region == <span class="number">1</span>) -&gt; (addr <span class="keyword">inside</span> &#123;[<span class="number">32&#x27;h1000</span>:<span class="number">32&#x27;h1FFF</span>]&#125;);</span><br><span class="line">        (region == <span class="number">2</span>) -&gt; (addr <span class="keyword">inside</span> &#123;[<span class="number">32&#x27;h2000</span>:<span class="number">32&#x27;h2FFF</span>]&#125;);</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p><code>dist</code> 已经把 <code>region</code> 限制在 0、1、2，因此不需要额外排除 3。</p>
+<h3 id="错误注入"><a href="#错误注入" class="headerlink" title="错误注入"></a>错误注入</h3><p>合法约束写好后，错误注入只需要临时关掉一条规则：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">mem_txn m = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line">m<span class="variable">.c_region</span><span class="variable">.constraint_mode</span>(<span class="number">0</span>);</span><br><span class="line"><span class="keyword">if</span> (!m<span class="variable">.randomize</span>() <span class="keyword">with</span> &#123; addr == <span class="number">32&#x27;hFFFF_FFFF</span>; &#125;)</span><br><span class="line">    <span class="built_in">$error</span>(<span class="string">&quot;injection failed&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>或者用 <code>rand_mode</code> 固定其他字段，只让目标字段随机。</p>
+<h2 id="9-调试与常见误区"><a href="#9-调试与常见误区" class="headerlink" title="9. 调试与常见误区"></a>9. 调试与常见误区</h2><h3 id="randomize-失败的排查顺序"><a href="#randomize-失败的排查顺序" class="headerlink" title="randomize 失败的排查顺序"></a>randomize 失败的排查顺序</h3><ol>
+<li>确认对象已经 <code>new()</code>。</li>
+<li>确认目标变量声明为 <code>rand</code>。</li>
+<li>逐条关闭约束，定位冲突来源。</li>
+<li>检查数组 <code>size()</code> 与元素约束是否矛盾。</li>
+<li>检查 <code>unique</code> 的元素个数是否超过取值范围。</li>
+<li>检查枚举、位宽是否放得下目标值。</li>
+<li>检查 <code>solve before</code> 是否形成循环依赖。</li>
+</ol>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (!p<span class="variable">.randomize</span>()) <span class="keyword">begin</span></span><br><span class="line">    `uvm_error(<span class="string">&quot;RND&quot;</span>, <span class="string">&quot;randomize failed&quot;</span>)</span><br><span class="line">    p<span class="variable">.print</span>();          <span class="comment">// 打印当前约束和字段，便于定位</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
+<li><strong>不检查 <code>randomize()</code> 返回值</strong>：约束冲突时静默失败，后续用的是旧值。</li>
+<li><strong>把 <code>randc</code> 当计数器</strong>：它只保证不重复，不保证递增。</li>
+<li><strong>认为 <code>-&gt;</code> 等于 if-else</strong>：蕴含在前件为假时完全不约束后件。</li>
+<li><strong>把 soft 当硬约束</strong>：冲突时 soft 会被丢弃。</li>
+<li><strong>以为 <code>with</code> 能删除类内约束</strong>：它只能追加，冲突仍然失败。</li>
+<li><strong>约束数组时忘记 <code>size()</code></strong>：动态数组长度没有约束，元素约束可能无意义。</li>
+<li><strong>对大数组使用 <code>unique</code></strong>：求解代价高，容易无解。</li>
+<li><strong>在 <code>post_randomize()</code> 中改随机值</strong>：不会重新求解。</li>
+<li><strong>回归不记录种子</strong>：失败无法复现。</li>
+<li><strong>约束过紧</strong>：看起来“更安全”，实际让求解器无解或只生成极少数组合。</li>
+</ol>
+<h3 id="性能提示"><a href="#性能提示" class="headerlink" title="性能提示"></a>性能提示</h3><ul>
+<li>用 <code>solve before</code> 把选择变量放在前面，减少分支。</li>
+<li>用 <code>dist</code> 表达分布，不要用大量重叠的 <code>inside</code> 区间。</li>
+<li>大数组避免全量 <code>unique</code> 和复杂 <code>foreach</code> 关系。</li>
+<li>尽量让约束是局部的，少写跨对象的长依赖链。</li>
+</ul>
+<h2 id="10-小结"><a href="#10-小结" class="headerlink" title="10. 小结"></a>10. 小结</h2><p>约束随机可以按四层理解：</p>
+<ol>
+<li><strong>声明</strong>：<code>rand</code> &#x2F; <code>randc</code> 决定哪些字段参与随机。</li>
+<li><strong>规则</strong>：<code>constraint</code> 用 <code>inside</code>、<code>dist</code>、蕴含、<code>foreach</code>、<code>unique</code> 描述合法空间。</li>
+<li><strong>控制</strong>：<code>randomize() with</code>、<code>constraint_mode</code>、<code>rand_mode</code>、<code>soft</code>、<code>solve before</code> 调整单次行为和求解效率。</li>
+<li><strong>复现</strong>：检查返回值、记录种子、分析失败原因。</li>
+</ol>
+<p>协议约束不是把 spec 抄一遍，而是把“必须成立”的条款转成硬约束，把“偏好”转成 soft 或 dist，再用覆盖率验证这些规则是否真的被走到。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer"><div class="passage-end-tag">
+  ------------- 本文结束 <i class="fa fa-paw"></i> 感谢阅读 -------------
+</div>
+
+
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wx.png" alt="nemo 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="nemo 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
+              <a href="/tags/%E9%9A%8F%E6%9C%BA%E5%8C%96/" rel="tag"># 随机化</a>
+              <a href="/tags/rand/" rel="tag"># rand</a>
+              <a href="/tags/randc/" rel="tag"># randc</a>
+              <a href="/tags/constraint/" rel="tag"># constraint</a>
+              <a href="/tags/randomize/" rel="tag"># randomize</a>
+              <a href="/tags/inside/" rel="tag"># inside</a>
+              <a href="/tags/dist/" rel="tag"># dist</a>
+              <a href="/tags/soft/" rel="tag"># soft</a>
+              <a href="/tags/solve-before/" rel="tag"># solve before</a>
+              <a href="/tags/randcase/" rel="tag"># randcase</a>
+              <a href="/tags/unique/" rel="tag"># unique</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2022/04/01/systemverilog-class-oop/" rel="prev" title="SystemVerilog 面向对象：class、继承、多态与对象管理">
+                  <i class="fa fa-angle-left"></i> SystemVerilog 面向对象：class、继承、多态与对象管理
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2022/04/01/systemverilog-functional-coverage/" rel="next" title="SystemVerilog 功能覆盖率：covergroup、cross 与 UVM 实战">
+                  SystemVerilog 功能覆盖率：covergroup、cross 与 UVM 实战 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments" id="lv-container" data-id="city" data-uid="MTAyMC80MzU4NC8yMDEyMw=="></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">nemo</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">244k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">14:46</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button" tabindex="0" aria-label="切换侧栏">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="/js/third-party/comments/livere.js" defer></script>
+<script src="/js/clicklove.js?v=2"></script>
+<script src="/js/a11y.js?v=3"></script>
+<script src="/js/live2d-autoload.js?v=11"></script>
+
+<script src="/js/busuanzi.js?v=1"></script>
+
+<div class="sidebar-music" id="sidebar-music">
+  <div class="sidebar-music-head">
+    <span class="sidebar-music-brand"><i class="fa fa-headphones"></i> NEMO FM</span>
+    <button type="button" class="sidebar-music-status" id="nemo-music-status" aria-live="polite">连接中</button>
+  </div>
+  <div class="nemo-player" id="nemo-player">
+    <div class="nemo-player-loading">正在连接音乐源…</div>
+  </div>
+</div>
+<script src="/js/nemo-player.js?v=8"></script>
+
+</body>
+</html>
