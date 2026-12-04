@@ -19,17 +19,21 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 系列第 111 篇：讲解 generator、driver、monitor、scoreboard、checker 的职责划分与数据流。">
+    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理验证平台分层、激励的产生与驱动、观察与比对，含代码示例与常见陷阱。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="SystemVerilog testbench architecture：验证平台分层">
+<meta property="og:title" content="SystemVerilog 验证平台架构：generator、driver、monitor 与 scoreboard">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-testbench-architecture/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 系列第 111 篇：讲解 generator、driver、monitor、scoreboard、checker 的职责划分与数据流。">
+<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理验证平台分层、激励的产生与驱动、观察与比对，含代码示例与常见陷阱。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-04-01T20:00:00.000Z">
 <meta property="article:modified_time" content="2022-04-01T20:00:00.000Z">
 <meta property="article:author" content="nemo">
 <meta property="article:tag" content="SystemVerilog">
+<meta property="article:tag" content="driver">
+<meta property="article:tag" content="generator">
+<meta property="article:tag" content="monitor">
+<meta property="article:tag" content="scoreboard">
 <meta property="article:tag" content="testbench">
 <meta property="article:tag" content="架构">
 <meta name="twitter:card" content="summary">
@@ -38,10 +42,10 @@
 <link rel="canonical" href="https://hyw-zero.github.io/2022/04/02/systemverilog-testbench-architecture/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/04/02/systemverilog-testbench-architecture/","path":"2022/04/02/systemverilog-testbench-architecture/","title":"SystemVerilog testbench architecture：验证平台分层"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/04/02/systemverilog-testbench-architecture/","path":"2022/04/02/systemverilog-testbench-architecture/","title":"SystemVerilog 验证平台架构：generator、driver、monitor 与 scoreboard"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
-<title>SystemVerilog testbench architecture：验证平台分层 | NEMO</title>
+<title>SystemVerilog 验证平台架构：generator、driver、monitor 与 scoreboard | NEMO</title>
   
 
 
@@ -170,7 +174,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%85%B8%E5%9E%8B%E5%88%86%E5%B1%82"><span class="nav-text">1. 典型分层</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%90%84%E5%B1%82%E8%81%8C%E8%B4%A3"><span class="nav-text">2. 各层职责</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E6%95%B0%E6%8D%AE%E6%B5%81"><span class="nav-text">3. 数据流</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E6%9C%80%E5%B0%8F%E9%AA%A8%E6%9E%B6"><span class="nav-text">4. 最小骨架</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">5. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E9%AA%8C%E8%AF%81%E5%B9%B3%E5%8F%B0%E5%88%86%E5%B1%82"><span class="nav-text">1. 验证平台分层</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B8%E5%9E%8B%E5%88%86%E5%B1%82"><span class="nav-text">典型分层</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%90%84%E5%B1%82%E8%81%8C%E8%B4%A3"><span class="nav-text">各层职责</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B0%E6%8D%AE%E6%B5%81"><span class="nav-text">数据流</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%80%E5%B0%8F%E9%AA%A8%E6%9E%B6"><span class="nav-text">最小骨架</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%BF%80%E5%8A%B1%E7%9A%84%E4%BA%A7%E7%94%9F%E4%B8%8E%E9%A9%B1%E5%8A%A8"><span class="nav-text">2. 激励的产生与驱动</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8B%E5%8A%A1%E5%AE%9A%E4%B9%89"><span class="nav-text">事务定义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#generator"><span class="nav-text">generator</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#driver"><span class="nav-text">driver</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B3%E9%94%AE%E7%BA%A6%E5%AE%9A"><span class="nav-text">关键约定</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E8%A7%82%E5%AF%9F%E4%B8%8E%E6%AF%94%E5%AF%B9"><span class="nav-text">3. 观察与比对</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#monitor"><span class="nav-text">monitor</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#scoreboard"><span class="nav-text">scoreboard</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%A1%BA%E5%BA%8F%E4%B8%8E%E4%B9%B1%E5%BA%8F"><span class="nav-text">顺序与乱序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%9F%E6%9C%9B%E4%BB%8E%E5%93%AA%E6%9D%A5"><span class="nav-text">期望从哪来</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-2"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-2"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -185,7 +189,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">163</span>
+          <span class="site-state-item-count">74</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -196,7 +200,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">184</span>
+        <span class="site-state-item-count">188</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -248,12 +252,12 @@
     </span>
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="SystemVerilog testbench architecture：验证平台分层 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 系列第 111 篇：讲解 generator、driver、monitor、scoreboard、checker 的职责划分与数据流。">
+      <meta itemprop="name" content="SystemVerilog 验证平台架构：generator、driver、monitor 与 scoreboard | NEMO">
+      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理验证平台分层、激励的产生与驱动、观察与比对，含代码示例与常见陷阱。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
-          SystemVerilog testbench architecture：验证平台分层
+          SystemVerilog 验证平台架构：generator、driver、monitor 与 scoreboard
         </h1>
 
         <div class="post-meta-container">
@@ -290,18 +294,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>350</span>
+      <span>994</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>4 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 111 篇：讲解 generator、driver、monitor、scoreboard、checker 的职责划分与数据流。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理验证平台分层、激励的产生与驱动、观察与比对，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -309,12 +313,13 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>一个可维护的 testbench 不是一堆 initial 块的集合，而是职责清晰的分层结构。分层的目的不是“好看”，而是让每一层可独立替换和复用。</p>
+<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖验证平台分层、激励的产生与驱动、观察与比对。</p>
 <span id="more"></span>
 
-<h2 id="1-典型分层"><a href="#1-典型分层" class="headerlink" title="1. 典型分层"></a>1. 典型分层</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">test</span><br><span class="line">  └── environment</span><br><span class="line">        ├── agent</span><br><span class="line">        │     ├── sequencer / generator</span><br><span class="line">        │     ├── driver</span><br><span class="line">        │     └── monitor</span><br><span class="line">        ├── scoreboard</span><br><span class="line">        └── coverage</span><br></pre></td></tr></table></figure>
+<h2 id="1-验证平台分层"><a href="#1-验证平台分层" class="headerlink" title="1. 验证平台分层"></a>1. 验证平台分层</h2><p>一个可维护的 testbench 不是一堆 initial 块的集合，而是职责清晰的分层结构。分层的目的不是“好看”，而是让每一层可独立替换和复用。</p>
+<h3 id="典型分层"><a href="#典型分层" class="headerlink" title="典型分层"></a>典型分层</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">test</span><br><span class="line">  └── environment</span><br><span class="line">        ├── agent</span><br><span class="line">        │     ├── sequencer / generator</span><br><span class="line">        │     ├── driver</span><br><span class="line">        │     └── monitor</span><br><span class="line">        ├── scoreboard</span><br><span class="line">        └── coverage</span><br></pre></td></tr></table></figure>
 
-<h2 id="2-各层职责"><a href="#2-各层职责" class="headerlink" title="2. 各层职责"></a>2. 各层职责</h2><table>
+<h3 id="各层职责"><a href="#各层职责" class="headerlink" title="各层职责"></a>各层职责</h3><table>
 <thead>
 <tr>
 <th>组件</th>
@@ -348,18 +353,55 @@
 <td>影响控制流</td>
 </tr>
 </tbody></table>
-<h2 id="3-数据流"><a href="#3-数据流" class="headerlink" title="3. 数据流"></a>3. 数据流</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// generator → driver</span></span><br><span class="line">mailbox <span class="variable">#(transaction) gen2drv = new(8)</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// monitor → scoreboard</span></span><br><span class="line">mailbox <span class="variable">#(transaction) mon2sb = new()</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// monitor → coverage</span></span><br><span class="line"><span class="comment">// 直接调用 covergroup.sample()</span></span><br></pre></td></tr></table></figure>
+<h3 id="数据流"><a href="#数据流" class="headerlink" title="数据流"></a>数据流</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// generator → driver</span></span><br><span class="line">mailbox <span class="variable">#(transaction) gen2drv = new(8)</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// monitor → scoreboard</span></span><br><span class="line">mailbox <span class="variable">#(transaction) mon2sb = new()</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// monitor → coverage</span></span><br><span class="line"><span class="comment">// 直接调用 covergroup.sample()</span></span><br></pre></td></tr></table></figure>
 
 <p>generator 与 driver 通过 mailbox 解耦，monitor 只观察引脚，scoreboard 只做比对。任何跨层直接调用都会破坏可复用性。</p>
-<h2 id="4-最小骨架"><a href="#4-最小骨架" class="headerlink" title="4. 最小骨架"></a>4. 最小骨架</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> env;</span><br><span class="line">    generator  gen;</span><br><span class="line">    driver     drv;</span><br><span class="line">    monitor    mon;</span><br><span class="line">    scoreboard sb;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> build();</span><br><span class="line">        gen = <span class="keyword">new</span>();</span><br><span class="line">        drv = <span class="keyword">new</span>();</span><br><span class="line">        mon = <span class="keyword">new</span>();</span><br><span class="line">        sb  = <span class="keyword">new</span>();</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> run();</span><br><span class="line">        <span class="keyword">fork</span></span><br><span class="line">            gen<span class="variable">.run</span>();</span><br><span class="line">            drv<span class="variable">.run</span>();</span><br><span class="line">            mon<span class="variable">.run</span>();</span><br><span class="line">            sb<span class="variable">.run</span>();</span><br><span class="line">        <span class="keyword">join_none</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+<h3 id="最小骨架"><a href="#最小骨架" class="headerlink" title="最小骨架"></a>最小骨架</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> env;</span><br><span class="line">    generator  gen;</span><br><span class="line">    driver     drv;</span><br><span class="line">    monitor    mon;</span><br><span class="line">    scoreboard sb;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> build();</span><br><span class="line">        gen = <span class="keyword">new</span>();</span><br><span class="line">        drv = <span class="keyword">new</span>();</span><br><span class="line">        mon = <span class="keyword">new</span>();</span><br><span class="line">        sb  = <span class="keyword">new</span>();</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> run();</span><br><span class="line">        <span class="keyword">fork</span></span><br><span class="line">            gen<span class="variable">.run</span>();</span><br><span class="line">            drv<span class="variable">.run</span>();</span><br><span class="line">            mon<span class="variable">.run</span>();</span><br><span class="line">            sb<span class="variable">.run</span>();</span><br><span class="line">        <span class="keyword">join_none</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
 
-<h2 id="5-常见误区"><a href="#5-常见误区" class="headerlink" title="5. 常见误区"></a>5. 常见误区</h2><ol>
+<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
 <li>driver 里做协议检查：检查应放 monitor + checker。</li>
 <li>scoreboard 直接读引脚：应消费 monitor 重建的事务。</li>
 <li>generator 与 driver 共享全局变量：多实例时互相污染。</li>
 </ol>
-<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>分层的核心是“单向数据流 + 单一职责”。先画清数据从哪来到哪去，再写组件。</p>
-<p><em>参考文献：ChipVerify SystemVerilog Tutorial — Testbench Components 章节（<a target="_blank" rel="noopener" href="https://chipverify.com/systemverilog/systemverilog-testbench%EF%BC%89%E3%80%82%E6%9C%AC%E6%96%87%E4%B8%BA%E5%8E%9F%E5%88%9B%E4%B8%AD%E6%96%87%E8%AE%B2%E8%A7%A3%E3%80%82">https://chipverify.com/systemverilog/systemverilog-testbench）。本文为原创中文讲解。</a></em></p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>分层的核心是“单向数据流 + 单一职责”。先画清数据从哪来到哪去，再写组件。</p>
+<h2 id="2-激励的产生与驱动"><a href="#2-激励的产生与驱动" class="headerlink" title="2. 激励的产生与驱动"></a>2. 激励的产生与驱动</h2><p>generator 负责“想做什么”，driver 负责“怎么做到引脚上”。把两者分开，才能在不改时序代码的前提下替换激励策略。</p>
+<h3 id="事务定义"><a href="#事务定义" class="headerlink" title="事务定义"></a>事务定义</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> transaction;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>]  len;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span>        is_write;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_addr &#123; addr[<span class="number">1</span>:<span class="number">0</span>] == <span class="number">2&#x27;b00</span>; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_len  &#123; len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">8</span>]&#125;; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="generator"><a href="#generator" class="headerlink" title="generator"></a>generator</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> generator;</span><br><span class="line">    mailbox <span class="variable">#(transaction)</span> mbx;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> run(<span class="keyword">int</span> n);</span><br><span class="line">        <span class="keyword">repeat</span> (n) <span class="keyword">begin</span></span><br><span class="line">            transaction tr = <span class="keyword">new</span>();</span><br><span class="line">            <span class="keyword">assert</span>(tr<span class="variable">.randomize</span>()) <span class="keyword">else</span> <span class="built_in">$error</span>(<span class="string">&quot;randomize failed&quot;</span>);</span><br><span class="line">            mbx<span class="variable">.put</span>(tr);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="driver"><a href="#driver" class="headerlink" title="driver"></a>driver</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> driver;</span><br><span class="line">    <span class="keyword">virtual</span> bus_if vif;</span><br><span class="line">    mailbox <span class="variable">#(transaction)</span> mbx;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> run();</span><br><span class="line">        <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">            transaction tr;</span><br><span class="line">            mbx<span class="variable">.get</span>(tr);</span><br><span class="line">            drive_one(tr);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> drive_one(transaction tr);</span><br><span class="line">        @(<span class="keyword">posedge</span> vif<span class="variable">.clk</span>);</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.addr</span>  &lt;= tr<span class="variable">.addr</span>;</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.len</span>   &lt;= tr<span class="variable">.len</span>;</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.write</span> &lt;= tr<span class="variable">.is_write</span>;</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.valid</span> &lt;= <span class="number">1&#x27;b1</span>;</span><br><span class="line">        <span class="keyword">do</span> @(<span class="keyword">posedge</span> vif<span class="variable">.clk</span>); <span class="keyword">while</span> (!vif<span class="variable">.cb</span><span class="variable">.ready</span>);</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.valid</span> &lt;= <span class="number">1&#x27;b0</span>;</span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="关键约定"><a href="#关键约定" class="headerlink" title="关键约定"></a>关键约定</h3><ol>
+<li>事务只描述“做什么”，不含引脚时序。</li>
+<li>driver 只做时序转换，不做合法性判断。</li>
+<li>通过 mailbox 传递，避免 generator 直接调用 driver。</li>
+<li>driver 内统一走 clocking block，避免竞争。</li>
+</ol>
+<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
+<li>generator 直接操作 vif：职责越界。</li>
+<li>driver 修改事务字段：monitor 侧对不上。</li>
+<li>mailbox 无界且生成过快：driver 跟不上，内存膨胀。</li>
+</ol>
+<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>generator 与 driver 的边界是“事务 vs 引脚”。守住这条线，激励策略与时序实现就能各自演进。</p>
+<h2 id="3-观察与比对"><a href="#3-观察与比对" class="headerlink" title="3. 观察与比对"></a>3. 观察与比对</h2><p>monitor 把引脚上的时序还原成事务，scoreboard 把事务与期望比对。两者构成自检查 testbench 的核心。</p>
+<h3 id="monitor"><a href="#monitor" class="headerlink" title="monitor"></a>monitor</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> monitor;</span><br><span class="line">    <span class="keyword">virtual</span> bus_if vif;</span><br><span class="line">    mailbox <span class="variable">#(transaction)</span> mbx;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> run();</span><br><span class="line">        <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">            transaction tr = <span class="keyword">new</span>();</span><br><span class="line">            @(<span class="keyword">posedge</span> vif<span class="variable">.clk</span>);</span><br><span class="line">            <span class="keyword">wait</span> (vif<span class="variable">.cb</span><span class="variable">.valid</span> &amp;&amp; vif<span class="variable">.cb</span><span class="variable">.ready</span>);</span><br><span class="line">            tr<span class="variable">.addr</span>     = vif<span class="variable">.cb</span><span class="variable">.addr</span>;</span><br><span class="line">            tr<span class="variable">.len</span>      = vif<span class="variable">.cb</span><span class="variable">.len</span>;</span><br><span class="line">            tr<span class="variable">.is_write</span> = vif<span class="variable">.cb</span><span class="variable">.write</span>;</span><br><span class="line">            mbx<span class="variable">.put</span>(tr);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>monitor 只读接口，不驱动任何信号。</p>
+<h3 id="scoreboard"><a href="#scoreboard" class="headerlink" title="scoreboard"></a>scoreboard</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> scoreboard;</span><br><span class="line">    mailbox <span class="variable">#(transaction)</span> mbx;</span><br><span class="line">    transaction expected[$];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> run();</span><br><span class="line">        <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">            transaction actual;</span><br><span class="line">            mbx<span class="variable">.get</span>(actual);</span><br><span class="line">            compare(actual);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> compare(transaction actual);</span><br><span class="line">        transaction exp;</span><br><span class="line">        <span class="keyword">if</span> (expected<span class="variable">.size</span>() == <span class="number">0</span>) <span class="keyword">begin</span></span><br><span class="line">            <span class="built_in">$error</span>(<span class="string">&quot;unexpected transaction&quot;</span>);</span><br><span class="line">            <span class="keyword">return</span>;</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">        exp = expected<span class="variable">.pop_front</span>();</span><br><span class="line">        <span class="keyword">if</span> (exp<span class="variable">.addr</span> != actual<span class="variable">.addr</span> || exp<span class="variable">.len</span> != actual<span class="variable">.len</span>)</span><br><span class="line">            <span class="built_in">$error</span>(<span class="string">&quot;mismatch: exp addr=%0h got %0h&quot;</span>, exp<span class="variable">.addr</span>, actual<span class="variable">.addr</span>);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="顺序与乱序"><a href="#顺序与乱序" class="headerlink" title="顺序与乱序"></a>顺序与乱序</h3><ul>
+<li><strong>顺序比对</strong>：用队列，FIFO 弹出，适合单通道有序协议。</li>
+<li><strong>乱序比对</strong>：用关联数组按 ID 索引，适合多 outstanding 的总线。</li>
+</ul>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">transaction exp_by_id[<span class="keyword">int</span>];</span><br><span class="line"></span><br><span class="line"><span class="comment">// 写入</span></span><br><span class="line">exp_by_id[tr<span class="variable">.id</span>] = tr;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 比对</span></span><br><span class="line"><span class="keyword">if</span> (!exp_by_id<span class="variable">.exists</span>(actual<span class="variable">.id</span>)) <span class="built_in">$error</span>(<span class="string">&quot;unknown id&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<h3 id="期望从哪来"><a href="#期望从哪来" class="headerlink" title="期望从哪来"></a>期望从哪来</h3><p>期望通常由 reference model 生成：把 generator 的事务输入一个行为级模型，模型输出即为期望。scoreboard 只负责比对，不负责预测。</p>
+<h3 id="常见误区-2"><a href="#常见误区-2" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
+<li>monitor 驱动信号：破坏只读原则。</li>
+<li>scoreboard 直接读引脚：绕过 monitor，时序难对齐。</li>
+<li>队列无上限：长测试内存膨胀。</li>
+</ol>
+<h3 id="小结-2"><a href="#小结-2" class="headerlink" title="小结"></a>小结</h3><p>monitor 是“观察者”，scoreboard 是“裁判”。观察要只读，裁判要只比对。</p>
 
     </div>
 
@@ -393,21 +435,25 @@
 
           <div class="post-tags">
               <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
+              <a href="/tags/scoreboard/" rel="tag"># scoreboard</a>
               <a href="/tags/testbench/" rel="tag"># testbench</a>
               <a href="/tags/%E6%9E%B6%E6%9E%84/" rel="tag"># 架构</a>
+              <a href="/tags/generator/" rel="tag"># generator</a>
+              <a href="/tags/driver/" rel="tag"># driver</a>
+              <a href="/tags/monitor/" rel="tag"># monitor</a>
           </div>
 
         
 
           <div class="post-nav">
             <div class="post-nav-item">
-                <a href="/2022/04/02/systemverilog-program-block/" rel="prev" title="SystemVerilog program block：程序块与验证域">
-                  <i class="fa fa-angle-left"></i> SystemVerilog program block：程序块与验证域
+                <a href="/2022/04/02/systemverilog-self-checking-tb/" rel="prev" title="SystemVerilog 自检查平台：program block、时序边界与结束判定">
+                  <i class="fa fa-angle-left"></i> SystemVerilog 自检查平台：program block、时序边界与结束判定
                 </a>
             </div>
             <div class="post-nav-item">
-                <a href="/2022/04/02/systemverilog-generator-driver/" rel="next" title="SystemVerilog generator 与 driver：激励的产生与驱动">
-                  SystemVerilog generator 与 driver：激励的产生与驱动 <i class="fa fa-angle-right"></i>
+                <a href="/2022/04/02/systemverilog-package-scope/" rel="next" title="SystemVerilog package 与作用域解析">
+                  SystemVerilog package 与作用域解析 <i class="fa fa-angle-right"></i>
                 </a>
             </div>
           </div>
@@ -446,7 +492,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:48</span>
+    <span title="站点阅读时长">14:49</span>
   </span>
 </div>
 <div class="busuanzi-count">

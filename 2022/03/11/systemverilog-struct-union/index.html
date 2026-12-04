@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/css/fontawesome-subset.css?v=e4300ea3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="系统讲解 packed&#x2F;unpacked struct、整体赋值与位布局，packed&#x2F;unpacked&#x2F;tagged union 的共享存储语义，以及可综合写法与常见陷阱。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SystemVerilog struct 与 union：结构体、联合体与位布局">
+<meta property="og:url" content="https://hyw-zero.github.io/2022/03/11/systemverilog-struct-union/index.html">
+<meta property="og:site_name" content="NEMO">
+<meta property="og:description" content="系统讲解 packed&#x2F;unpacked struct、整体赋值与位布局，packed&#x2F;unpacked&#x2F;tagged union 的共享存储语义，以及可综合写法与常见陷阱。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2022-03-11T09:00:00.000Z">
+<meta property="article:modified_time" content="2022-03-11T09:00:00.000Z">
+<meta property="article:author" content="nemo">
+<meta property="article:tag" content="SystemVerilog">
+<meta property="article:tag" content="packed">
+<meta property="article:tag" content="struct">
+<meta property="article:tag" content="tagged union">
+<meta property="article:tag" content="union">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://hyw-zero.github.io/2022/03/11/systemverilog-struct-union/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/03/11/systemverilog-struct-union/","path":"2022/03/11/systemverilog-struct-union/","title":"SystemVerilog struct 与 union：结构体、联合体与位布局"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>SystemVerilog struct 与 union：结构体、联合体与位布局 | NEMO</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","display_overflow":"scroll","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+<link rel="preconnect" href="https://busuanzi.ibruce.info">
+<link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
+<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
+<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
+<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NEMO</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">keep  learning, be  curious !</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-pdf"><a href="/pdf/" rel="section"><i class="fa fa-book fa-fw"></i>图书</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-struct-%E7%9A%84%E4%B8%A4%E7%A7%8D%E5%B8%83%E5%B1%80"><span class="nav-text">1. struct 的两种布局</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-packed-struct-%E7%9A%84%E4%BD%8D%E5%B8%83%E5%B1%80"><span class="nav-text">2. packed struct 的位布局</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-struct-%E7%9A%84%E8%B5%8B%E5%80%BC%E4%B8%8E%E6%8B%B7%E8%B4%9D"><span class="nav-text">3. struct 的赋值与拷贝</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-struct-%E7%9A%84%E8%B5%8B%E5%80%BC%E6%A8%A1%E5%BC%8F"><span class="nav-text">4. struct 的赋值模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-packed-struct-%E5%81%9A%E6%A8%A1%E5%9D%97%E7%AB%AF%E5%8F%A3"><span class="nav-text">5. packed struct 做模块端口</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-union%EF%BC%9A%E5%90%8C%E4%B8%80%E5%9D%97%E5%AD%98%E5%82%A8%E7%9A%84%E5%A4%9A%E7%A7%8D%E8%A7%86%E5%9B%BE"><span class="nav-text">6. union：同一块存储的多种视图</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#6-1-packed-union"><span class="nav-text">6.1 packed union</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-2-unpacked-union"><span class="nav-text">6.2 unpacked union</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-3-tagged-union"><span class="nav-text">6.3 tagged union</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-struct-%E4%B8%8E-union-%E5%AF%B9%E6%AF%94"><span class="nav-text">7. struct 与 union 对比</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E5%8F%AF%E7%BB%BC%E5%90%88%E8%BE%B9%E7%95%8C"><span class="nav-text">8. 可综合边界</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">9. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-%E5%B0%8F%E7%BB%93"><span class="nav-text">10. 小结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="nemo"
+      src="/uploads/avatar.jpg">
+  <p class="site-author-name" itemprop="name">nemo</p>
+  <div class="site-description" itemprop="description">NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">74</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">188</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hyw-zero" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hyw-zero" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hyw33666@gmail.com" title="E-Mail → mailto:hyw33666@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/11/systemverilog-struct-union/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/avatar.jpg">
+      <meta itemprop="name" content="nemo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NEMO">
+      <meta itemprop="description" content="NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="SystemVerilog struct 与 union：结构体、联合体与位布局 | NEMO">
+      <meta itemprop="description" content="系统讲解 packed&#x2F;unpacked struct、整体赋值与位布局，packed&#x2F;unpacked&#x2F;tagged union 的共享存储语义，以及可综合写法与常见陷阱。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          SystemVerilog struct 与 union：结构体、联合体与位布局
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-03-11 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-11T09:00:00Z">2022-03-11</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/SystemVerilog/" itemprop="url" rel="index"><span itemprop="name">SystemVerilog</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>1.3k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>5 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">系统讲解 packed/unpacked struct、整体赋值与位布局，packed/unpacked/tagged union 的共享存储语义，以及可综合写法与常见陷阱。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<p><code>struct</code> 把多个字段组织成一个类型，<code>union</code> 让多个成员共享同一块存储。两者都能减少端口与变量数量，但语义完全不同：struct 是“字段并列”，union 是“同一份比特的多种解释”。本文把声明、赋值、位布局、可综合边界一次讲清。</p>
+<span id="more"></span>
+
+<h2 id="1-struct-的两种布局"><a href="#1-struct-的两种布局" class="headerlink" title="1. struct 的两种布局"></a>1. struct 的两种布局</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="keyword">packed</span> &#123;          <span class="comment">// packed：成员连续排列成位向量</span></span><br><span class="line">    <span class="keyword">logic</span>        valid;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>]  tag;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] data;</span><br><span class="line">&#125; packet_t;</span><br><span class="line"></span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> &#123;                 <span class="comment">// unpacked：成员独立存放</span></span><br><span class="line">    <span class="keyword">logic</span>        valid;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>]  tag;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] data;</span><br><span class="line">&#125; pkt_u_t;</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>packed struct</th>
+<th>unpacked struct</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>存储</td>
+<td>连续位向量</td>
+<td>成员各自存储</td>
+</tr>
+<tr>
+<td>整体赋值</td>
+<td>可以</td>
+<td>同类型可以</td>
+</tr>
+<tr>
+<td>位选择&#x2F;切片</td>
+<td>可以</td>
+<td>不可以</td>
+</tr>
+<tr>
+<td>算术&#x2F;比较</td>
+<td>可以按向量</td>
+<td>只能逐成员</td>
+</tr>
+<tr>
+<td>可综合</td>
+<td>是</td>
+<td>通常仅用于 TB</td>
+</tr>
+<tr>
+<td><code>$bits()</code></td>
+<td>返回总位宽</td>
+<td>返回成员位宽之和（工具相关）</td>
+</tr>
+</tbody></table>
+<h2 id="2-packed-struct-的位布局"><a href="#2-packed-struct-的位布局" class="headerlink" title="2. packed struct 的位布局"></a>2. packed struct 的位布局</h2><p>packed struct 的<strong>第一个成员占最高位</strong>，依次向低位排列：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] hi;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] lo;</span><br><span class="line">&#125; byte_t;</span><br><span class="line"></span><br><span class="line">byte_t b;</span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    b<span class="variable">.hi</span> = <span class="number">4&#x27;hA</span>;</span><br><span class="line">    b<span class="variable">.lo</span> = <span class="number">4&#x27;h5</span>;</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;b=%h&quot;</span>, b);        <span class="comment">// b=a5</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;hi=%h lo=%h&quot;</span>, b[<span class="number">7</span>:<span class="number">4</span>], b[<span class="number">3</span>:<span class="number">0</span>]);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>因此 <code>b[7:4]</code> 就是 <code>hi</code>，<code>b[3:0]</code> 就是 <code>lo</code>。跨工具、跨语言传递 packed struct 时，必须确认双方的位序约定，否则会出现“字段对调”。</p>
+<p><code>$bits()</code> 可直接得到总位宽：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="built_in">$display</span>(<span class="string">&quot;width=%0d&quot;</span>, <span class="built_in">$bits</span>(packet_t));   <span class="comment">// 37</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="3-struct-的赋值与拷贝"><a href="#3-struct-的赋值与拷贝" class="headerlink" title="3. struct 的赋值与拷贝"></a>3. struct 的赋值与拷贝</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">packet_t a, b;</span><br><span class="line">pkt_u_t ua, ub;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    a<span class="variable">.valid</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    a<span class="variable">.tag</span>   = <span class="number">4&#x27;h3</span>;</span><br><span class="line">    a<span class="variable">.data</span>  = <span class="number">32&#x27;h1234_5678</span>;</span><br><span class="line"></span><br><span class="line">    b = a;                 <span class="comment">// packed：整体拷贝</span></span><br><span class="line">    ua = ub;               <span class="comment">// unpacked：同类型整体拷贝</span></span><br><span class="line">    ua<span class="variable">.data</span> = <span class="number">32&#x27;h0</span>;       <span class="comment">// 逐成员访问</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>要点：</p>
+<ol>
+<li>同类型的 struct 可以整体赋值，语义是逐成员拷贝。</li>
+<li>packed struct 还能赋给位向量，或从位向量赋值。</li>
+<li>unpacked struct 不能做位选择，也不能直接与向量互转。</li>
+<li>struct 里可以嵌套 struct，也可以放进数组、队列、class。</li>
+</ol>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  id;</span><br><span class="line">    packet_t     pkt;      <span class="comment">// 嵌套 packed struct</span></span><br><span class="line">&#125; frame_t;</span><br><span class="line"></span><br><span class="line">frame_t f;</span><br><span class="line"><span class="keyword">initial</span> f<span class="variable">.pkt</span><span class="variable">.data</span> = <span class="number">32&#x27;hDEAD_BEEF</span>;</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-struct-的赋值模式"><a href="#4-struct-的赋值模式" class="headerlink" title="4. struct 的赋值模式"></a>4. struct 的赋值模式</h2><p>数组和结构体可以用赋值模式初始化：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">packet_t p = &#x27;&#123;valid: <span class="number">1&#x27;b1</span>, tag: <span class="number">4&#x27;h2</span>, data: <span class="number">32&#x27;h0</span>&#125;;</span><br><span class="line"><span class="keyword">int</span> arr[<span class="number">3</span>] = &#x27;&#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line"><span class="keyword">int</span> zeros[<span class="number">8</span>] = &#x27;&#123;<span class="keyword">default</span>: <span class="number">0</span>&#125;;</span><br></pre></td></tr></table></figure>
+
+<p>赋值模式要求字段类型兼容；<code>default</code> 可给未显式列出的成员统一赋值。</p>
+<h2 id="5-packed-struct-做模块端口"><a href="#5-packed-struct-做模块端口" class="headerlink" title="5. packed struct 做模块端口"></a>5. packed struct 做模块端口</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> pipe (</span><br><span class="line">    <span class="keyword">input</span>  packet_t in,</span><br><span class="line">    <span class="keyword">output</span> packet_t out</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">always_comb</span> out = in;</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>端口从十几个信号压缩成两个 struct，位宽仍然明确，综合后就是一根 37 位总线。</p>
+<h2 id="6-union：同一块存储的多种视图"><a href="#6-union：同一块存储的多种视图" class="headerlink" title="6. union：同一块存储的多种视图"></a>6. union：同一块存储的多种视图</h2><h3 id="6-1-packed-union"><a href="#6-1-packed-union" class="headerlink" title="6.1 packed union"></a>6.1 packed union</h3><p>packed union 要求所有成员都是 packed 类型且<strong>位宽相同</strong>：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] op;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">11</span>:<span class="number">0</span>] payload;</span><br><span class="line">&#125; fmt_a_t;</span><br><span class="line"></span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">15</span>:<span class="number">0</span>] raw;</span><br><span class="line">&#125; fmt_b_t;</span><br><span class="line"></span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">union</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    fmt_a_t fmt_a;     <span class="comment">// 16 位</span></span><br><span class="line">    fmt_b_t fmt_b;     <span class="comment">// 16 位</span></span><br><span class="line">&#125; word_u_t;</span><br><span class="line"></span><br><span class="line">word_u_t w;</span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    w<span class="variable">.fmt_a</span> = &#x27;&#123;op: <span class="number">4&#x27;hA</span>, payload: <span class="number">12&#x27;h123</span>&#125;;</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;raw=%h&quot;</span>, w<span class="variable">.fmt_b</span><span class="variable">.raw</span>);   <span class="comment">// a123</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>写入一个成员后读取另一个，得到的是同一组比特的不同解释，这是 union 的唯一合法用法。</p>
+<h3 id="6-2-unpacked-union"><a href="#6-2-unpacked-union" class="headerlink" title="6.2 unpacked union"></a>6.2 unpacked union</h3><p>unpacked union 的成员共享存储，但不要求等宽，也不要求 packed：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">union</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  byte_val;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word_val;</span><br><span class="line">    <span class="keyword">string</span>       text;</span><br><span class="line">&#125; payload_u_t;</span><br></pre></td></tr></table></figure>
+
+<p>这种写法常见于验证侧的可变载荷，但“写 A 读 B”的结果依赖工具实现，必须用额外的标签字段记录当前有效成员：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> &#123;</span><br><span class="line">    <span class="keyword">int</span> kind;              <span class="comment">// 0=byte, 1=word, 2=text</span></span><br><span class="line">    payload_u_t payload;</span><br><span class="line">&#125; tagged_payload_t;</span><br></pre></td></tr></table></figure>
+
+<h3 id="6-3-tagged-union"><a href="#6-3-tagged-union" class="headerlink" title="6.3 tagged union"></a>6.3 tagged union</h3><p><code>union tagged</code> 由语言自动维护标签，读取时必须匹配：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">union</span> <span class="keyword">tagged</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] INT;</span><br><span class="line">    <span class="keyword">real</span>         REAL;</span><br><span class="line">&#125; value_t;</span><br><span class="line"></span><br><span class="line">value_t v;</span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    v = <span class="keyword">tagged</span> INT <span class="number">32&#x27;h1234</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">case</span> (v<span class="variable">.tag</span>)</span><br><span class="line">        INT:  <span class="built_in">$display</span>(<span class="string">&quot;int=%0h&quot;</span>, v<span class="variable">.INT</span>);</span><br><span class="line">        REAL: <span class="built_in">$display</span>(<span class="string">&quot;real=%f&quot;</span>, v<span class="variable">.REAL</span>);</span><br><span class="line">    <span class="keyword">endcase</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>标签机制把“当前哪个成员有效”变成可检查的状态，避免读错成员。</p>
+<h2 id="7-struct-与-union-对比"><a href="#7-struct-与-union-对比" class="headerlink" title="7. struct 与 union 对比"></a>7. struct 与 union 对比</h2><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>struct</th>
+<th>union</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>成员关系</td>
+<td>并列，各自占空间</td>
+<td>共享同一块空间</td>
+</tr>
+<tr>
+<td>位宽</td>
+<td>成员位宽之和</td>
+<td>成员位宽相同（packed）</td>
+</tr>
+<tr>
+<td>同时有效</td>
+<td>所有成员</td>
+<td>同一时刻只有一个</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>事务字段、总线打包</td>
+<td>同一比特的多种格式</td>
+</tr>
+<tr>
+<td>风险</td>
+<td>位序约定</td>
+<td>读错成员、标签缺失</td>
+</tr>
+</tbody></table>
+<h2 id="8-可综合边界"><a href="#8-可综合边界" class="headerlink" title="8. 可综合边界"></a>8. 可综合边界</h2><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>可综合</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>packed struct</td>
+<td>是</td>
+<td>端口、寄存器、组合逻辑均可</td>
+</tr>
+<tr>
+<td>unpacked struct</td>
+<td>部分工具支持</td>
+<td>建议只用于 TB</td>
+</tr>
+<tr>
+<td>packed union</td>
+<td>多数工具支持</td>
+<td>成员等宽且均为 packed</td>
+</tr>
+<tr>
+<td>unpacked union</td>
+<td>否</td>
+<td>验证侧使用</td>
+</tr>
+<tr>
+<td>tagged union</td>
+<td>否</td>
+<td>验证侧使用</td>
+</tr>
+</tbody></table>
+<h2 id="9-常见误区"><a href="#9-常见误区" class="headerlink" title="9. 常见误区"></a>9. 常见误区</h2><ol>
+<li><strong>把 unpacked struct 当向量用</strong>：不能位选择，也不能直接赋给 <code>logic</code> 向量。</li>
+<li><strong>packed struct 字段顺序记反</strong>：第一个成员在最高位，跨工具时要显式确认。</li>
+<li><strong>packed union 成员位宽不一致</strong>：编译报错，必须先统一位宽。</li>
+<li><strong>写 union 一个成员、读另一个成员却不记录标签</strong>：结果不可移植。</li>
+<li><strong>在 RTL 中用 tagged union 做动态类型</strong>：不可综合，应显式拆分字段。</li>
+</ol>
+<h2 id="10-小结"><a href="#10-小结" class="headerlink" title="10. 小结"></a>10. 小结</h2><p>struct 解决“字段太多”，union 解决“格式太多”。选择 packed 还是 unpacked，取决于是否需要整体位向量语义；使用 union 时，永远要能回答“当前哪个成员有效”。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer"><div class="passage-end-tag">
+  ------------- 本文结束 <i class="fa fa-paw"></i> 感谢阅读 -------------
+</div>
+
+
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wx.png" alt="nemo 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="nemo 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
+              <a href="/tags/struct/" rel="tag"># struct</a>
+              <a href="/tags/union/" rel="tag"># union</a>
+              <a href="/tags/packed/" rel="tag"># packed</a>
+              <a href="/tags/tagged-union/" rel="tag"># tagged union</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2022/03/09/systemverilog-enum/" rel="prev" title="SystemVerilog enum：枚举、方法与状态机建模">
+                  <i class="fa fa-angle-left"></i> SystemVerilog enum：枚举、方法与状态机建模
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2022/03/16/systemverilog-arrays/" rel="next" title="SystemVerilog 数组：packed、unpacked 与多维布局">
+                  SystemVerilog 数组：packed、unpacked 与多维布局 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments" id="lv-container" data-id="city" data-uid="MTAyMC80MzU4NC8yMDEyMw=="></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">nemo</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">244k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">14:49</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button" tabindex="0" aria-label="切换侧栏">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="/js/third-party/comments/livere.js" defer></script>
+<script src="/js/clicklove.js?v=2"></script>
+<script src="/js/a11y.js?v=3"></script>
+<script src="/js/live2d-autoload.js?v=11"></script>
+
+<script src="/js/busuanzi.js?v=1"></script>
+
+<div class="sidebar-music" id="sidebar-music">
+  <div class="sidebar-music-head">
+    <span class="sidebar-music-brand"><i class="fa fa-headphones"></i> NEMO FM</span>
+    <button type="button" class="sidebar-music-status" id="nemo-music-status" aria-live="polite">连接中</button>
+  </div>
+  <div class="nemo-player" id="nemo-player">
+    <div class="nemo-player-loading">正在连接音乐源…</div>
+  </div>
+</div>
+<script src="/js/nemo-player.js?v=8"></script>
+
+</body>
+</html>

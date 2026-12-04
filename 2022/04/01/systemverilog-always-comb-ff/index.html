@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 系列第 26 篇：对比 always_comb&#x2F;always_ff&#x2F;always_latch 的语义、敏感列表推导与工具检查。">
+    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理意图明确的过程块，含代码示例与常见陷阱。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog always_comb 与 always_ff：意图明确的过程块">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/01/systemverilog-always-comb-ff/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 系列第 26 篇：对比 always_comb&#x2F;always_ff&#x2F;always_latch 的语义、敏感列表推导与工具检查。">
+<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理意图明确的过程块，含代码示例与常见陷阱。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-03-31T17:00:00.000Z">
 <meta property="article:modified_time" content="2022-03-31T17:00:00.000Z">
@@ -170,7 +170,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-always-comb"><span class="nav-text">1. always_comb</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-always-ff"><span class="nav-text">2. always_ff</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E4%B8%89%E8%80%85%E5%AF%B9%E6%AF%94"><span class="nav-text">3. 三者对比</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">4. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%84%8F%E5%9B%BE%E6%98%8E%E7%A1%AE%E7%9A%84%E8%BF%87%E7%A8%8B%E5%9D%97"><span class="nav-text">1. 意图明确的过程块</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#always-comb"><span class="nav-text">always_comb</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#always-ff"><span class="nav-text">always_ff</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E8%80%85%E5%AF%B9%E6%AF%94"><span class="nav-text">三者对比</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -185,7 +185,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">163</span>
+          <span class="site-state-item-count">74</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -196,7 +196,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">184</span>
+        <span class="site-state-item-count">188</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -249,7 +249,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog always_comb 与 always_ff：意图明确的过程块 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 系列第 26 篇：对比 always_comb&#x2F;always_ff&#x2F;always_latch 的语义、敏感列表推导与工具检查。">
+      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理意图明确的过程块，含代码示例与常见陷阱。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -290,7 +290,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>380</span>
+      <span>404</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -301,7 +301,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 26 篇：对比 always_comb/always_ff/always_latch 的语义、敏感列表推导与工具检查。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理意图明确的过程块，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -309,10 +309,11 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>SystemVerilog 用 <code>always_comb</code>、<code>always_ff</code>、<code>always_latch</code> 取代含义模糊的 <code>always @*</code>。它们不仅简化敏感列表，更重要的是把设计意图交给工具检查。</p>
+<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖意图明确的过程块。</p>
 <span id="more"></span>
 
-<h2 id="1-always-comb"><a href="#1-always-comb" class="headerlink" title="1. always_comb"></a>1. always_comb</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] y;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    y = a + b;          <span class="comment">// 阻塞赋值</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<h2 id="1-意图明确的过程块"><a href="#1-意图明确的过程块" class="headerlink" title="1. 意图明确的过程块"></a>1. 意图明确的过程块</h2><p>SystemVerilog 用 <code>always_comb</code>、<code>always_ff</code>、<code>always_latch</code> 取代含义模糊的 <code>always @*</code>。它们不仅简化敏感列表，更重要的是把设计意图交给工具检查。</p>
+<h3 id="always-comb"><a href="#always-comb" class="headerlink" title="always_comb"></a>always_comb</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] y;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    y = a + b;          <span class="comment">// 阻塞赋值</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p>特点：</p>
 <ul>
@@ -321,7 +322,7 @@
 <li>不允许包含延时或事件控制。</li>
 <li>工具可检查是否综合出锁存器。</li>
 </ul>
-<h2 id="2-always-ff"><a href="#2-always-ff" class="headerlink" title="2. always_ff"></a>2. always_ff</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] q;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk <span class="keyword">or</span> <span class="keyword">negedge</span> rst_n) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (!rst_n) q &lt;= <span class="number">8&#x27;h00</span>;</span><br><span class="line">    <span class="keyword">else</span>        q &lt;= d;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<h3 id="always-ff"><a href="#always-ff" class="headerlink" title="always_ff"></a>always_ff</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] q;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk <span class="keyword">or</span> <span class="keyword">negedge</span> rst_n) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (!rst_n) q &lt;= <span class="number">8&#x27;h00</span>;</span><br><span class="line">    <span class="keyword">else</span>        q &lt;= d;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p>特点：</p>
 <ul>
@@ -329,7 +330,7 @@
 <li>推荐使用非阻塞赋值。</li>
 <li>工具会检查是否出现阻塞赋值等时序设计错误。</li>
 </ul>
-<h2 id="3-三者对比"><a href="#3-三者对比" class="headerlink" title="3. 三者对比"></a>3. 三者对比</h2><table>
+<h3 id="三者对比"><a href="#三者对比" class="headerlink" title="三者对比"></a>三者对比</h3><table>
 <thead>
 <tr>
 <th>过程块</th>
@@ -357,13 +358,12 @@
 <td>电平敏感锁存</td>
 </tr>
 </tbody></table>
-<h2 id="4-常见误区"><a href="#4-常见误区" class="headerlink" title="4. 常见误区"></a>4. 常见误区</h2><ol>
+<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
 <li>在 always_comb 中使用非阻塞赋值：仿真与综合语义不一致。</li>
 <li>在 always_ff 中遗忘 else 分支：对寄存器而言不是锁存器，但可能保留旧值。</li>
 <li>用 <code>always @*</code> 代替 always_comb：会丢失时间 0 的自动执行。</li>
 </ol>
-<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>always_comb&#x2F;always_ff 的价值不在少写几个字符，而在让工具替你检查“组合还是时序”。意图明确的代码，报错也更早、更准。</p>
-<p><em>参考文献：ChipVerify SystemVerilog Tutorial — SystemVerilog always_comb, always_ff 章节（<a target="_blank" rel="noopener" href="https://chipverify.com/systemverilog/systemverilog-always%EF%BC%89%E3%80%82%E6%9C%AC%E6%96%87%E4%B8%BA%E5%8E%9F%E5%88%9B%E4%B8%AD%E6%96%87%E8%AE%B2%E8%A7%A3%E3%80%82">https://chipverify.com/systemverilog/systemverilog-always）。本文为原创中文讲解。</a></em></p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>always_comb&#x2F;always_ff 的价值不在少写几个字符，而在让工具替你检查“组合还是时序”。意图明确的代码，报错也更早、更准。</p>
 
     </div>
 
@@ -405,13 +405,13 @@
 
           <div class="post-nav">
             <div class="post-nav-item">
-                <a href="/2022/04/01/systemverilog-unique-priority-case/" rel="prev" title="SystemVerilog unique&#x2F;priority case：case 语句的完整性声明">
-                  <i class="fa fa-angle-left"></i> SystemVerilog unique/priority case：case 语句的完整性声明
+                <a href="/2022/03/31/systemverilog-unique-priority/" rel="prev" title="SystemVerilog unique 与 priority：完整性检查">
+                  <i class="fa fa-angle-left"></i> SystemVerilog unique 与 priority：完整性检查
                 </a>
             </div>
             <div class="post-nav-item">
-                <a href="/2022/04/01/systemverilog-fsm-enum-modeling/" rel="next" title="SystemVerilog FSM enum modeling：三段式状态机写法">
-                  SystemVerilog FSM enum modeling：三段式状态机写法 <i class="fa fa-angle-right"></i>
+                <a href="/2022/04/01/systemverilog-scheduling/" rel="next" title="SystemVerilog 调度语义：区域、delta cycle、竞争与 #0">
+                  SystemVerilog 调度语义：区域、delta cycle、竞争与 #0 <i class="fa fa-angle-right"></i>
                 </a>
             </div>
           </div>
@@ -450,7 +450,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:48</span>
+    <span title="站点阅读时长">14:49</span>
   </span>
 </div>
 <div class="busuanzi-count">

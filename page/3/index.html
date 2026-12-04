@@ -180,7 +180,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">163</span>
+          <span class="site-state-item-count">74</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -191,7 +191,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">184</span>
+        <span class="site-state-item-count">188</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -229,7 +229,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-assertion-coverage/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-fork-join/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -247,7 +247,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-assertion-coverage/" class="post-title-link" itemprop="url">SystemVerilog assertion coverage：断言覆盖率</a>
+          <a href="/2022/04/02/systemverilog-fork-join/" class="post-title-link" itemprop="url">SystemVerilog fork join：汇合方式、wait fork、disable fork 与 process</a>
         </h2>
 
         <div class="post-meta-container">
@@ -258,7 +258,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 22:00:00" itemprop="dateCreated datePublished" datetime="2022-04-01T22:00:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 17:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T17:50:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -277,18 +277,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>363</span>
+      <span>1.4k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>5 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 123 篇：讲解 cover property 的语义、与 covergroup 的区别及在协议覆盖中的组合使用。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理并发进程的三种汇合方式、等待所有子进程结束、终止并发进程等内容，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -296,10 +296,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>断言不只会报错，还能统计“这条性质被触发过多少次”。<code>cover property</code> 把 SVA 变成覆盖率来源，回答“断言真的被激励到了吗”。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖并发进程的三种汇合方式、等待所有子进程结束、终止并发进程、进程句柄与控制。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-assertion-coverage/#more" rel="contents">
+              <a class="btn" href="/2022/04/02/systemverilog-fork-join/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -330,7 +330,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-scope-resolution/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-virtual-interface/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -348,7 +348,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-scope-resolution/" class="post-title-link" itemprop="url">SystemVerilog scope resolution：:: 与 $root</a>
+          <a href="/2022/04/02/systemverilog-virtual-interface/" class="post-title-link" itemprop="url">SystemVerilog virtual interface：验证平台接入与常见陷阱</a>
         </h2>
 
         <div class="post-meta-container">
@@ -359,7 +359,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 21:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T21:50:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 16:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T16:50:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -378,18 +378,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>305</span>
+      <span>1.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>4 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 122 篇：讲解 :: 作用域解析、$root 绝对路径、跨层次引用及在 TB 中的使用边界。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理验证平台中的接口句柄、接口设计实践、常见陷阱与排查，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -397,10 +397,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>SystemVerilog 用 <code>::</code> 访问包、类、编译单元中的符号，用 <code>$root</code> 表示顶层。它们让跨层次引用成为可能，但也会把代码耦合到具体路径。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖验证平台中的接口句柄、接口设计实践、常见陷阱与排查。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-scope-resolution/#more" rel="contents">
+              <a class="btn" href="/2022/04/02/systemverilog-virtual-interface/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -431,7 +431,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-file-io/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-clocking-blocks/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -449,7 +449,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-file-io/" class="post-title-link" itemprop="url">SystemVerilog file I/O：文件读写与日志</a>
+          <a href="/2022/04/02/systemverilog-clocking-blocks/" class="post-title-link" itemprop="url">SystemVerilog clocking block：采样、驱动与 skew</a>
         </h2>
 
         <div class="post-meta-container">
@@ -460,7 +460,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 21:40:00" itemprop="dateCreated datePublished" datetime="2022-04-01T21:40:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 16:20:00" itemprop="dateCreated datePublished" datetime="2022-04-01T16:20:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -479,18 +479,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>324</span>
+      <span>731</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>3 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 121 篇：讲解 $fopen/$fclose、$fdisplay/$fscanf、MCD 位掩码与测试向量文件读写。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理时钟块与采样驱动、input 与 output 偏斜，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -498,10 +498,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>仿真中常需要读写外部文件：加载测试向量、导出比对结果、记录覆盖率数据。SystemVerilog 提供了一套类 C 的文件 I&#x2F;O 系统任务。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖时钟块与采样驱动、input 与 output 偏斜。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-file-io/#more" rel="contents">
+              <a class="btn" href="/2022/04/02/systemverilog-clocking-blocks/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -532,7 +532,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-plusargs/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-modports/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -550,7 +550,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-plusargs/" class="post-title-link" itemprop="url">SystemVerilog plusargs：命令行参数传递</a>
+          <a href="/2022/04/02/systemverilog-modports/" class="post-title-link" itemprop="url">SystemVerilog modport：方向视角与 import/export</a>
         </h2>
 
         <div class="post-meta-container">
@@ -561,7 +561,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 21:30:00" itemprop="dateCreated datePublished" datetime="2022-04-01T21:30:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 16:10:00" itemprop="dateCreated datePublished" datetime="2022-04-01T16:10:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -580,18 +580,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>327</span>
+      <span>675</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>2 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 120 篇：讲解 $test$plusargs 与 $value$plusargs 的区别、格式串与在回归配置中的应用。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理接口的方向视角、把方法带进模块，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -599,10 +599,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>plusargs 让同一个仿真可执行文件通过命令行切换测试用例、种子和配置，是回归脚本与 TB 之间的标准接口。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖接口的方向视角、把方法带进模块。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-plusargs/#more" rel="contents">
+              <a class="btn" href="/2022/04/02/systemverilog-modports/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -633,7 +633,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-dpi/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-interface-basics/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -651,7 +651,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-dpi/" class="post-title-link" itemprop="url">SystemVerilog DPI：与 C 代码互操作</a>
+          <a href="/2022/04/02/systemverilog-interface-basics/" class="post-title-link" itemprop="url">SystemVerilog interface 基础：端口、参数与方法</a>
         </h2>
 
         <div class="post-meta-container">
@@ -662,7 +662,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 21:20:00" itemprop="dateCreated datePublished" datetime="2022-04-01T21:20:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 16:00:00" itemprop="dateCreated datePublished" datetime="2022-04-01T16:00:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -681,18 +681,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>353</span>
+      <span>1.4k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>5 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 119 篇：讲解 import/export DPI、参数类型映射、上下文函数与在参考模型中的典型用法。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理接口的定义与实例化、接口作为模块端口、参数化接口等内容，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -700,10 +700,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>DPI（Direct Programming Interface）让 SystemVerilog 直接调用 C 函数，反之亦然。它常用于复用成熟算法、接入外部模型或做高性能参考计算。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖接口的定义与实例化、接口作为模块端口、参数化接口、接口中的任务与函数。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-dpi/#more" rel="contents">
+              <a class="btn" href="/2022/04/02/systemverilog-interface-basics/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -734,7 +734,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-preprocessor/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-assertions-practice/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -752,7 +752,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-preprocessor/" class="post-title-link" itemprop="url">SystemVerilog preprocessor：宏与条件编译</a>
+          <a href="/2022/04/01/systemverilog-assertions-practice/" class="post-title-link" itemprop="url">SystemVerilog 断言实战：动作块、bind、控制、模板与覆盖率</a>
         </h2>
 
         <div class="post-meta-container">
@@ -763,7 +763,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 21:10:00" itemprop="dateCreated datePublished" datetime="2022-04-01T21:10:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 15:20:00" itemprop="dateCreated datePublished" datetime="2022-04-01T15:20:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -782,18 +782,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>316</span>
+      <span>2.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 118 篇：讲解 define/undef、带参宏、字符串化与条件编译，以及宏使用的工程边界。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理成功与失败动作、把断言绑定到设计、$asserton、$assertoff 与 $assertkill等内容，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -801,10 +801,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>预处理器在编译前展开文本。宏能减少重复，但滥用会把代码变成难以调试的“字符串拼接现场”。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖成功与失败动作、把断言绑定到设计、$asserton、$assertoff 与 $assertkill、常用断言模板、断言覆盖率、轻量表达式别名。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-preprocessor/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-assertions-practice/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -835,7 +835,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-let-construct/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-sva-operators/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -853,7 +853,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-let-construct/" class="post-title-link" itemprop="url">SystemVerilog let construct：轻量表达式别名</a>
+          <a href="/2022/04/01/systemverilog-sva-operators/" class="post-title-link" itemprop="url">SystemVerilog SVA 运算符：蕴含、重复、within 与采样函数</a>
         </h2>
 
         <div class="post-meta-container">
@@ -864,7 +864,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 21:00:00" itemprop="dateCreated datePublished" datetime="2022-04-01T21:00:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 14:30:00" itemprop="dateCreated datePublished" datetime="2022-04-01T14:30:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -883,18 +883,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>337</span>
+      <span>1.7k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>6 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 117 篇：讲解 let 的声明语法、参数化表达式、作用域及与 function/macro 的对比。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理|-> 与 |=>、[*]、[->] 与 [=]、SVA throughout、within 与 intersect等内容，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -902,10 +902,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>let</code> 为表达式起一个名字，展开后不产生硬件、不引入函数调用开销。它适合给复杂的断言条件或位域表达式取可读的名字。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖|-&gt; 与 |&#x3D;&gt;、[*]、[-&gt;] 与 [&#x3D;]、SVA throughout、within 与 intersect、$rose、$fell、$stable 与 $past、复位与禁用条件。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-let-construct/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-sva-operators/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -936,7 +936,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-package/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-assertions-basics/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -954,7 +954,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-package/" class="post-title-link" itemprop="url">SystemVerilog package：包与命名空间</a>
+          <a href="/2022/04/01/systemverilog-assertions-basics/" class="post-title-link" itemprop="url">SystemVerilog 断言基础：立即断言、并发断言、sequence 与 property</a>
         </h2>
 
         <div class="post-meta-container">
@@ -965,7 +965,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 20:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T20:50:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 13:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T13:50:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -984,18 +984,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>315</span>
+      <span>1.5k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>5 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 116 篇：讲解 package 的声明、import 方式、编译顺序与在大型项目中的组织策略。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理立即断言、并发断言基础、时序序列等内容，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -1003,10 +1003,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>package 把类型、参数、函数和类组织到独立命名空间，避免全局名字冲突。它是大型验证项目共享代码的标准单元。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖立即断言、并发断言基础、时序序列、性质与断言。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-package/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-assertions-basics/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1037,7 +1037,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-tb-timing/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-coverage-driven-verification/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -1055,7 +1055,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-tb-timing/" class="post-title-link" itemprop="url">SystemVerilog testbench timing：TB 与 RTL 的时序边界</a>
+          <a href="/2022/04/01/systemverilog-coverage-driven-verification/" class="post-title-link" itemprop="url">SystemVerilog 覆盖率驱动验证：合并、空洞与收敛</a>
         </h2>
 
         <div class="post-meta-container">
@@ -1066,7 +1066,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 20:40:00" itemprop="dateCreated datePublished" datetime="2022-04-01T20:40:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 13:40:00" itemprop="dateCreated datePublished" datetime="2022-04-01T13:40:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1085,18 +1085,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>368</span>
+      <span>670</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>2 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 115 篇：讲解 TB 驱动与采样的时序原则、clocking block 的位置及常见竞争来源。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理覆盖率驱动验证流程，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -1104,10 +1104,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>testbench 与 RTL 的竞争几乎都源于“同一时刻既驱动又采样”。建立清晰的时序边界，比事后调波形有效得多。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖覆盖率驱动验证流程。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-tb-timing/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-coverage-driven-verification/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1138,7 +1138,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-self-checking-tb/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-cross-coverage/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -1156,7 +1156,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/02/systemverilog-self-checking-tb/" class="post-title-link" itemprop="url">SystemVerilog self-checking testbench：自检查平台</a>
+          <a href="/2022/04/01/systemverilog-cross-coverage/" class="post-title-link" itemprop="url">SystemVerilog 交叉覆盖率与 covergroup 选项</a>
         </h2>
 
         <div class="post-meta-container">
@@ -1167,7 +1167,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 20:30:00" itemprop="dateCreated datePublished" datetime="2022-04-01T20:30:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 13:20:00" itemprop="dateCreated datePublished" datetime="2022-04-01T13:20:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1186,18 +1186,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>340</span>
+      <span>893</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>3 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 114 篇：讲解自检查平台的三要素、错误计数与测试结束判定，让回归无人值守。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理交叉覆盖率、采样控制，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -1205,10 +1205,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>自检查 testbench 的核心是“仿真自己能判断对错”。没有自检查，回归只能靠人看波形，规模一上去就不可维护。</p>
+          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖交叉覆盖率、采样控制。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/02/systemverilog-self-checking-tb/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-cross-coverage/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1232,7 +1232,7 @@
 
 
   <nav class="pagination">
-    <a class="extend prev" rel="prev" title="上一页" aria-label="上一页" href="/page/2/"><i class="fa fa-angle-left"></i></a><a class="page-number" href="/">1</a><a class="page-number" href="/page/2/">2</a><span class="page-number current">3</span><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/17/">17</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/4/"><i class="fa fa-angle-right"></i></a>
+    <a class="extend prev" rel="prev" title="上一页" aria-label="上一页" href="/page/2/"><i class="fa fa-angle-left"></i></a><a class="page-number" href="/">1</a><a class="page-number" href="/page/2/">2</a><span class="page-number current">3</span><a class="page-number" href="/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/page/8/">8</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/4/"><i class="fa fa-angle-right"></i></a>
   </nav>
 
 </div>
@@ -1260,7 +1260,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:48</span>
+    <span title="站点阅读时长">14:49</span>
   </span>
 </div>
 <div class="busuanzi-count">

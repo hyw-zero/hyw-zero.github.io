@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/css/fontawesome-subset.css?v=e4300ea3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理四态、两态与强类型、bit、byte、int 与整数类型详解、它到底替代了 reg 还是 wire等内容，含代码示例与常见陷阱。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SystemVerilog 数据类型：四值&#x2F;二值、整数与 typedef">
+<meta property="og:url" content="https://hyw-zero.github.io/2022/03/01/systemverilog-data-types/index.html">
+<meta property="og:site_name" content="NEMO">
+<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理四态、两态与强类型、bit、byte、int 与整数类型详解、它到底替代了 reg 还是 wire等内容，含代码示例与常见陷阱。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2022-03-01T09:00:00.000Z">
+<meta property="article:modified_time" content="2022-03-01T09:00:00.000Z">
+<meta property="article:author" content="nemo">
+<meta property="article:tag" content="RTL">
+<meta property="article:tag" content="SystemVerilog">
+<meta property="article:tag" content="logic">
+<meta property="article:tag" content="package">
+<meta property="article:tag" content="typedef">
+<meta property="article:tag" content="四态逻辑">
+<meta property="article:tag" content="数据类型">
+<meta property="article:tag" content="整数">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://hyw-zero.github.io/2022/03/01/systemverilog-data-types/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/03/01/systemverilog-data-types/","path":"2022/03/01/systemverilog-data-types/","title":"SystemVerilog 数据类型：四值/二值、整数与 typedef"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>SystemVerilog 数据类型：四值/二值、整数与 typedef | NEMO</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","display_overflow":"scroll","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+<link rel="preconnect" href="https://busuanzi.ibruce.info">
+<link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
+<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
+<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
+<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NEMO</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">keep  learning, be  curious !</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-pdf"><a href="/pdf/" rel="section"><i class="fa fa-book fa-fw"></i>图书</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%9B%9B%E6%80%81%E3%80%81%E4%B8%A4%E6%80%81%E4%B8%8E%E5%BC%BA%E7%B1%BB%E5%9E%8B"><span class="nav-text">1. 四态、两态与强类型</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E6%80%81%E4%B8%8E%E4%B8%A4%E6%80%81"><span class="nav-text">四态与两态</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BF%A1%E5%8F%B7%E4%B8%8E%E5%8F%98%E9%87%8F"><span class="nav-text">信号与变量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BC%BA%E7%B1%BB%E5%9E%8B%E5%B8%A6%E6%9D%A5%E7%9A%84%E7%BA%A6%E6%9D%9F"><span class="nav-text">强类型带来的约束</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%BC%E5%90%88%E8%BE%B9%E7%95%8C"><span class="nav-text">综合边界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-bit%E3%80%81byte%E3%80%81int-%E4%B8%8E%E6%95%B4%E6%95%B0%E7%B1%BB%E5%9E%8B%E8%AF%A6%E8%A7%A3"><span class="nav-text">2. bit、byte、int 与整数类型详解</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%A4%E6%80%81%E6%95%B4%E6%95%B0%E7%B1%BB%E5%9E%8B"><span class="nav-text">两态整数类型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9B%9B%E6%80%81%E6%95%B4%E6%95%B0%E7%B1%BB%E5%9E%8B"><span class="nav-text">四态整数类型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AC%A6%E5%8F%B7%E6%80%A7%E4%B8%8E%E7%AE%97%E6%9C%AF"><span class="nav-text">符号性与算术</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%AF%E7%BB%BC%E5%90%88%E6%80%A7%E5%BB%BA%E8%AE%AE"><span class="nav-text">可综合性建议</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%AE%83%E5%88%B0%E5%BA%95%E6%9B%BF%E4%BB%A3%E4%BA%86-reg-%E8%BF%98%E6%98%AF-wire"><span class="nav-text">3. 它到底替代了 reg 还是 wire</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#logic-%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="nav-text">logic 能做什么</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8D%95%E9%A9%B1%E5%8A%A8%E7%BA%A6%E6%9D%9F"><span class="nav-text">单驱动约束</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E-X-%E4%BC%A0%E6%92%AD"><span class="nav-text">初始化与 X 传播</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8E-always-comb-always-ff-%E9%85%8D%E5%90%88"><span class="nav-text">与 always_comb &#x2F; always_ff 配合</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-2"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-2"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%BB%BA%E7%AB%8B%E5%8F%AF%E7%BB%B4%E6%8A%A4%E7%9A%84%E7%B1%BB%E5%9E%8B%E4%BD%93%E7%B3%BB"><span class="nav-text">4. 建立可维护的类型体系</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E8%AF%AD%E6%B3%95"><span class="nav-text">基本语法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BC%BA%E7%B1%BB%E5%9E%8B%E8%AF%AD%E4%B9%89"><span class="nav-text">强类型语义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#package-%E4%B8%AD%E5%85%B1%E4%BA%AB%E7%B1%BB%E5%9E%8B"><span class="nav-text">package 中共享类型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8E%E5%8F%82%E6%95%B0%E5%8C%96%E4%BD%8D%E5%AE%BD%E7%9A%84%E9%85%8D%E5%90%88"><span class="nav-text">与参数化位宽的配合</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#typedef-class"><span class="nav-text">typedef class</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-3"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-3"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="nemo"
+      src="/uploads/avatar.jpg">
+  <p class="site-author-name" itemprop="name">nemo</p>
+  <div class="site-description" itemprop="description">NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">74</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">188</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hyw-zero" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hyw-zero" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hyw33666@gmail.com" title="E-Mail → mailto:hyw33666@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/03/01/systemverilog-data-types/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/avatar.jpg">
+      <meta itemprop="name" content="nemo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NEMO">
+      <meta itemprop="description" content="NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="SystemVerilog 数据类型：四值&#x2F;二值、整数与 typedef | NEMO">
+      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理四态、两态与强类型、bit、byte、int 与整数类型详解、它到底替代了 reg 还是 wire等内容，含代码示例与常见陷阱。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          SystemVerilog 数据类型：四值/二值、整数与 typedef
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-03-01 09:00:00" itemprop="dateCreated datePublished" datetime="2022-03-01T09:00:00Z">2022-03-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/SystemVerilog/" itemprop="url" rel="index"><span itemprop="name">SystemVerilog</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>3.3k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>12 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理四态、两态与强类型、bit、byte、int 与整数类型详解、它到底替代了 reg 还是 wire等内容，含代码示例与常见陷阱。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖四态、两态与强类型、bit、byte、int 与整数类型详解、它到底替代了 reg 还是 wire、建立可维护的类型体系。</p>
+<span id="more"></span>
+
+<h2 id="1-四态、两态与强类型"><a href="#1-四态、两态与强类型" class="headerlink" title="1. 四态、两态与强类型"></a>1. 四态、两态与强类型</h2><p>SystemVerilog 在 Verilog 原有 <code>wire</code>&#x2F;<code>reg</code> 体系上扩充了一套更严格、更接近软件语言的类型系统。理解这套系统的关键不是记忆关键字，而是回答三个问题：这个类型能表示哪些值？它是信号还是变量？它能否被综合？</p>
+<h3 id="四态与两态"><a href="#四态与两态" class="headerlink" title="四态与两态"></a>四态与两态</h3><p>Verilog 的 <code>reg</code>、<code>wire</code> 是四态类型，取值包括 <code>0</code>、<code>1</code>、<code>X</code>（未知）、<code>Z</code>（高阻）。SystemVerilog 新增的两态类型只取 <code>0</code>、<code>1</code>，用于验证侧建模和高速仿真。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>典型类型</th>
+<th>取值集合</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>四态</td>
+<td><code>logic</code>、<code>reg</code>、<code>wire</code></td>
+<td>0 &#x2F; 1 &#x2F; X &#x2F; Z</td>
+<td>RTL 设计、需要 X 传播的场合</td>
+</tr>
+<tr>
+<td>两态</td>
+<td><code>bit</code>、<code>byte</code>、<code>int</code>、<code>shortint</code>、<code>longint</code></td>
+<td>0 &#x2F; 1</td>
+<td>验证模型、计数器、循环变量</td>
+</tr>
+</tbody></table>
+<p>两态类型在仿真开始时被初始化为 0，不需要复位即可进入确定状态；四态类型未赋值时为 X。这个差异常导致“验证模型通过、RTL 上电后行为不一致”的误判：模型里的计数器从 0 开始，而 RTL 的寄存器必须先复位。</p>
+<h3 id="信号与变量"><a href="#信号与变量" class="headerlink" title="信号与变量"></a>信号与变量</h3><p>SystemVerilog 把 Verilog 的 <code>reg</code>&#x2F;<code>wire</code> 语义重新整理为变量（variable）与信号（signal&#x2F;net）两类：</p>
+<ul>
+<li><strong>变量</strong>：可在过程块中赋值，具有存储能力，声明时用 <code>logic</code>、<code>bit</code>、<code>int</code> 等。</li>
+<li><strong>信号</strong>：由连续赋值或模块端口驱动，本身不存储值，典型为 <code>wire</code>、<code>tri</code>、<code>supply0</code> 等。</li>
+</ul>
+<p><code>logic</code> 是 SystemVerilog 最常用的改进：它既能像 <code>reg</code> 一样在 <code>always</code> 块中赋值，也能像 <code>wire</code> 一样被连续赋值或连接到模块输出，但<strong>不能同时被多个驱动源驱动</strong>。需要多驱动（如三态总线）时仍必须使用 <code>wire</code> 及相应 net 类型。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span>        a;          <span class="comment">// 变量或单驱动信号，四态</span></span><br><span class="line"><span class="keyword">bit</span>          flag;       <span class="comment">// 两态变量</span></span><br><span class="line"><span class="keyword">wire</span>         bus;        <span class="comment">// 多驱动 net</span></span><br><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] data;       <span class="comment">// 四态向量</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="强类型带来的约束"><a href="#强类型带来的约束" class="headerlink" title="强类型带来的约束"></a>强类型带来的约束</h3><p>Verilog 几乎可以隐式转换任意位宽和类型，SystemVerilog 则引入了更强的类型检查：</p>
+<ul>
+<li>不同用户定义类型之间不能直接赋值，需要显式转换或 <code>typedef</code>。</li>
+<li>枚举变量不能接受任意整型值，必须落在枚举成员集合内，或显式转换。</li>
+<li>两态与四态之间转换时，<code>X</code>&#x2F;<code>Z</code> 会映射为 0，不会保留未知态。</li>
+</ul>
+<p>这些约束的设计意图是让错误在编译或 lint 阶段暴露，而不是在波形里以“莫名其妙的 X”出现。</p>
+<h3 id="综合边界"><a href="#综合边界" class="headerlink" title="综合边界"></a>综合边界</h3><p>并非所有 SystemVerilog 类型都能综合。可综合的常见类型包括 <code>logic</code>、<code>bit</code>、<code>enum</code>、<code>struct</code>、定长数组和 <code>typedef</code>；<code>string</code>、<code>class</code>、动态数组、队列、关联数组主要用于验证，不应出现在 RTL 中。</p>
+<table>
+<thead>
+<tr>
+<th>场景</th>
+<th>推荐类型</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RTL 状态寄存器</td>
+<td><code>enum</code> + <code>logic</code></td>
+<td>波形可读，编码自动分配</td>
+</tr>
+<tr>
+<td>RTL 数据通路</td>
+<td><code>logic [N:0]</code></td>
+<td>四态可传播 X，利于定位未初始化</td>
+</tr>
+<tr>
+<td>验证计数器</td>
+<td><code>int unsigned</code></td>
+<td>两态、无需复位、运算方便</td>
+</tr>
+<tr>
+<td>验证配置对象</td>
+<td><code>class</code> + <code>string</code></td>
+<td>面向对象建模，便于随机化</td>
+</tr>
+</tbody></table>
+<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
+<li>把 <code>logic</code> 当成万能替代品：它不能解决多驱动问题，<code>inout</code> 三态总线仍需 <code>wire</code>。</li>
+<li>在 RTL 中使用 <code>int</code> 作为端口类型：综合工具会按 32 位处理，位宽意图不清晰，应显式写 <code>logic [31:0]</code>。</li>
+<li>认为两态类型“没有 X 就安全”：两态会掩盖未复位问题，RTL 中滥用会让缺陷推迟到流片后暴露。</li>
+</ol>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>数据类型体系可以压缩为三组对照：四态对两态、变量对信号、可综合对仅验证。后续文章会分别展开 <code>logic</code>、整数类型、字符串、枚举、结构体、联合体与 <code>typedef</code>，每一篇都围绕“能表示什么值、在哪里赋值、是否能综合”这三个问题展开。</p>
+<h2 id="2-bit、byte、int-与整数类型详解"><a href="#2-bit、byte、int-与整数类型详解" class="headerlink" title="2. bit、byte、int 与整数类型详解"></a>2. bit、byte、int 与整数类型详解</h2><p>SystemVerilog 的整数类型分为两态与四态两组。它们看起来只是位宽不同，但在仿真性能、初始值、符号运算和可综合性上有明显差别，选错类型会让随机测试和参考模型产生难以解释的偏差。</p>
+<h3 id="两态整数类型"><a href="#两态整数类型" class="headerlink" title="两态整数类型"></a>两态整数类型</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>位宽</th>
+<th>符号性</th>
+<th>初值</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bit</code></td>
+<td>1</td>
+<td>无</td>
+<td>0</td>
+<td>标志位、单比特变量</td>
+</tr>
+<tr>
+<td><code>byte</code></td>
+<td>8</td>
+<td>有符号</td>
+<td>0</td>
+<td>字节数据、字符处理</td>
+</tr>
+<tr>
+<td><code>shortint</code></td>
+<td>16</td>
+<td>有符号</td>
+<td>0</td>
+<td>中等范围计数</td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td>32</td>
+<td>有符号</td>
+<td>0</td>
+<td>通用计数、循环变量</td>
+</tr>
+<tr>
+<td><code>longint</code></td>
+<td>64</td>
+<td>有符号</td>
+<td>0</td>
+<td>大地址、时间戳</td>
+</tr>
+</tbody></table>
+<p>两态类型不含 <code>X</code>&#x2F;<code>Z</code>，仿真开始时自动为 0。这使它们在验证模型中非常方便：计数器不必复位，循环变量不需要初始化。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span>          i;</span><br><span class="line"><span class="keyword">byte</span>         data;</span><br><span class="line"><span class="keyword">longint</span>      cycle;</span><br><span class="line"><span class="keyword">bit</span>          done;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) <span class="built_in">$display</span>(<span class="string">&quot;i=%0d&quot;</span>, i);</span><br><span class="line">    done = <span class="number">1</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="四态整数类型"><a href="#四态整数类型" class="headerlink" title="四态整数类型"></a>四态整数类型</h3><p>Verilog 遗留的 <code>integer</code>、<code>time</code> 是四态类型：</p>
+<ul>
+<li><code>integer</code>：至少 32 位，四态，有符号。</li>
+<li><code>time</code>：至少 64 位，四态，通常用于 <code>$time</code> 返回值。</li>
+<li><code>reg [N:0]</code>：用户自定义位宽的四态向量。</li>
+</ul>
+<p>四态类型在未赋值时为 <code>X</code>，适合 RTL 中观察未初始化传播；在验证环境中若使用 <code>integer</code> 做计数，必须自己初始化，否则前几个周期会得到 <code>X</code>。</p>
+<h3 id="符号性与算术"><a href="#符号性与算术" class="headerlink" title="符号性与算术"></a>符号性与算术</h3><p><code>byte</code>、<code>shortint</code>、<code>int</code>、<code>longint</code> 默认有符号；<code>bit</code>、<code>logic</code> 构成的向量默认无符号。混合运算时，SystemVerilog 按规则扩展位宽并保留符号，容易产生意料之外的结果。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">byte</span>  a = <span class="number">8&#x27;hFF</span>;        <span class="comment">// -1（有符号）</span></span><br><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] b = <span class="number">8&#x27;hFF</span>;  <span class="comment">// 255（无符号）</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;a=%0d b=%0d&quot;</span>, a, b);   <span class="comment">// a=-1 b=255</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;a+b=%0d&quot;</span>, a + b);      <span class="comment">// 结果依赖上下文扩展</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>验证代码中建议显式使用 <code>signed</code> &#x2F; <code>unsigned</code> 限定，避免依赖默认规则。</p>
+<h3 id="可综合性建议"><a href="#可综合性建议" class="headerlink" title="可综合性建议"></a>可综合性建议</h3><p>两态整数类型大多可综合，但综合结果由工具按固定位宽实现，端口上直接写 <code>int</code> 会让位宽意图不清晰：</p>
+<ul>
+<li>RTL 端口与寄存器优先用 <code>logic [N:0]</code> 显式位宽。</li>
+<li>验证模型、scoreboard、参考模型可用 <code>int</code> &#x2F; <code>longint</code> 简化代码。</li>
+<li><code>byte</code> 用于协议字节流时，要注意其有符号性，必要时改用 <code>logic [7:0]</code>。</li>
+</ul>
+<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
+<li><strong>把 <code>int</code> 当作任意精度整数</strong>：它是 32 位有符号，溢出会静默回绕。</li>
+<li><strong>认为两态类型不会产生 X</strong>：两态内部不存 X，但把四态 X 赋给两态变量时会变成 0，这会掩盖上游问题。</li>
+<li><strong><code>byte</code> 与字符串混用</strong>：C 风格字符串中 <code>byte</code> 常表示字节，SystemVerilog <code>string</code> 则是独立类型，二者转换要明确。</li>
+<li><strong>忽略时间类型</strong>：<code>time</code> 四态且宽度依工具而定，记录时间戳优先用 <code>longint unsigned</code>。</li>
+</ol>
+<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>选择整数类型的顺序是：先确定是否需要四态，再确定位宽，最后确定符号性。RTL 倾向四态与显式位宽，验证倾向两态与默认 0，这两条原则能避免绝大多数类型相关问题。</p>
+<h2 id="3-它到底替代了-reg-还是-wire"><a href="#3-它到底替代了-reg-还是-wire" class="headerlink" title="3. 它到底替代了 reg 还是 wire"></a>3. 它到底替代了 reg 还是 wire</h2><p><code>logic</code> 是 SystemVerilog 引入的四态单驱动数据类型。它不是简单地把 <code>reg</code> 改了个名字，而是把 Verilog 中“由赋值方式决定类型”的规则改成“由类型本身决定使用方式”，从而减少误用。</p>
+<h3 id="logic-能做什么"><a href="#logic-能做什么" class="headerlink" title="logic 能做什么"></a>logic 能做什么</h3><p><code>logic</code> 可以在两种上下文中使用：</p>
+<ul>
+<li>在 <code>always</code>、<code>initial</code> 等过程块中赋值，行为接近 Verilog 的 <code>reg</code>。</li>
+<li>被连续赋值 <code>assign</code> 驱动，或连接到模块输出端口，行为接近 <code>wire</code>。</li>
+</ul>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> counter (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>        clk,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>        rst_n,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  q</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk <span class="keyword">or</span> <span class="keyword">negedge</span> rst_n) <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">if</span> (!rst_n) q &lt;= <span class="number">8&#x27;h00</span>;</span><br><span class="line">        <span class="keyword">else</span>        q &lt;= q + <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>上面的端口和内部寄存器都用 <code>logic</code>：时钟与复位是单驱动输入，<code>q</code> 由时序过程块驱动，没有多个驱动源。</p>
+<h3 id="单驱动约束"><a href="#单驱动约束" class="headerlink" title="单驱动约束"></a>单驱动约束</h3><p><code>logic</code> 最重要的限制是<strong>只能有一个驱动源</strong>。两个 <code>always</code> 块同时写同一个 <code>logic</code>，或一个 <code>logic</code> 同时被 <code>assign</code> 和过程块驱动，都是非法写法，仿真器或综合工具会报错。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> y;</span><br><span class="line"></span><br><span class="line"><span class="keyword">assign</span> y = a &amp; b;          <span class="comment">// 连续赋值驱动 y</span></span><br><span class="line"><span class="keyword">always_comb</span> y = a | b;     <span class="comment">// 错误：y 被第二个驱动源驱动</span></span><br></pre></td></tr></table></figure>
+
+<p>确实需要多驱动时，应使用 <code>wire</code> 并配合三态或总线解析函数，而不是强行用 <code>logic</code>。这也是 <code>logic</code> 不能完全替代 <code>wire</code> 的根本原因。</p>
+<table>
+<thead>
+<tr>
+<th>需求</th>
+<th>推荐类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>过程块中赋值的寄存器</td>
+<td><code>logic</code></td>
+<td>替代 <code>reg</code></td>
+</tr>
+<tr>
+<td>单驱动连续赋值</td>
+<td><code>logic</code> 或 <code>wire</code></td>
+<td>两者均可，<code>logic</code> 更统一</td>
+</tr>
+<tr>
+<td>多驱动 &#x2F; 三态总线</td>
+<td><code>wire</code>、<code>tri</code></td>
+<td><code>logic</code> 不适用</td>
+</tr>
+<tr>
+<td>inout 双向端口</td>
+<td><code>wire</code></td>
+<td>需要解析多驱动</td>
+</tr>
+</tbody></table>
+<h3 id="初始化与-X-传播"><a href="#初始化与-X-传播" class="headerlink" title="初始化与 X 传播"></a>初始化与 X 传播</h3><p><code>logic</code> 是四态类型，未赋值时为 <code>X</code>。这一点与 <code>bit</code> 完全不同：<code>bit</code> 默认为 0。设计中使用 <code>logic</code> 的好处是 X 会通过组合逻辑传播，帮助发现未复位路径；验证模型中使用 <code>bit</code> 则可以让计数器从确定状态开始。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> a;      <span class="comment">// 初值 X</span></span><br><span class="line"><span class="keyword">bit</span>   b;      <span class="comment">// 初值 0</span></span><br><span class="line"><span class="keyword">initial</span> <span class="built_in">$display</span>(<span class="string">&quot;a=%b b=%b&quot;</span>, a, b);  <span class="comment">// a=x b=0</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="与-always-comb-always-ff-配合"><a href="#与-always-comb-always-ff-配合" class="headerlink" title="与 always_comb &#x2F; always_ff 配合"></a>与 always_comb &#x2F; always_ff 配合</h3><p>SystemVerilog 推荐用 <code>always_comb</code> 描述组合逻辑、<code>always_ff</code> 描述时序逻辑，并在这些块中使用 <code>logic</code>：</p>
+<ul>
+<li><code>always_comb</code> 自动对块内读取的变量敏感，不会像 <code>always @*</code> 那样遗漏某些信号。</li>
+<li><code>always_ff</code> 明确表达时序意图，工具可对阻塞赋值等错误用法报警。</li>
+<li>组合块中被赋值的变量应为 <code>logic</code>，且不能在多个块中赋值。</li>
+</ul>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] nxt, cur;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    nxt = cur + <span class="number">4&#x27;d1</span>;       <span class="comment">// 组合：阻塞赋值</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    cur &lt;= nxt;             <span class="comment">// 时序：非阻塞赋值</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="常见误区-2"><a href="#常见误区-2" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
+<li><strong>认为 <code>logic</code> 一定是寄存器</strong>：它只是变量类型，是否综合为寄存器取决于赋值上下文。<code>always_comb</code> 中赋值的 <code>logic</code> 综合为组合逻辑。</li>
+<li><strong>在端口上混用 <code>reg</code> 与 <code>logic</code></strong>：Verilog 的 <code>output reg</code> 在 SystemVerilog 中仍合法，但建议统一为 <code>output logic</code>，避免风格混乱。</li>
+<li><strong>把 <code>logic</code> 用于双向端口</strong>：<code>inout</code> 需要 net 类型，写成 <code>inout logic</code> 会导致综合或仿真错误。</li>
+<li><strong>依赖默认 X</strong>：不要把 <code>logic</code> 的 X 初值当作功能的一部分，复位策略必须显式设计。</li>
+</ol>
+<h3 id="小结-2"><a href="#小结-2" class="headerlink" title="小结"></a>小结</h3><p><code>logic</code> 的定位是“单驱动四态变量”：它统一了 <code>reg</code> 和单驱动 <code>wire</code> 的用法，但不解决多驱动问题。判断某个信号能否用 <code>logic</code>，只需问一句：它是否只有一个驱动源？答案是肯定的，就可以用。</p>
+<h2 id="4-建立可维护的类型体系"><a href="#4-建立可维护的类型体系" class="headerlink" title="4. 建立可维护的类型体系"></a>4. 建立可维护的类型体系</h2><p><code>typedef</code> 给已有类型起一个新名字。它看似只是简写，实际是 SystemVerilog 强类型体系的核心：同一份位向量，经过不同的 <code>typedef</code> 后就是不同类型，不能直接互换。</p>
+<h3 id="基本语法"><a href="#基本语法" class="headerlink" title="基本语法"></a>基本语法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word_t;</span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;IDLE, RUN, DONE&#125; state_t;</span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span>        valid;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] data;</span><br><span class="line">&#125; item_t;</span><br><span class="line"></span><br><span class="line">word_t  a, b;</span><br><span class="line">state_t s;</span><br><span class="line">item_t  item;</span><br></pre></td></tr></table></figure>
+
+<p><code>typedef</code> 可以定义在任何作用域，但跨文件复用时应放在 <code>package</code> 中，而不是每个模块各写一份。</p>
+<h3 id="强类型语义"><a href="#强类型语义" class="headerlink" title="强类型语义"></a>强类型语义</h3><p>SystemVerilog 的 typedef 不是 C 语言式的“别名”。它是独立类型：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word_t;</span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] addr_t;</span><br><span class="line"></span><br><span class="line">word_t w;</span><br><span class="line">addr_t a;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="comment">// a = w;          // 严格模式下非法</span></span><br><span class="line">    a = addr_t&#x27;(w);    <span class="comment">// 显式转换合法</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>这一规则能防止“把数据当地址”“把状态当掩码”一类错误在大型验证平台中悄悄传播。</p>
+<h3 id="package-中共享类型"><a href="#package-中共享类型" class="headerlink" title="package 中共享类型"></a>package 中共享类型</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> sv_types;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word_t;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;IDLE, RUN, DONE&#125; state_t;</span><br><span class="line"><span class="keyword">endpackage</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> sv_types::*;</span><br><span class="line"></span><br><span class="line"><span class="keyword">module</span> top (</span><br><span class="line">    <span class="keyword">input</span>  sv_types::word_t  data,</span><br><span class="line">    <span class="keyword">output</span> sv_types::state_t state</span><br><span class="line">);</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>对端口使用包中类型时，建议写全包名前缀，避免不同包中的同名类型冲突。</p>
+<h3 id="与参数化位宽的配合"><a href="#与参数化位宽的配合" class="headerlink" title="与参数化位宽的配合"></a>与参数化位宽的配合</h3><p><code>typedef</code> 不能直接带参数，若需要可变位宽，通常用参数化类或宏在包中生成一组固定类型：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> bus_types;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> DW = <span class="number">32</span>;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [DW-<span class="number">1</span>:<span class="number">0</span>] bus_t;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [DW/<span class="number">8</span>-<span class="number">1</span>:<span class="number">0</span>] be_t;</span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
+
+<p>更灵活的做法是在 class 中使用参数化类型，但那属于面向对象章节的内容。</p>
+<h3 id="typedef-class"><a href="#typedef-class" class="headerlink" title="typedef class"></a>typedef class</h3><p>在类之间互相引用时，可用前向声明解决“先有鸡还是先有蛋”的问题：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">class</span> transaction;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> scoreboard;</span><br><span class="line">    transaction tr;</span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> transaction;</span><br><span class="line">    <span class="keyword">int</span> addr;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>没有 <code>typedef class</code>，scoreboard 中引用尚未定义的 <code>transaction</code> 会报错。</p>
+<h3 id="常见误区-3"><a href="#常见误区-3" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
+<li><strong>把 typedef 当文本替换</strong>：它是新类型，不是宏；不能期望隐式转换。</li>
+<li><strong>在不同文件重复定义同名 typedef</strong>：即使文本相同也是不同类型，应统一放进 package。</li>
+<li><strong>在端口列表后才定义类型</strong>：端口类型必须在使用前可见。</li>
+<li><strong>滥用 typedef 简化一切</strong>：只有需要跨模块复用或表达语义差异时才值得定义类型。</li>
+</ol>
+<h3 id="小结-3"><a href="#小结-3" class="headerlink" title="小结"></a>小结</h3><p>typedef 的价值不在少写几个字符，而在给位向量赋予语义：<code>addr_t</code> 不是 <code>data_t</code>，<code>state_t</code> 不是 <code>mask_t</code>。当工具帮你拦下一次错误赋值时，这个类型就值回了成本。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer"><div class="passage-end-tag">
+  ------------- 本文结束 <i class="fa fa-paw"></i> 感谢阅读 -------------
+</div>
+
+
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wx.png" alt="nemo 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="nemo 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
+              <a href="/tags/%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B/" rel="tag"># 数据类型</a>
+              <a href="/tags/%E5%9B%9B%E6%80%81%E9%80%BB%E8%BE%91/" rel="tag"># 四态逻辑</a>
+              <a href="/tags/%E6%95%B4%E6%95%B0/" rel="tag"># 整数</a>
+              <a href="/tags/logic/" rel="tag"># logic</a>
+              <a href="/tags/RTL/" rel="tag"># RTL</a>
+              <a href="/tags/typedef/" rel="tag"># typedef</a>
+              <a href="/tags/package/" rel="tag"># package</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2021/08/30/python-fund-change-push/" rel="prev" title="python实现基金涨跌幅播报">
+                  <i class="fa fa-angle-left"></i> python实现基金涨跌幅播报
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2022/03/07/systemverilog-strings/" rel="next" title="SystemVerilog string：字符串方法与文本处理">
+                  SystemVerilog string：字符串方法与文本处理 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments" id="lv-container" data-id="city" data-uid="MTAyMC80MzU4NC8yMDEyMw=="></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">nemo</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">244k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">14:49</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button" tabindex="0" aria-label="切换侧栏">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="/js/third-party/comments/livere.js" defer></script>
+<script src="/js/clicklove.js?v=2"></script>
+<script src="/js/a11y.js?v=3"></script>
+<script src="/js/live2d-autoload.js?v=11"></script>
+
+<script src="/js/busuanzi.js?v=1"></script>
+
+<div class="sidebar-music" id="sidebar-music">
+  <div class="sidebar-music-head">
+    <span class="sidebar-music-brand"><i class="fa fa-headphones"></i> NEMO FM</span>
+    <button type="button" class="sidebar-music-status" id="nemo-music-status" aria-live="polite">连接中</button>
+  </div>
+  <div class="nemo-player" id="nemo-player">
+    <div class="nemo-player-loading">正在连接音乐源…</div>
+  </div>
+</div>
+<script src="/js/nemo-player.js?v=8"></script>
+
+</body>
+</html>

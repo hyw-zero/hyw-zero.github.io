@@ -19,17 +19,18 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 系列第 88 篇：讲解 modport 的方向声明、多视角复用及在 master&#x2F;slave 连接中的写法。">
+    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理接口的方向视角、把方法带进模块，含代码示例与常见陷阱。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="SystemVerilog modports：接口的方向视角">
+<meta property="og:title" content="SystemVerilog modport：方向视角与 import&#x2F;export">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-modports/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 系列第 88 篇：讲解 modport 的方向声明、多视角复用及在 master&#x2F;slave 连接中的写法。">
+<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理接口的方向视角、把方法带进模块，含代码示例与常见陷阱。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-04-01T16:10:00.000Z">
 <meta property="article:modified_time" content="2022-04-01T16:10:00.000Z">
 <meta property="article:author" content="nemo">
 <meta property="article:tag" content="SystemVerilog">
+<meta property="article:tag" content="import">
 <meta property="article:tag" content="modport">
 <meta name="twitter:card" content="summary">
 
@@ -37,10 +38,10 @@
 <link rel="canonical" href="https://hyw-zero.github.io/2022/04/02/systemverilog-modports/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/04/02/systemverilog-modports/","path":"2022/04/02/systemverilog-modports/","title":"SystemVerilog modports：接口的方向视角"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/04/02/systemverilog-modports/","path":"2022/04/02/systemverilog-modports/","title":"SystemVerilog modport：方向视角与 import/export"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
-<title>SystemVerilog modports：接口的方向视角 | NEMO</title>
+<title>SystemVerilog modport：方向视角与 import/export | NEMO</title>
   
 
 
@@ -169,7 +170,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%AE%9A%E4%B9%89-modport"><span class="nav-text">1. 定义 modport</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E5%9C%A8%E6%A8%A1%E5%9D%97%E4%B8%AD%E4%BD%BF%E7%94%A8"><span class="nav-text">2. 在模块中使用</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%A4%9A%E8%A7%86%E8%A7%92%E7%9A%84%E4%BB%B7%E5%80%BC"><span class="nav-text">3. 多视角的价值</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E4%B8%8E-clocking-block-%E7%BB%93%E5%90%88"><span class="nav-text">4. 与 clocking block 结合</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">5. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%8E%A5%E5%8F%A3%E7%9A%84%E6%96%B9%E5%90%91%E8%A7%86%E8%A7%92"><span class="nav-text">1. 接口的方向视角</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%9A%E4%B9%89-modport"><span class="nav-text">定义 modport</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9C%A8%E6%A8%A1%E5%9D%97%E4%B8%AD%E4%BD%BF%E7%94%A8"><span class="nav-text">在模块中使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E8%A7%86%E8%A7%92%E7%9A%84%E4%BB%B7%E5%80%BC"><span class="nav-text">多视角的价值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8E-clocking-block-%E7%BB%93%E5%90%88"><span class="nav-text">与 clocking block 结合</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%8A%8A%E6%96%B9%E6%B3%95%E5%B8%A6%E8%BF%9B%E6%A8%A1%E5%9D%97"><span class="nav-text">2. 把方法带进模块</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#import"><span class="nav-text">import</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#export"><span class="nav-text">export</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#import-%E4%B8%8E%E7%9B%B4%E6%8E%A5%E8%B0%83%E7%94%A8%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="nav-text">import 与直接调用的区别</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -184,7 +185,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">163</span>
+          <span class="site-state-item-count">74</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -195,7 +196,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">184</span>
+        <span class="site-state-item-count">188</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -247,12 +248,12 @@
     </span>
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="SystemVerilog modports：接口的方向视角 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 系列第 88 篇：讲解 modport 的方向声明、多视角复用及在 master&#x2F;slave 连接中的写法。">
+      <meta itemprop="name" content="SystemVerilog modport：方向视角与 import&#x2F;export | NEMO">
+      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理接口的方向视角、把方法带进模块，含代码示例与常见陷阱。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
-          SystemVerilog modports：接口的方向视角
+          SystemVerilog modport：方向视角与 import/export
         </h1>
 
         <div class="post-meta-container">
@@ -289,18 +290,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>345</span>
+      <span>675</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>2 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 88 篇：讲解 modport 的方向声明、多视角复用及在 master/slave 连接中的写法。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理接口的方向视角、把方法带进模块，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -308,29 +309,61 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>modport 从某个使用者的视角声明接口信号的方向。同一个 interface 可以有 master、slave、monitor 多个 modport，各自看到的方向不同。</p>
+<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖接口的方向视角、把方法带进模块。</p>
 <span id="more"></span>
 
-<h2 id="1-定义-modport"><a href="#1-定义-modport" class="headerlink" title="1. 定义 modport"></a>1. 定义 modport</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> axi_if (<span class="keyword">input</span> <span class="keyword">logic</span> clk);</span><br><span class="line">    <span class="keyword">logic</span>        awvalid;</span><br><span class="line">    <span class="keyword">logic</span>        awready;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] awaddr;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> master (</span><br><span class="line">        <span class="keyword">output</span> awvalid, awaddr,</span><br><span class="line">        <span class="keyword">input</span>  awready</span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> slave (</span><br><span class="line">        <span class="keyword">input</span>  awvalid, awaddr,</span><br><span class="line">        <span class="keyword">output</span> awready</span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> monitor (</span><br><span class="line">        <span class="keyword">input</span>  awvalid, awready, awaddr</span><br><span class="line">    );</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+<h2 id="1-接口的方向视角"><a href="#1-接口的方向视角" class="headerlink" title="1. 接口的方向视角"></a>1. 接口的方向视角</h2><p>modport 从某个使用者的视角声明接口信号的方向。同一个 interface 可以有 master、slave、monitor 多个 modport，各自看到的方向不同。</p>
+<h3 id="定义-modport"><a href="#定义-modport" class="headerlink" title="定义 modport"></a>定义 modport</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> axi_if (<span class="keyword">input</span> <span class="keyword">logic</span> clk);</span><br><span class="line">    <span class="keyword">logic</span>        awvalid;</span><br><span class="line">    <span class="keyword">logic</span>        awready;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] awaddr;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> master (</span><br><span class="line">        <span class="keyword">output</span> awvalid, awaddr,</span><br><span class="line">        <span class="keyword">input</span>  awready</span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> slave (</span><br><span class="line">        <span class="keyword">input</span>  awvalid, awaddr,</span><br><span class="line">        <span class="keyword">output</span> awready</span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> monitor (</span><br><span class="line">        <span class="keyword">input</span>  awvalid, awready, awaddr</span><br><span class="line">    );</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
 
-<h2 id="2-在模块中使用"><a href="#2-在模块中使用" class="headerlink" title="2. 在模块中使用"></a>2. 在模块中使用</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> master (axi_if<span class="variable">.master</span> bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awvalid</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awaddr</span>  = <span class="number">32&#x27;h1000</span>;</span><br><span class="line">    <span class="comment">// bus.awready 只能读</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">module</span> slave (axi_if<span class="variable">.slave</span> bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awready</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="comment">// bus.awvalid / awaddr 只能读</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+<h3 id="在模块中使用"><a href="#在模块中使用" class="headerlink" title="在模块中使用"></a>在模块中使用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> master (axi_if<span class="variable">.master</span> bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awvalid</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awaddr</span>  = <span class="number">32&#x27;h1000</span>;</span><br><span class="line">    <span class="comment">// bus.awready 只能读</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">module</span> slave (axi_if<span class="variable">.slave</span> bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awready</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="comment">// bus.awvalid / awaddr 只能读</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
 <p>方向错误会在编译期报错，比运行期发现多驱动要早得多。</p>
-<h2 id="3-多视角的价值"><a href="#3-多视角的价值" class="headerlink" title="3. 多视角的价值"></a>3. 多视角的价值</h2><ul>
+<h3 id="多视角的价值"><a href="#多视角的价值" class="headerlink" title="多视角的价值"></a>多视角的价值</h3><ul>
 <li>master 与 slave 共用一份信号定义，避免两边声明不一致。</li>
 <li>monitor 只读，天然防止验证组件误驱动。</li>
 <li>同一接口可被多个模块以不同 modport 连接。</li>
 </ul>
-<h2 id="4-与-clocking-block-结合"><a href="#4-与-clocking-block-结合" class="headerlink" title="4. 与 clocking block 结合"></a>4. 与 clocking block 结合</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">modport</span> master (<span class="keyword">output</span> awvalid, <span class="keyword">input</span> awready, <span class="keyword">clocking</span> cb);</span><br></pre></td></tr></table></figure>
+<h3 id="与-clocking-block-结合"><a href="#与-clocking-block-结合" class="headerlink" title="与 clocking block 结合"></a>与 clocking block 结合</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">modport</span> master (<span class="keyword">output</span> awvalid, <span class="keyword">input</span> awready, <span class="keyword">clocking</span> cb);</span><br></pre></td></tr></table></figure>
 
 <p>modport 可引用 clocking block，让驱动与采样都走同一套时序规则。</p>
-<h2 id="5-常见误区"><a href="#5-常见误区" class="headerlink" title="5. 常见误区"></a>5. 常见误区</h2><ol>
+<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
 <li>modport 中遗漏信号：模块内访问不到。</li>
 <li>两个 modport 对同一信号都声明 output：多驱动风险。</li>
 <li>认为 modport 会改变信号本身：它只改变访问视角。</li>
 </ol>
-<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>modport 是“接口的视角声明”。方向写对，编译期就能挡掉大量连接错误。</p>
-<p><em>参考文献：ChipVerify SystemVerilog Tutorial — Modports 章节（<a target="_blank" rel="noopener" href="https://chipverify.com/systemverilog/systemverilog-modports%EF%BC%89%E3%80%82%E6%9C%AC%E6%96%87%E4%B8%BA%E5%8E%9F%E5%88%9B%E4%B8%AD%E6%96%87%E8%AE%B2%E8%A7%A3%E3%80%82">https://chipverify.com/systemverilog/systemverilog-modports）。本文为原创中文讲解。</a></em></p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>modport 是“接口的视角声明”。方向写对，编译期就能挡掉大量连接错误。</p>
+<h2 id="2-把方法带进模块"><a href="#2-把方法带进模块" class="headerlink" title="2. 把方法带进模块"></a>2. 把方法带进模块</h2><p>modport 除了声明信号方向，还能把接口中的 task&#x2F;function 以 <code>import</code> 或 <code>export</code> 的方式暴露给模块。这让模块可以像调用本地方法一样调用接口方法。</p>
+<h3 id="import"><a href="#import" class="headerlink" title="import"></a>import</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> axi_if (<span class="keyword">input</span> <span class="keyword">logic</span> clk);</span><br><span class="line">    <span class="keyword">logic</span> awvalid, awready;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] awaddr;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> <span class="keyword">automatic</span> write(<span class="keyword">input</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] addr);</span><br><span class="line">        <span class="comment">// 协议时序</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> master (</span><br><span class="line">        <span class="keyword">output</span> awvalid, awaddr,</span><br><span class="line">        <span class="keyword">input</span>  awready,</span><br><span class="line">        <span class="keyword">import</span> write</span><br><span class="line">    );</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+
+<p>模块内可直接调用：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> master (axi_if<span class="variable">.master</span> bus);</span><br><span class="line">    <span class="keyword">initial</span> bus<span class="variable">.write</span>(<span class="number">32&#x27;h1000</span>);</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="export"><a href="#export" class="headerlink" title="export"></a>export</h3><p><code>export</code> 把模块内定义的方法暴露给接口或其他使用者，使用场景较少，主要用于接口回调。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">modport</span> slave (</span><br><span class="line">    <span class="keyword">input</span>  awvalid, awaddr,</span><br><span class="line">    <span class="keyword">output</span> awready,</span><br><span class="line">    <span class="keyword">export</span> respond</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<h3 id="import-与直接调用的区别"><a href="#import-与直接调用的区别" class="headerlink" title="import 与直接调用的区别"></a>import 与直接调用的区别</h3><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>是否需要 import</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>bus.write()</code>，bus 无 modport</td>
+<td>否</td>
+</tr>
+<tr>
+<td><code>bus.write()</code>，bus 为 <code>axi_if.master</code></td>
+<td>是</td>
+</tr>
+</tbody></table>
+<p>带 modport 的端口只暴露 modport 中列出的成员，未 import 的方法不可见。</p>
+<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
+<li>modport 中忘记 import：模块内调用方法报“未声明”。</li>
+<li>import 了不存在的 task：编译错误。</li>
+<li>在多个 modport 中 import 同一方法并各自实现：语义混乱。</li>
+</ol>
+<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>import 是“把接口方法授权给这个视角”。需要模块直接调用协议方法时，记得在 modport 中显式列出。</p>
 
     </div>
 
@@ -365,19 +398,20 @@
           <div class="post-tags">
               <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
               <a href="/tags/modport/" rel="tag"># modport</a>
+              <a href="/tags/import/" rel="tag"># import</a>
           </div>
 
         
 
           <div class="post-nav">
             <div class="post-nav-item">
-                <a href="/2022/04/02/systemverilog-interface-class/" rel="prev" title="SystemVerilog interface class：接口类与 implements">
-                  <i class="fa fa-angle-left"></i> SystemVerilog interface class：接口类与 implements
+                <a href="/2022/04/02/systemverilog-interface-basics/" rel="prev" title="SystemVerilog interface 基础：端口、参数与方法">
+                  <i class="fa fa-angle-left"></i> SystemVerilog interface 基础：端口、参数与方法
                 </a>
             </div>
             <div class="post-nav-item">
-                <a href="/2022/04/02/systemverilog-clocking-block/" rel="next" title="SystemVerilog clocking block：时钟块与采样驱动">
-                  SystemVerilog clocking block：时钟块与采样驱动 <i class="fa fa-angle-right"></i>
+                <a href="/2022/04/02/systemverilog-clocking-blocks/" rel="next" title="SystemVerilog clocking block：采样、驱动与 skew">
+                  SystemVerilog clocking block：采样、驱动与 skew <i class="fa fa-angle-right"></i>
                 </a>
             </div>
           </div>
@@ -416,7 +450,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:48</span>
+    <span title="站点阅读时长">14:49</span>
   </span>
 </div>
 <div class="busuanzi-count">

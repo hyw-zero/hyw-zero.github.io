@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 系列第 68 篇：讲解 unique 约束在数组与集合上的用法、求解代价与常见错误。">
+    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理唯一性约束，含代码示例与常见陷阱。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog unique constraint：唯一性约束">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/01/systemverilog-unique-constraint/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 系列第 68 篇：讲解 unique 约束在数组与集合上的用法、求解代价与常见错误。">
+<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理唯一性约束，含代码示例与常见陷阱。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-04-01T12:50:00.000Z">
 <meta property="article:modified_time" content="2022-04-01T12:50:00.000Z">
@@ -169,7 +169,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%95%B0%E7%BB%84%E5%94%AF%E4%B8%80"><span class="nav-text">1. 数组唯一</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E9%9B%86%E5%90%88%E5%94%AF%E4%B8%80"><span class="nav-text">2. 集合唯一</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E6%B1%82%E8%A7%A3%E4%BB%A3%E4%BB%B7"><span class="nav-text">3. 求解代价</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">4. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%94%AF%E4%B8%80%E6%80%A7%E7%BA%A6%E6%9D%9F"><span class="nav-text">1. 唯一性约束</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%95%B0%E7%BB%84%E5%94%AF%E4%B8%80"><span class="nav-text">数组唯一</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9B%86%E5%90%88%E5%94%AF%E4%B8%80"><span class="nav-text">集合唯一</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B1%82%E8%A7%A3%E4%BB%A3%E4%BB%B7"><span class="nav-text">求解代价</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -184,7 +184,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">163</span>
+          <span class="site-state-item-count">74</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -195,7 +195,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">184</span>
+        <span class="site-state-item-count">188</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -248,7 +248,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog unique constraint：唯一性约束 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 系列第 68 篇：讲解 unique 约束在数组与集合上的用法、求解代价与常见错误。">
+      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理唯一性约束，含代码示例与常见陷阱。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -289,7 +289,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>199</span>
+      <span>216</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -300,7 +300,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 68 篇：讲解 unique 约束在数组与集合上的用法、求解代价与常见错误。</div>
+            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理唯一性约束，含代码示例与常见陷阱。</div>
         </div>
       </header>
 
@@ -308,21 +308,21 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p><code>unique</code> 约束保证一组值互不相同。它常用于生成不重复的标签、地址或事务 ID。</p>
+<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖唯一性约束。</p>
 <span id="more"></span>
 
-<h2 id="1-数组唯一"><a href="#1-数组唯一" class="headerlink" title="1. 数组唯一"></a>1. 数组唯一</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> t;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] arr[<span class="number">4</span>];</span><br><span class="line">    <span class="keyword">constraint</span> c &#123; <span class="keyword">unique</span> &#123;arr&#125;; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+<h2 id="1-唯一性约束"><a href="#1-唯一性约束" class="headerlink" title="1. 唯一性约束"></a>1. 唯一性约束</h2><p><code>unique</code> 约束保证一组值互不相同。它常用于生成不重复的标签、地址或事务 ID。</p>
+<h3 id="数组唯一"><a href="#数组唯一" class="headerlink" title="数组唯一"></a>数组唯一</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> t;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] arr[<span class="number">4</span>];</span><br><span class="line">    <span class="keyword">constraint</span> c &#123; <span class="keyword">unique</span> &#123;arr&#125;; &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
 
-<h2 id="2-集合唯一"><a href="#2-集合唯一" class="headerlink" title="2. 集合唯一"></a>2. 集合唯一</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c &#123; <span class="keyword">unique</span> &#123;a, b, c&#125;; &#125;</span><br></pre></td></tr></table></figure>
+<h3 id="集合唯一"><a href="#集合唯一" class="headerlink" title="集合唯一"></a>集合唯一</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c &#123; <span class="keyword">unique</span> &#123;a, b, c&#125;; &#125;</span><br></pre></td></tr></table></figure>
 
-<h2 id="3-求解代价"><a href="#3-求解代价" class="headerlink" title="3. 求解代价"></a>3. 求解代价</h2><p>唯一性约束是全局约束，元素越多求解越慢。大数组应改用 randc 或分批生成。</p>
-<h2 id="4-常见误区"><a href="#4-常见误区" class="headerlink" title="4. 常见误区"></a>4. 常见误区</h2><ol>
+<h3 id="求解代价"><a href="#求解代价" class="headerlink" title="求解代价"></a>求解代价</h3><p>唯一性约束是全局约束，元素越多求解越慢。大数组应改用 randc 或分批生成。</p>
+<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
 <li>取值范围小于元素个数：恒无解。</li>
 <li>与其他约束冲突：randomize 失败。</li>
 <li>期望 unique 有序：它只保证互不相同。</li>
 </ol>
-<h2 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h2><p>unique 表达“互不相同”。元素少、范围足够时用它；规模大时改用 randc 或分层生成。</p>
-<p><em>参考文献：ChipVerify SystemVerilog Tutorial — SystemVerilog unique Constraint 章节（<a target="_blank" rel="noopener" href="https://chipverify.com/systemverilog/systemverilog-unique-constraint%EF%BC%89%E3%80%82%E6%9C%AC%E6%96%87%E4%B8%BA%E5%8E%9F%E5%88%9B%E4%B8%AD%E6%96%87%E8%AE%B2%E8%A7%A3%E3%80%82">https://chipverify.com/systemverilog/systemverilog-unique-constraint）。本文为原创中文讲解。</a></em></p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>unique 表达“互不相同”。元素少、范围足够时用它；规模大时改用 randc 或分层生成。</p>
 
     </div>
 
@@ -363,13 +363,13 @@
 
           <div class="post-nav">
             <div class="post-nav-item">
-                <a href="/2022/04/01/systemverilog-memory-partition-constraint/" rel="prev" title="Memory partitioning constraint：内存分区约束示例">
-                  <i class="fa fa-angle-left"></i> Memory partitioning constraint：内存分区约束示例
+                <a href="/2022/04/01/systemverilog-constraints-protocol/" rel="prev" title="SystemVerilog 协议约束：总线与内存分区实战">
+                  <i class="fa fa-angle-left"></i> SystemVerilog 协议约束：总线与内存分区实战
                 </a>
             </div>
             <div class="post-nav-item">
-                <a href="/2022/04/01/systemverilog-functional-coverage/" rel="next" title="SystemVerilog functional coverage：功能覆盖率入门">
-                  SystemVerilog functional coverage：功能覆盖率入门 <i class="fa fa-angle-right"></i>
+                <a href="/2022/04/01/systemverilog-functional-coverage/" rel="next" title="SystemVerilog 功能覆盖率：covergroup、bins 与采样">
+                  SystemVerilog 功能覆盖率：covergroup、bins 与采样 <i class="fa fa-angle-right"></i>
                 </a>
             </div>
           </div>
@@ -408,7 +408,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:48</span>
+    <span title="站点阅读时长">14:49</span>
   </span>
 </div>
 <div class="busuanzi-count">
