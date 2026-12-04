@@ -180,7 +180,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">101</span>
+          <span class="site-state-item-count">114</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -191,7 +191,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">121</span>
+        <span class="site-state-item-count">135</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -229,7 +229,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-disable-randomization/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-disable-constraints/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -247,7 +247,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-disable-randomization/" class="post-title-link" itemprop="url">SystemVerilog disable randomization：rand_mode 与 constraint_mode</a>
+          <a href="/2022/04/01/systemverilog-disable-constraints/" class="post-title-link" itemprop="url">SystemVerilog disable constraints：关闭约束的两种方式</a>
         </h2>
 
         <div class="post-meta-container">
@@ -258,7 +258,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 10:10:00" itemprop="dateCreated datePublished" datetime="2022-04-01T10:10:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 12:20:00" itemprop="dateCreated datePublished" datetime="2022-04-01T12:20:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -277,7 +277,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>246</span>
+      <span>212</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -288,7 +288,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 52 篇：讲解 rand_mode 与 constraint_mode 的开关语义及在定向测试中的用法。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 65 篇：对比 constraint_mode(0) 与 soft 覆盖，给出定向测试中的约束管理策略。</div>
         </div>
       </header>
 
@@ -296,10 +296,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>rand_mode()</code> 与 <code>constraint_mode()</code> 允许在运行时关闭某个变量的随机化或某条约束，使同一套类既能随机测试又能定向测试。</p>
+          <p>关闭约束有两条路径：<code>constraint_mode(0)</code> 直接禁用命名约束块；用更强的硬约束覆盖 soft。二者适用场景不同。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-disable-randomization/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-disable-constraints/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -330,7 +330,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-randomize-methods/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-soft-constraints/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -348,7 +348,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-randomize-methods/" class="post-title-link" itemprop="url">SystemVerilog pre_randomize 与 post_randomize</a>
+          <a href="/2022/04/01/systemverilog-soft-constraints/" class="post-title-link" itemprop="url">SystemVerilog soft constraints：软约束与优先级</a>
         </h2>
 
         <div class="post-meta-container">
@@ -359,7 +359,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 10:00:00" itemprop="dateCreated datePublished" datetime="2022-04-01T10:00:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 12:10:00" itemprop="dateCreated datePublished" datetime="2022-04-01T12:10:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -378,7 +378,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>234</span>
+      <span>219</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -389,7 +389,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 51 篇：讲解两个随机化回调的调用时机、典型用途与失败处理。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 64 篇：讲解 soft 关键字、软约束被覆盖的规则及在默认值建模中的应用。</div>
         </div>
       </header>
 
@@ -397,10 +397,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>pre_randomize()</code> 与 <code>post_randomize()</code> 是 randomize 自动调用的回调，用于在随机化前后插入自定义逻辑，例如动态约束、统计和错误注入。</p>
+          <p><code>soft</code> 约束是“尽量满足”的规则：当它与硬约束冲突时，求解器优先满足硬约束，丢弃软约束。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-randomize-methods/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-soft-constraints/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -431,7 +431,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-random-variables/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-static-constraints/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -449,7 +449,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-random-variables/" class="post-title-link" itemprop="url">SystemVerilog random variables：rand 与 randc</a>
+          <a href="/2022/04/01/systemverilog-static-constraints/" class="post-title-link" itemprop="url">SystemVerilog static constraints：静态约束与全局规则</a>
         </h2>
 
         <div class="post-meta-container">
@@ -460,7 +460,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 09:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T09:50:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 12:00:00" itemprop="dateCreated datePublished" datetime="2022-04-01T12:00:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -479,7 +479,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>280</span>
+      <span>183</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -490,7 +490,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 50 篇：对比 rand 与 randc、循环随机、非随机变量与随机化顺序。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 63 篇：讲解 static 约束的作用域、与实例约束的区别及适用场景。</div>
         </div>
       </header>
 
@@ -498,10 +498,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>rand</code> 与 <code>randc</code> 都声明可随机化变量，但语义不同：<code>rand</code> 每次独立取值，<code>randc</code> 在取值集合内循环且不重复。</p>
+          <p><code>static</code> 约束属于类而非对象，所有实例共享同一份规则。它适合表达全局不变式。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-random-variables/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-static-constraints/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -532,7 +532,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-randomization/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-foreach-constraint/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -550,7 +550,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-randomization/" class="post-title-link" itemprop="url">SystemVerilog randomization：约束随机验证入门</a>
+          <a href="/2022/04/01/systemverilog-foreach-constraint/" class="post-title-link" itemprop="url">SystemVerilog foreach constraint：数组关系约束</a>
         </h2>
 
         <div class="post-meta-container">
@@ -561,7 +561,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 09:40:00" itemprop="dateCreated datePublished" datetime="2022-04-01T09:40:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 11:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T11:50:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -580,7 +580,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>298</span>
+      <span>191</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -591,7 +591,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 49 篇：讲解 rand 变量、randomize() 调用、随机化失败与种子控制。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 62 篇：讲解 foreach 约束的索引语义、相邻关系、二维数组约束与常见错误。</div>
         </div>
       </header>
 
@@ -599,10 +599,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>约束随机是 SystemVerilog 验证的核心能力：用少量约束描述合法激励空间，由求解器自动生成大量测试向量。它比手写定向激励更能发现边界与组合缺陷。</p>
+          <p><code>foreach</code> 约束对数组每个元素施加规则，是数组随机化的主力工具。它支持按索引表达相邻、递增、互斥等关系。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-randomization/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-foreach-constraint/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -633,7 +633,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-class-vs-struct/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-solve-before/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -651,7 +651,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-class-vs-struct/" class="post-title-link" itemprop="url">SystemVerilog class vs struct：何时用对象，何时用值</a>
+          <a href="/2022/04/01/systemverilog-solve-before/" class="post-title-link" itemprop="url">SystemVerilog solve before：求解顺序控制</a>
         </h2>
 
         <div class="post-meta-container">
@@ -662,7 +662,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 09:30:00" itemprop="dateCreated datePublished" datetime="2022-04-01T09:30:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 11:40:00" itemprop="dateCreated datePublished" datetime="2022-04-01T11:40:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -681,7 +681,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>259</span>
+      <span>184</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -692,7 +692,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 48 篇：从赋值语义、继承、可综合性四个维度对比 class 与 struct，给出选型清单。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 61 篇：讲解 solve...before 的语法、作用与在约束性能优化中的使用。</div>
         </div>
       </header>
 
@@ -700,10 +700,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>class 与 struct 都能把相关数据组织在一起，但语义完全不同：class 是引用类型，struct 是值类型。选错会导致共享与拷贝行为不符合预期。</p>
+          <p><code>solve...before</code> 告诉求解器先为某些变量赋值，再求解其他变量。它不改变解空间，只影响求解顺序与性能。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-class-vs-struct/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-solve-before/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -734,7 +734,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-const/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-implication-constraint/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -752,7 +752,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-const/" class="post-title-link" itemprop="url">SystemVerilog const：只读约束的三种形态</a>
+          <a href="/2022/04/01/systemverilog-implication-constraint/" class="post-title-link" itemprop="url">SystemVerilog implication constraint：条件约束</a>
         </h2>
 
         <div class="post-meta-container">
@@ -763,7 +763,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 09:20:00" itemprop="dateCreated datePublished" datetime="2022-04-01T09:20:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 11:30:00" itemprop="dateCreated datePublished" datetime="2022-04-01T11:30:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -782,7 +782,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>259</span>
+      <span>203</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -793,7 +793,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 47 篇：讲解 const 变量、const 方法、const 参数与在事务类中的只读约束。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 60 篇：讲解 -> 与 if-else 约束的语义差异、双向蕴含及常见误用。</div>
         </div>
       </header>
 
@@ -801,10 +801,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>const</code> 表示“初始化后不可修改”。它用于表达只读配置、事务快照和方法不改变对象状态的约束。</p>
+          <p>蕴含约束 <code>-&gt;</code> 表达“若 A 则 B”。它与 if-else 约束的关键区别是：A 为假时 B 不受约束，而 if-else 会强制另一分支。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-const/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-implication-constraint/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -835,7 +835,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-typedef-class/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-constraint-examples/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -853,7 +853,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-typedef-class/" class="post-title-link" itemprop="url">SystemVerilog typedef class：前向声明解决循环依赖</a>
+          <a href="/2022/04/01/systemverilog-constraint-examples/" class="post-title-link" itemprop="url">SystemVerilog constraint examples：常用约束模式</a>
         </h2>
 
         <div class="post-meta-container">
@@ -864,7 +864,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 09:10:00" itemprop="dateCreated datePublished" datetime="2022-04-01T09:10:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 11:20:00" itemprop="dateCreated datePublished" datetime="2022-04-01T11:20:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -883,7 +883,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>283</span>
+      <span>215</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -894,7 +894,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 46 篇：讲解前向声明的语法、适用场景与在两个类互相引用时的正确顺序。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 59 篇：整理地址对齐、范围、唯一、互斥、比例等常用约束模板。</div>
         </div>
       </header>
 
@@ -902,10 +902,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>当两个 class 互相引用时，编译器无法同时看到完整定义。<code>typedef class</code> 提供前向声明，先告诉编译器“存在这个类型”，再在后续给出完整定义。</p>
+          <p>实际项目中约束往往由若干固定模式组合而成。掌握这些模板，可以快速搭建可满足的约束空间。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-typedef-class/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-constraint-examples/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -936,7 +936,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-abstract-class/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-constraint-inside/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -954,7 +954,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-abstract-class/" class="post-title-link" itemprop="url">SystemVerilog abstract class：抽象类与纯虚方法</a>
+          <a href="/2022/04/01/systemverilog-constraint-inside/" class="post-title-link" itemprop="url">SystemVerilog constraint inside：集合与范围</a>
         </h2>
 
         <div class="post-meta-container">
@@ -965,7 +965,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 09:00:00" itemprop="dateCreated datePublished" datetime="2022-04-01T09:00:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 11:10:00" itemprop="dateCreated datePublished" datetime="2022-04-01T11:10:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -984,7 +984,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>291</span>
+      <span>209</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -995,7 +995,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 45 篇：讲解 virtual class、纯虚方法、抽象基类在验证平台中的骨架作用。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 58 篇：讲解 inside 的集合、范围、排除写法及与 dist 的区别。</div>
         </div>
       </header>
 
@@ -1003,10 +1003,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>抽象类（<code>virtual class</code>）不能直接实例化，用于定义接口骨架，由派生类提供具体实现。它是构建可扩展验证组件的标准做法。</p>
+          <p><code>inside</code> 把变量限制在集合或范围内。它比连续不等式更简洁，也更容易表达“排除某些值”。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-abstract-class/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-constraint-inside/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1037,7 +1037,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-static-cast/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-inline-constraints/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -1055,7 +1055,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-static-cast/" class="post-title-link" itemprop="url">SystemVerilog static cast：编译期类型转换</a>
+          <a href="/2022/04/01/systemverilog-inline-constraints/" class="post-title-link" itemprop="url">SystemVerilog inline constraints：randomize with</a>
         </h2>
 
         <div class="post-meta-container">
@@ -1066,7 +1066,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 08:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T08:50:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 11:00:00" itemprop="dateCreated datePublished" datetime="2022-04-01T11:00:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1085,7 +1085,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>301</span>
+      <span>230</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -1096,7 +1096,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 44 篇：讲解 type'(expr) 的位宽保持、符号处理、枚举转换及与 $cast 的适用边界。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 57 篇：讲解 randomize() with 的内联约束语法、作用范围与优先级。</div>
         </div>
       </header>
 
@@ -1104,10 +1104,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>静态转换 <code>type&#39;(expr)</code> 在编译期完成，常用于位宽、符号和枚举之间的显式转换。它不检查运行时兼容性，只改变表达式的类型解释。</p>
+          <p>内联约束写在 randomize 调用处，只影响本次随机化。它适合临时固定某个字段或覆盖默认约束。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-static-cast/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-inline-constraints/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1138,7 +1138,7 @@
   
 
   <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="">
-    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-dynamic-cast/">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-constraint-blocks/">
 
     <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
       <meta itemprop="image" content="/uploads/avatar.jpg">
@@ -1156,7 +1156,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-dynamic-cast/" class="post-title-link" itemprop="url">SystemVerilog dynamic cast：$cast 与类型转换</a>
+          <a href="/2022/04/01/systemverilog-constraint-blocks/" class="post-title-link" itemprop="url">SystemVerilog constraint blocks：命名约束与开关</a>
         </h2>
 
         <div class="post-meta-container">
@@ -1167,7 +1167,7 @@
       </span>
       <span class="post-meta-item-text">发表于</span>
 
-      <time title="创建时间：2022-04-01 08:40:00" itemprop="dateCreated datePublished" datetime="2022-04-01T08:40:00Z">2022-04-01</time>
+      <time title="创建时间：2022-04-01 10:50:00" itemprop="dateCreated datePublished" datetime="2022-04-01T10:50:00Z">2022-04-01</time>
     </span>
     <span class="post-meta-item">
       <span class="post-meta-item-icon">
@@ -1186,7 +1186,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>326</span>
+      <span>199</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -1197,7 +1197,7 @@
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 系列第 43 篇：讲解 $cast 的句柄转换、失败返回、与 static cast 的区别及向下转型的安全做法。</div>
+            <div class="post-description">原创 SystemVerilog 系列第 56 篇：讲解命名约束块、constraint_mode 开关、继承中的约束覆盖。</div>
         </div>
       </header>
 
@@ -1205,10 +1205,10 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>$cast</code> 在运行时检查对象类型兼容性，是 SystemVerilog 中唯一安全的向下转型手段。它失败时返回 0，不会像 C++ 那样产生未定义行为。</p>
+          <p>约束块可以命名，便于单独开关与覆盖。命名约束是组织复杂约束空间的推荐方式。</p>
           <!--noindex-->
             <div class="post-button">
-              <a class="btn" href="/2022/04/01/systemverilog-dynamic-cast/#more" rel="contents">
+              <a class="btn" href="/2022/04/01/systemverilog-constraint-blocks/#more" rel="contents">
                 阅读全文 &raquo;
               </a>
             </div>
@@ -1232,7 +1232,7 @@
 
 
   <nav class="pagination">
-    <a class="extend prev" rel="prev" title="上一页" aria-label="上一页" href="/page/3/"><i class="fa fa-angle-left"></i></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/3/">3</a><span class="page-number current">4</span><a class="page-number" href="/page/5/">5</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/">11</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/5/"><i class="fa fa-angle-right"></i></a>
+    <a class="extend prev" rel="prev" title="上一页" aria-label="上一页" href="/page/3/"><i class="fa fa-angle-left"></i></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/3/">3</a><span class="page-number current">4</span><a class="page-number" href="/page/5/">5</a><span class="space">&hellip;</span><a class="page-number" href="/page/12/">12</a><a class="extend next" rel="next" title="下一页" aria-label="下一页" href="/page/5/"><i class="fa fa-angle-right"></i></a>
   </nav>
 
 </div>
@@ -1254,13 +1254,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">221k</span>
+    <span title="站点总字数">226k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">13:23</span>
+    <span title="站点阅读时长">13:40</span>
   </span>
 </div>
 <div class="busuanzi-count">
