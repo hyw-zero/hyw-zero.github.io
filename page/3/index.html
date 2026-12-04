@@ -191,7 +191,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -277,7 +277,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.1k</span>
+      <span>3k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -288,7 +288,7 @@
     </span>
 </div>
 
-            <div class="post-description">把 interface、modport、clocking block 作为一套机制来讲：接口封装信号与协议，modport 规定每个角色的方向，clocking block 规定采样与驱动时刻，并给出完整的主从设备示例。</div>
+            <div class="post-description">讲清 interface 的定义与参数、modport 的方向与 import、clocking block 的采样驱动时刻与 skew，再给出主从设备与 virtual interface 示例，最后列出漏连、多驱动与竞争等异常情况。</div>
         </div>
       </header>
 
@@ -302,7 +302,8 @@
 <li><strong>modport</strong> 负责“每个角色能看到什么方向”。</li>
 <li><strong>clocking block</strong> 负责“什么时候采样、什么时候驱动”。</li>
 </ul>
-<p>只写 interface，连接是简洁了，但方向全靠自觉，TB 与 RTL 还会在时钟沿抢同一根信号；加上 modport 才有编译期方向检查，加上 clocking block 才有确定的采样时序。本文按这三层关系，从一个端口列表讲到一个可用的验证接口。</p>
+<p>只写 interface，连接是简洁了，但方向全靠自觉，TB 与 RTL 还会在时钟沿抢同一根信号；加上 modport 才有编译期方向检查，加上 clocking block 才有确定的采样时序。</p>
+<p>本文先讲这三层的语法，再给一个完整的主从接口示例，最后集中列出连接、方向和时序方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-interface-modport-clocking/#more" rel="contents">
@@ -384,18 +385,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>4.1k</span>
+      <span>4.3k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>15 分钟</span>
+      <span>16 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">把立即断言、并发断言、sequence、property、SVA 运算符、采样函数、动作块、bind 与断言覆盖率串成一条完整的检查链，并给出可复用的协议模板与调试顺序。</div>
+            <div class="post-description">讲清立即断言、并发断言、sequence、property、SVA 运算符、采样函数、动作块、bind 与断言覆盖率的语法，再给出握手、稳定性、互斥、超时等可复用模板，最后列出采样、复位、空前提和标签等异常情况。</div>
         </div>
       </header>
 
@@ -404,7 +405,7 @@
     
     <div class="post-body" itemprop="articleBody">
           <p>断言的价值不在于“多写几行检查”，而在于把 spec 里的一句话变成仿真能自动判定的对象：<code>req</code> 拉高后 1~3 拍必须 <code>ack</code>，复位期间输出必须为 0，grant 必须 one-hot。写得好，断言就是可执行的协议；写得散，就只是埋在 RTL 里的 <code>$display</code>。</p>
-<p>本文按“检查什么 → 怎么描述时间 → 怎么组织上线”的顺序，把立即断言、并发断言、sequence、property、SVA 运算符、采样函数、动作块、bind 和覆盖率串成一条完整的检查链。</p>
+<p>本文先讲断言的语法和调度基础，再给一组可直接改写的协议模板，最后集中列出采样、复位、空前提和标签方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/01/systemverilog-assertions-sva/#more" rel="contents">
@@ -486,7 +487,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.9k</span>
+      <span>3.8k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -497,7 +498,7 @@
     </span>
 </div>
 
-            <div class="post-description">先系统讲清 covergroup、coverpoint、bins、cross、采样与选项语法，再给出基于 uvm_subscriber 的 AXI 覆盖率收集器完整示例。</div>
+            <div class="post-description">讲清 covergroup 的声明与采样、bins 划分、cross 组合、选项与查询的语法，再给出基于 uvm_subscriber 的 AXI 覆盖率收集器示例，最后列出重复采样、区间重叠与 bin 爆炸等异常情况。</div>
         </div>
       </header>
 
@@ -506,7 +507,7 @@
     
     <div class="post-body" itemprop="articleBody">
           <p>功能覆盖率回答的不是“代码跑了多少行”，而是“spec 里的场景到底验证了哪些”。代码覆盖率 100% 的 AXI 从机，可能从未处理过“WRAP 突发 + 非对齐地址 + 反压”这个组合；功能覆盖率就是把这类型场景显式建模成可统计的 bin。</p>
-<p>本文先把语法讲透：covergroup 怎么声明和实例化，bins 怎么划分，cross 怎么写，采样和选项怎么控制。语法讲完，再用一个基于 <code>uvm_subscriber</code> 的 AXI 覆盖率收集器把整条数据流串起来。</p>
+<p>本文先讲 covergroup、bins、cross、采样和选项的语法，再用一个基于 <code>uvm_subscriber</code> 的 AXI 覆盖率收集器把整条数据流串起来，最后集中列出采样、建模和收敛方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/01/systemverilog-functional-coverage/#more" rel="contents">
@@ -588,18 +589,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.2k</span>
+      <span>3.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>12 分钟</span>
+      <span>11 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">系统梳理 SystemVerilog 约束随机：rand/randc、约束块与开关、inside/dist/蕴含/soft/solve before、数组与 unique、随机化回调、randcase，以及 AXI 与内存分区约束实战。</div>
+            <div class="post-description">讲清 rand/randc、约束块与开关、inside/dist/蕴含/soft/solve before、数组与 unique、随机化回调和 randcase 的语法，再给出 AXI 事务与内存分区示例，最后列出返回值、randc 误用与约束冲突等异常情况。</div>
         </div>
       </header>
 
@@ -609,7 +610,7 @@
     <div class="post-body" itemprop="articleBody">
           <p>约束随机验证的价值在于：用少量规则描述“什么是合法激励”，让求解器生成大量测试向量。手写定向用例只能覆盖工程师想到的场景，约束随机还能撞出没想到的组合。</p>
 <p>但约束随机也有自己的坑：<code>randomize()</code> 静默返回 0、约束互相冲突、randc 被当成计数器、soft 被当成硬约束。这些问题大多不是语法不会写，而是没有理解求解器的工作方式。</p>
-<p>本文先讲随机化模型和语法，再讲数组、回调和 randcase，最后用 AXI 与内存分区两个例子把约束落到协议上。</p>
+<p>本文先讲随机化模型和约束语法，再讲数组、回调和 randcase，最后用 AXI 与内存分区两个例子把约束落到协议上。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/01/systemverilog-randomization-constraints/#more" rel="contents">
@@ -691,18 +692,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.6k</span>
+      <span>4.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>13 分钟</span>
+      <span>15 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">从句柄与构造讲到继承、多态、接口类、拷贝与 $cast，再到 static、const、参数化类、前向声明与 extern，系统梳理 SystemVerilog class 的完整语义与工程用法。</div>
+            <div class="post-description">讲清 class 的句柄语义、构造与 this、拷贝、继承、多态、接口类、$cast、static/const 与参数化类的语法，再给出事务、driver 与 FIFO 示例，最后列出句柄共享、忘记 virtual 与向下转型等异常情况。</div>
         </div>
       </header>
 
@@ -712,7 +713,7 @@
     <div class="post-body" itemprop="articleBody">
           <p><code>class</code> 是 SystemVerilog 验证平台的基本构件。事务、driver、monitor、scoreboard、sequence、config，最终都是对象。对象带来三件事：数据与行为封装在一起，句柄让多个组件共享同一份状态，继承与多态让一套代码适配不同协议和不同错误场景。</p>
 <p>但也正因为“引用语义”，class 最容易出现两类问题：改了一个副本，另一个也跟着变；基类句柄调用了错误的方法。这两类问题都不是语法错误，而是对句柄、覆盖和动态分派的理解不到位。</p>
-<p>本文按一条主线展开：先建立对象与句柄的模型，再讲构造、拷贝、继承、多态、接口类、类型转换，最后补上 static、const、参数化类、前向声明和 extern 这些工程化语法。</p>
+<p>本文先讲 class 的语法和语义，再给事务、driver 和参数化 FIFO 的例子，最后集中列出句柄、拷贝、覆盖和转型方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/01/systemverilog-class-oop/#more" rel="contents">
@@ -794,18 +795,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.7k</span>
+      <span>3.3k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>13 分钟</span>
+      <span>12 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">用时间槽与七个调度区域解释 SystemVerilog 的执行顺序：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，并配图说明 delta cycle、竞争和 clocking block。</div>
+            <div class="post-description">讲清时间槽与七个调度区域的语义：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，再给出竞争、delta 与 clocking block 示例，最后列出 #0 误用、阻塞赋值与多驱动等异常情况。</div>
         </div>
       </header>
 
@@ -814,7 +815,8 @@
     
     <div class="post-body" itemprop="articleBody">
           <p>同一段代码，在 0 时刻执行，换一个仿真器结果却不同；波形上明明看到 <code>q</code> 已经变高，<code>$display</code> 打印的却还是旧值；给检查逻辑加了一句 <code>#0</code>，有时对了，有时错得更隐蔽。</p>
-<p>这些都不是“仿真器有 bug”，而是调度语义没有对齐。SystemVerilog 不是按源代码从上到下执行，而是把事件分配到同一个时间槽的不同区域，再按区域顺序推进。理解这套顺序，才能解释竞争、delta cycle、<code>#0</code> 和 clocking block。</p>
+<p>这些都不是“仿真器有 bug”，而是调度语义没有对齐。SystemVerilog 不是按源代码从上到下执行，而是把事件分配到同一个时间槽的不同区域，再按区域顺序推进。</p>
+<p>本文先讲时间槽、区域和 delta cycle 的语法，再给竞争、<code>#0</code> 和 clocking block 的例子，最后集中列出调度相关的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/01/systemverilog-scheduling/#more" rel="contents">
@@ -896,18 +898,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>404</span>
+      <span>2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理意图明确的过程块，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 always_comb、always_ff、always_latch 的语法规则、赋值方式与工具检查，再给出组合逻辑、时序寄存器和锁存器示例，最后列出多驱动、锁存器推断等异常情况。</div>
         </div>
       </header>
 
@@ -915,7 +917,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖意图明确的过程块。</p>
+          <p><code>always_comb</code>、<code>always_ff</code>、<code>always_latch</code> 不是为了少写几个字符，而是把“这是组合逻辑、时序逻辑还是锁存器”写进代码，让工具和读者都能检查。用 <code>always @*</code> 时，漏敏感信号、漏默认分支、阻塞与非阻塞混用，往往只能靠波形发现；专用过程块会把这些问题提前暴露。</p>
+<p>本文先讲三类过程块的语法和约束，再给组合逻辑、寄存器和锁存器的完整例子，最后集中列出常见异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/01/systemverilog-always-comb-ff/#more" rel="contents">
@@ -997,18 +1000,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>800</span>
+      <span>2.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>3 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理让优先级意图可检查、case 语句的完整性声明，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 unique、unique0、priority 加在 if 和 case 上的分支完整性语义，再给出译码器、中断仲裁与状态机示例，最后说明重叠条件、default 掩盖和工具支持等异常情况。</div>
         </div>
       </header>
 
@@ -1016,7 +1019,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖让优先级意图可检查、case 语句的完整性声明。</p>
+          <p><code>unique</code> 与 <code>priority</code> 是加在 <code>if</code> 或 <code>case</code> 前的意图声明：这组分支是互斥的，还是有优先级的，是否允许一个都不命中。它们不改变分支本身的执行规则，而是让工具在“条件重叠、分支遗漏、出现 X&#x2F;Z”时给出检查结果。</p>
+<p>这类关键字最容易被当成“写了就更安全”。实际上，<code>unique</code> 不会自动补 <code>else</code>，<code>priority</code> 也不会自动产生优先级；用错反而会把锁存器或遗漏分支藏起来。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/31/systemverilog-unique-priority/#more" rel="contents">
@@ -1098,18 +1102,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>2.1k</span>
+      <span>2.4k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>8 分钟</span>
+      <span>9 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理过程循环与硬件循环的区别、最可靠的两种用法、按数组维度自动遍历等内容，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 for、foreach、while、do-while、repeat、forever 的语法与可综合边界，再给出 RTL 展开、数组遍历、超时等待、突发激励和时钟生成示例，最后列出死循环、变量上界与 break/continue 等异常情况。</div>
         </div>
       </header>
 
@@ -1117,7 +1121,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖过程循环与硬件循环的区别、最可靠的两种用法、按数组维度自动遍历、条件驱动的循环、按次数重复激励、无限循环与时钟生成、改变循环节奏。</p>
+          <p>循环在 RTL 和 testbench 里是两种东西：RTL 中的循环描述并行硬件，边界必须是编译期常数；验证中的循环只是软件控制流，可以带延时、事件和任意退出条件。把两者混在一起，轻则综合报错，重则仿真通过、硬件行为完全不同。</p>
+<p>本文先讲各类循环的语法和适用边界，再给 RTL 与 TB 的例子，最后集中列出死循环、变量上界、循环变量捕获等异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/31/systemverilog-loops/#more" rel="contents">
@@ -1199,18 +1204,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>458</span>
+      <span>1.9k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理位流打包与解包，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 streaming operator 的 >>、<<、slice size 与打包解包语义，再给出整数、结构体、动态数组和队列的示例，最后说明位宽不匹配、padding 与综合边界等异常情况。</div>
         </div>
       </header>
 
@@ -1218,7 +1223,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖位流打包与解包。</p>
+          <p>流操作符 <code>&gt;&gt;</code> 与 <code>&lt;&lt;</code> 把聚合数据当成一串比特，按指定方向装入目标，或从目标中拆出来。它适合总线字节序转换、packed struct 序列化、把数组压成一个宽向量等场景，比手写移位和拼接更不容易出错。</p>
+<p>但流操作符的“方向”和“分块大小”是两个独立概念，混淆后得到的结果往往只是“看起来差不多”。本文先讲语法，再用几个可以实际运行的例子说明，最后列出位宽、padding 和综合方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/30/systemverilog-streaming-operators/#more" rel="contents">
@@ -1267,13 +1273,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

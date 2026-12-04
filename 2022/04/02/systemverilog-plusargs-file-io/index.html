@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理命令行参数传递、文件读写与日志，含代码示例与常见陷阱。">
+    <meta name="description" content="讲清 $test$plusargs、$value$plusargs 的匹配与取值规则，以及 $fopen&#x2F;$fscanf&#x2F;$fdisplay 和 MCD 的用法，再给出回归配置、向量加载与日志示例，最后列出参数拼写、EOF 循环和文件描述符等异常情况。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog plusargs 与文件 I&#x2F;O">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-plusargs-file-io/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理命令行参数传递、文件读写与日志，含代码示例与常见陷阱。">
+<meta property="og:description" content="讲清 $test$plusargs、$value$plusargs 的匹配与取值规则，以及 $fopen&#x2F;$fscanf&#x2F;$fdisplay 和 MCD 的用法，再给出回归配置、向量加载与日志示例，最后列出参数拼写、EOF 循环和文件描述符等异常情况。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-04-01T21:30:00.000Z">
 <meta property="article:modified_time" content="2022-04-01T21:30:00.000Z">
@@ -32,6 +32,7 @@
 <meta property="article:tag" content="SystemVerilog">
 <meta property="article:tag" content="file I&#x2F;O">
 <meta property="article:tag" content="plusargs">
+<meta property="article:tag" content="readmemh">
 <meta name="twitter:card" content="summary">
 
 
@@ -170,7 +171,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92"><span class="nav-text">1. 命令行参数传递</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AD%98%E5%9C%A8%E6%80%A7%E6%A3%80%E6%9F%A5"><span class="nav-text">存在性检查</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%96%E5%80%BC"><span class="nav-text">取值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%86%99%E6%B3%95"><span class="nav-text">命令行写法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95"><span class="nav-text">典型用法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%96%87%E4%BB%B6%E8%AF%BB%E5%86%99%E4%B8%8E%E6%97%A5%E5%BF%97"><span class="nav-text">2. 文件读写与日志</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%89%93%E5%BC%80%E4%B8%8E%E5%85%B3%E9%97%AD"><span class="nav-text">打开与关闭</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%99%E6%96%87%E4%BB%B6"><span class="nav-text">写文件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%BB%E6%96%87%E4%BB%B6"><span class="nav-text">读文件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E6%96%87%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6%EF%BC%88MCD%EF%BC%89"><span class="nav-text">多文件描述符（MCD）</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%94%A8%E6%B3%95"><span class="nav-text">1. 语法与用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-test-plusargs%EF%BC%9A%E5%8F%AA%E5%88%A4%E6%96%AD%E5%AD%98%E5%9C%A8"><span class="nav-text">1.1 $test$plusargs：只判断存在</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-value-plusargs%EF%BC%9A%E8%AF%BB%E5%8F%96%E5%80%BC"><span class="nav-text">1.2 $value$plusargs：读取值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E5%BF%85%E9%9C%80%E5%8F%82%E6%95%B0%E4%B8%8E%E5%8F%AF%E9%80%89%E5%8F%82%E6%95%B0"><span class="nav-text">1.3 必需参数与可选参数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-fopen-%E4%B8%8E-fclose"><span class="nav-text">1.4 $fopen 与 $fclose</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E5%86%99%E6%96%87%E4%BB%B6"><span class="nav-text">1.5 写文件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-%E8%AF%BB%E6%96%87%E4%BB%B6"><span class="nav-text">1.6 读文件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-7-MCD%EF%BC%9A%E4%B8%80%E6%AC%A1%E5%86%99%E5%A4%9A%E4%B8%AA%E6%96%87%E4%BB%B6"><span class="nav-text">1.7 MCD：一次写多个文件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-8-readmemh-%E4%B8%8E-readmemb"><span class="nav-text">1.8 $readmemh 与 $readmemb</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%A4%BA%E4%BE%8B"><span class="nav-text">2. 示例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E5%9B%9E%E5%BD%92%E9%85%8D%E7%BD%AE%EF%BC%9A%E6%B5%8B%E8%AF%95%E5%90%8D%E4%B8%8E%E7%A7%8D%E5%AD%90"><span class="nav-text">2.1 回归配置：测试名与种子</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E4%BB%8E%E6%96%87%E4%BB%B6%E5%8A%A0%E8%BD%BD%E6%BF%80%E5%8A%B1"><span class="nav-text">2.2 从文件加载激励</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E5%86%99%E4%BA%8B%E5%8A%A1%E6%97%A5%E5%BF%97"><span class="nav-text">2.3 写事务日志</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E5%90%8C%E6%97%B6%E5%86%99%E5%B1%8F%E5%B9%95%E5%92%8C%E6%96%87%E4%BB%B6"><span class="nav-text">2.4 同时写屏幕和文件</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="nav-text">3. 异常情况</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-plusarg-%E6%8B%BC%E5%86%99%E6%88%96%E5%A4%A7%E5%B0%8F%E5%86%99%E4%B8%8D%E4%B8%80%E8%87%B4"><span class="nav-text">3.1 plusarg 拼写或大小写不一致</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E6%8A%8A-test-plusargs-%E5%BD%93%E5%8F%96%E5%80%BC%E5%87%BD%E6%95%B0"><span class="nav-text">3.2 把 $test$plusargs 当取值函数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E5%BF%85%E9%9C%80%E5%8F%82%E6%95%B0%E4%B8%8D%E6%A3%80%E6%9F%A5%E8%BF%94%E5%9B%9E%E5%80%BC"><span class="nav-text">3.3 必需参数不检查返回值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-%E6%A0%BC%E5%BC%8F%E4%B8%B2%E4%B8%8E%E5%91%BD%E4%BB%A4%E8%A1%8C%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="nav-text">3.4 格式串与命令行不匹配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-fopen-%E8%BF%94%E5%9B%9E-0-%E6%9C%AA%E6%A3%80%E6%9F%A5"><span class="nav-text">3.5 $fopen 返回 0 未检查</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-while-feof-fd-%E7%9A%84%E9%87%8D%E5%A4%8D%E8%AF%BB"><span class="nav-text">3.6 while (!$feof(fd)) 的重复读</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-fscanf-%E8%BF%94%E5%9B%9E%E5%80%BC%E4%B8%8D%E6%A3%80%E6%9F%A5"><span class="nav-text">3.7 $fscanf 返回值不检查</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-8-fwrite-%E4%B8%8E-fdisplay-%E6%B7%B7%E7%94%A8"><span class="nav-text">3.8 $fwrite 与 $fdisplay 混用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-9-%E5%BF%98%E8%AE%B0-fclose"><span class="nav-text">3.9 忘记 $fclose</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-10-MCD-%E4%B8%8E%E6%99%AE%E9%80%9A-fd-%E6%B7%B7%E7%94%A8"><span class="nav-text">3.10 MCD 与普通 fd 混用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-11-%E6%96%87%E4%BB%B6%E6%8F%8F%E8%BF%B0%E7%AC%A6%E8%80%97%E5%B0%BD"><span class="nav-text">3.11 文件描述符耗尽</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-12-%E7%9B%B8%E5%AF%B9%E8%B7%AF%E5%BE%84%E4%BE%9D%E8%B5%96%E5%90%AF%E5%8A%A8%E7%9B%AE%E5%BD%95"><span class="nav-text">3.12 相对路径依赖启动目录</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-13-readmemh-%E6%95%B0%E6%8D%AE%E4%B8%8D%E8%B6%B3%E6%88%96%E6%A0%BC%E5%BC%8F%E9%94%99%E8%AF%AF"><span class="nav-text">3.13 $readmemh 数据不足或格式错误</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-14-%E6%96%87%E4%BB%B6-I-O-%E4%B8%8D%E5%8F%AF%E7%BB%BC%E5%90%88"><span class="nav-text">3.14 文件 I&#x2F;O 不可综合</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B0%8F%E7%BB%93"><span class="nav-text">4. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -196,7 +197,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -249,7 +250,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog plusargs 与文件 I&#x2F;O | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理命令行参数传递、文件读写与日志，含代码示例与常见陷阱。">
+      <meta itemprop="description" content="讲清 $test$plusargs、$value$plusargs 的匹配与取值规则，以及 $fopen&#x2F;$fscanf&#x2F;$fdisplay 和 MCD 的用法，再给出回归配置、向量加载与日志示例，最后列出参数拼写、EOF 循环和文件描述符等异常情况。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -290,18 +291,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>656</span>
+      <span>2.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理命令行参数传递、文件读写与日志，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 $test$plusargs、$value$plusargs 的匹配与取值规则，以及 $fopen/$fscanf/$fdisplay 和 MCD 的用法，再给出回归配置、向量加载与日志示例，最后列出参数拼写、EOF 循环和文件描述符等异常情况。</div>
         </div>
       </header>
 
@@ -309,45 +310,154 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖命令行参数传递、文件读写与日志。</p>
+<p>plusargs 让同一个仿真可执行文件通过命令行切换测试、种子和配置；文件 I&#x2F;O 让 testbench 读取向量、写出日志和比对结果。两者都是验证环境的“外部接口”，出错时往往不会报错，只会静默使用默认值或空数据。</p>
+<p>本文先讲 plusargs 和文件任务的语法，再给回归配置、向量加载和日志输出的例子，最后集中列出参数、EOF、文件描述符和缓冲方面的异常。</p>
 <span id="more"></span>
 
-<h2 id="1-命令行参数传递"><a href="#1-命令行参数传递" class="headerlink" title="1. 命令行参数传递"></a>1. 命令行参数传递</h2><p>plusargs 让同一个仿真可执行文件通过命令行切换测试用例、种子和配置，是回归脚本与 TB 之间的标准接口。</p>
-<h3 id="存在性检查"><a href="#存在性检查" class="headerlink" title="存在性检查"></a>存在性检查</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> ($test$plusargs(<span class="string">&quot;DEBUG&quot;</span>))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;debug mode enabled&quot;</span>);</span><br></pre></td></tr></table></figure>
+<h2 id="1-语法与用法"><a href="#1-语法与用法" class="headerlink" title="1. 语法与用法"></a>1. 语法与用法</h2><h3 id="1-1-test-plusargs：只判断存在"><a href="#1-1-test-plusargs：只判断存在" class="headerlink" title="1.1 $test$plusargs：只判断存在"></a>1.1 <code>$test$plusargs</code>：只判断存在</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> ($test$plusargs(<span class="string">&quot;DEBUG&quot;</span>))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;debug mode enabled&quot;</span>);</span><br></pre></td></tr></table></figure>
 
-<p><code>$test$plusargs</code> 只判断参数是否存在，不取值。</p>
-<h3 id="取值"><a href="#取值" class="headerlink" title="取值"></a>取值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> seed;</span><br><span class="line"><span class="keyword">string</span> test_name;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">$value$plusargs</span>(<span class="string">&quot;SEED=%d&quot;</span>, seed))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;seed=%0d&quot;</span>, seed);</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">$value$plusargs</span>(<span class="string">&quot;TEST=%s&quot;</span>, test_name))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;test=%s&quot;</span>, test_name);</span><br></pre></td></tr></table></figure>
+<p>命令行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">simv +DEBUG</span><br></pre></td></tr></table></figure>
 
-<p>格式串决定解析类型：<code>%d</code> 整数、<code>%s</code> 字符串、<code>%h</code> 十六进制。</p>
-<h3 id="命令行写法"><a href="#命令行写法" class="headerlink" title="命令行写法"></a>命令行写法</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">simv +TEST=smoke +SEED=12345 +DEBUG</span><br></pre></td></tr></table></figure>
+<p><code>$test$plusargs</code> 返回 1 表示找到匹配的 plusarg，返回 0 表示没有。它按前缀匹配，因此 <code>$test$plusargs(&quot;TEST&quot;)</code> 对 <code>+TEST=smoke</code> 也会返回 1。它只适合判断开关，不负责取值。</p>
+<h3 id="1-2-value-plusargs：读取值"><a href="#1-2-value-plusargs：读取值" class="headerlink" title="1.2 $value$plusargs：读取值"></a>1.2 <code>$value$plusargs</code>：读取值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span>    seed;</span><br><span class="line"><span class="keyword">string</span> test_name;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">$value$plusargs</span>(<span class="string">&quot;SEED=%d&quot;</span>, seed))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;seed = %0d&quot;</span>, seed);</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (<span class="built_in">$value$plusargs</span>(<span class="string">&quot;TEST=%s&quot;</span>, test_name))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;test = %s&quot;</span>, test_name);</span><br></pre></td></tr></table></figure>
 
-<p><code>+</code> 前缀是 plusargs 的约定，与 <code>-</code> 开头的工具选项区分。</p>
-<h3 id="典型用法"><a href="#典型用法" class="headerlink" title="典型用法"></a>典型用法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">string</span> test_name = <span class="string">&quot;smoke&quot;</span>;</span><br><span class="line">    <span class="keyword">int</span> seed = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">void</span>&#x27;(<span class="built_in">$value$plusargs</span>(<span class="string">&quot;TEST=%s&quot;</span>, test_name));</span><br><span class="line">    <span class="keyword">void</span>&#x27;(<span class="built_in">$value$plusargs</span>(<span class="string">&quot;SEED=%d&quot;</span>, seed));</span><br><span class="line"></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;running %s with seed %0d&quot;</span>, test_name, seed);</span><br><span class="line">    run_test(test_name);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<p>命令行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">simv +TEST=smoke +SEED=12345</span><br></pre></td></tr></table></figure>
 
-<p>用 <code>void&#39;()</code> 忽略返回值，表示参数可选。</p>
-<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>用 <code>$test$plusargs</code> 取值：它只返回是否存在。</li>
-<li>格式串与参数不匹配：解析失败，变量保持默认值。</li>
-<li>依赖 plusargs 做必需配置却不检查返回值：静默使用默认值。</li>
+<p>格式串决定解析类型：</p>
+<table>
+<thead>
+<tr>
+<th>格式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>%d</code></td>
+<td>十进制整数</td>
+</tr>
+<tr>
+<td><code>%h</code></td>
+<td>十六进制整数</td>
+</tr>
+<tr>
+<td><code>%b</code></td>
+<td>二进制整数</td>
+</tr>
+<tr>
+<td><code>%s</code></td>
+<td>字符串</td>
+</tr>
+<tr>
+<td><code>%f</code></td>
+<td>实数</td>
+</tr>
+</tbody></table>
+<p><code>$value$plusargs</code> 返回 1 表示找到并成功解析，返回 0 表示没找到或格式不匹配。返回 0 时目标变量保持原值，不会自动清零。</p>
+<h3 id="1-3-必需参数与可选参数"><a href="#1-3-必需参数与可选参数" class="headerlink" title="1.3 必需参数与可选参数"></a>1.3 必需参数与可选参数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">string</span> test_name;</span><br><span class="line"><span class="keyword">int</span>    seed = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (!<span class="built_in">$value$plusargs</span>(<span class="string">&quot;TEST=%s&quot;</span>, test_name))</span><br><span class="line">    <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;+TEST=&lt;name&gt; is required&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (!<span class="built_in">$value$plusargs</span>(<span class="string">&quot;SEED=%d&quot;</span>, seed))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;SEED not given, use default %0d&quot;</span>, seed);</span><br></pre></td></tr></table></figure>
+
+<p>必需参数用 <code>$fatal</code> 直接终止，可选参数给默认值。回归脚本最容易犯的错误，是必需参数拼错后静默使用默认值，跑完才发现测的不是目标用例。</p>
+<h3 id="1-4-fopen-与-fclose"><a href="#1-4-fopen-与-fclose" class="headerlink" title="1.4 $fopen 与 $fclose"></a>1.4 <code>$fopen</code> 与 <code>$fclose</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> fd;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    fd = <span class="built_in">$fopen</span>(<span class="string">&quot;vectors.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">    <span class="keyword">if</span> (fd == <span class="number">0</span>)</span><br><span class="line">        <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;cannot open vectors.txt&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="comment">// ...</span></span><br><span class="line"></span><br><span class="line">    <span class="built_in">$fclose</span>(fd);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>常用模式：</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>&quot;r&quot;</code></td>
+<td>只读，文件必须存在</td>
+</tr>
+<tr>
+<td><code>&quot;w&quot;</code></td>
+<td>只写，截断或创建</td>
+</tr>
+<tr>
+<td><code>&quot;a&quot;</code></td>
+<td>追加</td>
+</tr>
+<tr>
+<td><code>&quot;r+&quot;</code></td>
+<td>读写，文件必须存在</td>
+</tr>
+<tr>
+<td><code>&quot;w+&quot;</code></td>
+<td>读写，截断或创建</td>
+</tr>
+<tr>
+<td><code>&quot;a+&quot;</code></td>
+<td>读写，追加</td>
+</tr>
+</tbody></table>
+<p><code>$fopen</code> 失败返回 0。文件路径、权限、目录是否存在都要检查。</p>
+<h3 id="1-5-写文件"><a href="#1-5-写文件" class="headerlink" title="1.5 写文件"></a>1.5 写文件</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> log_fd = <span class="built_in">$fopen</span>(<span class="string">&quot;result.log&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="built_in">$fdisplay</span>(log_fd, <span class="string">&quot;time=%0t addr=%0h data=%0h&quot;</span>, <span class="built_in">$time</span>, addr, data);</span><br><span class="line"><span class="built_in">$fwrite</span>(log_fd, <span class="string">&quot;no newline&quot;</span>);</span><br><span class="line"><span class="built_in">$fflush</span>(log_fd);</span><br><span class="line"><span class="built_in">$fclose</span>(log_fd);</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>$fdisplay</code> 自动换行。</li>
+<li><code>$fwrite</code> 不换行。</li>
+<li><code>$fflush</code> 立即刷新缓冲区。</li>
+<li><code>$fclose</code> 关闭文件并刷新。</li>
+</ul>
+<h3 id="1-6-读文件"><a href="#1-6-读文件" class="headerlink" title="1.6 读文件"></a>1.6 读文件</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> fd = <span class="built_in">$fopen</span>(<span class="string">&quot;vectors.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line"><span class="keyword">int</span> addr, data;</span><br><span class="line"></span><br><span class="line"><span class="keyword">while</span> (<span class="built_in">$fscanf</span>(fd, <span class="string">&quot;%h %h&quot;</span>, addr, data) == <span class="number">2</span>) <span class="keyword">begin</span></span><br><span class="line">    drive(addr, data);</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">$fclose</span>(fd);</span><br></pre></td></tr></table></figure>
+
+<p><code>$fscanf</code> 返回成功匹配的字段数。上例只有在两个字段都读到时才继续，读到文件尾或格式不符时循环结束。</p>
+<p>也可以按行读：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">string</span> line;</span><br><span class="line"><span class="keyword">int</span>    addr, data;</span><br><span class="line"></span><br><span class="line"><span class="keyword">while</span> (<span class="built_in">$fgets</span>(line, fd)) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (<span class="built_in">$sscanf</span>(line, <span class="string">&quot;%h %h&quot;</span>, addr, data) == <span class="number">2</span>)</span><br><span class="line">        drive(addr, data);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>$fgets</code> 返回读到的字符数，读到 EOF 返回 0。</p>
+<h3 id="1-7-MCD：一次写多个文件"><a href="#1-7-MCD：一次写多个文件" class="headerlink" title="1.7 MCD：一次写多个文件"></a>1.7 MCD：一次写多个文件</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> mcd;</span><br><span class="line"></span><br><span class="line">mcd = <span class="built_in">$fopen</span>(<span class="string">&quot;a.log&quot;</span>);              <span class="comment">// 不带模式，返回单通道描述符</span></span><br><span class="line">mcd = mcd | <span class="built_in">$fopen</span>(<span class="string">&quot;b.log&quot;</span>);        <span class="comment">// 按位或，组合成多通道</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">$fdisplay</span>(mcd, <span class="string">&quot;written to both files&quot;</span>);</span><br><span class="line"><span class="built_in">$fclose</span>(mcd);</span><br></pre></td></tr></table></figure>
+
+<p>不带模式的 <code>$fopen</code> 返回一个只有单一位被置起的描述符。要把多个文件组合成一个 MCD，必须对返回值按位或；连续直接赋值只会保留最后一个文件。<code>$fdisplay</code> 会写入掩码中的每个文件。MCD 适合同时输出到屏幕和日志，但调试时不如单文件描述符直观。</p>
+<h3 id="1-8-readmemh-与-readmemb"><a href="#1-8-readmemh-与-readmemb" class="headerlink" title="1.8 $readmemh 与 $readmemb"></a>1.8 <code>$readmemh</code> 与 <code>$readmemb</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] mem[<span class="number">0</span>:<span class="number">255</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$readmemh</span>(<span class="string">&quot;mem.hex&quot;</span>, mem);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>$readmemh</code> 按十六进制加载，<code>$readmemb</code> 按二进制加载。文件中的数据按地址顺序填入数组，适合初始化 ROM&#x2F;RAM 模型。</p>
+<h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-回归配置：测试名与种子"><a href="#2-1-回归配置：测试名与种子" class="headerlink" title="2.1 回归配置：测试名与种子"></a>2.1 回归配置：测试名与种子</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> tb_top;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">string</span> test_name;</span><br><span class="line">    <span class="keyword">int</span>    seed = <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">bit</span>    debug;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">if</span> (!<span class="built_in">$value$plusargs</span>(<span class="string">&quot;TEST=%s&quot;</span>, test_name))</span><br><span class="line">            <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;usage: simv +TEST=&lt;name&gt; [+SEED=&lt;n&gt;] [+DEBUG]&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">void</span>&#x27;(<span class="built_in">$value$plusargs</span>(<span class="string">&quot;SEED=%d&quot;</span>, seed));</span><br><span class="line">        debug = $test$plusargs(<span class="string">&quot;DEBUG&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;test=%s seed=%0d debug=%0d&quot;</span>, test_name, seed, debug);</span><br><span class="line">        $urandom(seed);</span><br><span class="line"></span><br><span class="line">        run_test(test_name);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p><code>void&#39;()</code> 表示可选参数，忽略返回值。必需参数仍然用 <code>if</code> 检查。</p>
+<h3 id="2-2-从文件加载激励"><a href="#2-2-从文件加载激励" class="headerlink" title="2.2 从文件加载激励"></a>2.2 从文件加载激励</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> vector_driver;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">int</span> fd;</span><br><span class="line">    <span class="keyword">int</span> addr, data;</span><br><span class="line">    <span class="keyword">int</span> line_no = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        fd = <span class="built_in">$fopen</span>(<span class="string">&quot;vectors.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">        <span class="keyword">if</span> (fd == <span class="number">0</span>)</span><br><span class="line">            <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;cannot open vectors.txt&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="keyword">while</span> (<span class="built_in">$fscanf</span>(fd, <span class="string">&quot;%h %h&quot;</span>, addr, data) == <span class="number">2</span>) <span class="keyword">begin</span></span><br><span class="line">            line_no++;</span><br><span class="line">            drive(addr, data);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;loaded %0d vectors&quot;</span>, line_no);</span><br><span class="line">        <span class="built_in">$fclose</span>(fd);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>每行两个十六进制数。<code>$fscanf</code> 返回值检查保证格式错误或文件结束时不会继续使用旧值。</p>
+<h3 id="2-3-写事务日志"><a href="#2-3-写事务日志" class="headerlink" title="2.3 写事务日志"></a>2.3 写事务日志</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> logger;</span><br><span class="line">    <span class="keyword">int</span> fd;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">new</span>(<span class="keyword">string</span> path);</span><br><span class="line">        fd = <span class="built_in">$fopen</span>(path, <span class="string">&quot;w&quot;</span>);</span><br><span class="line">        <span class="keyword">if</span> (fd == <span class="number">0</span>)</span><br><span class="line">            <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;cannot open %s&quot;</span>, path);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> write(transaction tr);</span><br><span class="line">        <span class="built_in">$fdisplay</span>(fd, <span class="string">&quot;%0t,%0h,%0d,%0d&quot;</span>,</span><br><span class="line">                  <span class="built_in">$time</span>, tr<span class="variable">.addr</span>, tr<span class="variable">.len</span>, tr<span class="variable">.is_write</span>);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> close();</span><br><span class="line">        <span class="built_in">$fclose</span>(fd);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>日志格式用逗号分隔，后续可以直接用脚本或表格工具分析。每行带时间戳，便于和波形对齐。</p>
+<h3 id="2-4-同时写屏幕和文件"><a href="#2-4-同时写屏幕和文件" class="headerlink" title="2.4 同时写屏幕和文件"></a>2.4 同时写屏幕和文件</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> mcd;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    mcd = <span class="built_in">$fopen</span>(<span class="string">&quot;run.log&quot;</span>);</span><br><span class="line">    mcd = mcd | <span class="built_in">$fopen</span>(<span class="string">&quot;errors.log&quot;</span>);</span><br><span class="line"></span><br><span class="line">    <span class="built_in">$fdisplay</span>(mcd, <span class="string">&quot;test started at %0t&quot;</span>, <span class="built_in">$time</span>);</span><br><span class="line">    <span class="built_in">$fdisplay</span>(mcd, <span class="string">&quot;test finished at %0t&quot;</span>, <span class="built_in">$time</span>);</span><br><span class="line">    <span class="built_in">$fclose</span>(mcd);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>MCD 把同一条消息写到两个文件。若只想写一个文件，用带模式的 <code>$fopen</code> 和普通 fd。</p>
+<h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-plusarg-拼写或大小写不一致"><a href="#3-1-plusarg-拼写或大小写不一致" class="headerlink" title="3.1 plusarg 拼写或大小写不一致"></a>3.1 plusarg 拼写或大小写不一致</h3><p>命令行 <code>+test=smoke</code> 与代码里的 <code>&quot;TEST=%s&quot;</code> 不匹配，<code>$value$plusargs</code> 返回 0，变量保持默认值。plusarg 名称通常区分大小写，回归脚本和 TB 要统一约定。</p>
+<h3 id="3-2-把-test-plusargs-当取值函数"><a href="#3-2-把-test-plusargs-当取值函数" class="headerlink" title="3.2 把 $test$plusargs 当取值函数"></a>3.2 把 <code>$test$plusargs</code> 当取值函数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> ($test$plusargs(<span class="string">&quot;SEED=%d&quot;</span>))   <span class="comment">// 错误：它只判断存在</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p><code>$test$plusargs</code> 不解析值。取值必须用 <code>$value$plusargs</code>。</p>
+<h3 id="3-3-必需参数不检查返回值"><a href="#3-3-必需参数不检查返回值" class="headerlink" title="3.3 必需参数不检查返回值"></a>3.3 必需参数不检查返回值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">$value$plusargs</span>(<span class="string">&quot;TEST=%s&quot;</span>, test_name);</span><br><span class="line">run_test(test_name);             <span class="comment">// 参数缺失时 test_name 可能是空串</span></span><br></pre></td></tr></table></figure>
+
+<p>必需参数用 <code>if (!...) $fatal</code>，不要让默认值掩盖配置错误。</p>
+<h3 id="3-4-格式串与命令行不匹配"><a href="#3-4-格式串与命令行不匹配" class="headerlink" title="3.4 格式串与命令行不匹配"></a>3.4 格式串与命令行不匹配</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">$value$plusargs</span>(<span class="string">&quot;SEED=%d&quot;</span>, seed);   <span class="comment">// 命令行给 +SEED=0x10</span></span><br></pre></td></tr></table></figure>
+
+<p><code>%d</code> 只按十进制解析，<code>0x10</code> 可能只匹配到 <code>0</code> 或直接失败。十六进制用 <code>%h</code>，字符串用 <code>%s</code>，类型要一致。</p>
+<h3 id="3-5-fopen-返回-0-未检查"><a href="#3-5-fopen-返回-0-未检查" class="headerlink" title="3.5 $fopen 返回 0 未检查"></a>3.5 <code>$fopen</code> 返回 0 未检查</h3><p>路径错误、目录不存在、权限不足都会返回 0。后续 <code>$fdisplay(0, ...)</code> 可能写到标准输出或直接无效，日志看起来“少了内容”。打开后立即检查。</p>
+<h3 id="3-6-while-feof-fd-的重复读"><a href="#3-6-while-feof-fd-的重复读" class="headerlink" title="3.6 while (!$feof(fd)) 的重复读"></a>3.6 <code>while (!$feof(fd))</code> 的重复读</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (!<span class="built_in">$feof</span>(fd)) <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$fscanf</span>(fd, <span class="string">&quot;%h %h&quot;</span>, addr, data);</span><br><span class="line">    drive(addr, data);           <span class="comment">// EOF 时可能重复驱动上一行</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>$feof</code> 只有在尝试读过文件尾之后才为真。最后一次 <code>$fscanf</code> 失败时，<code>addr/data</code> 仍是上一行的值，循环体可能多执行一次。用 <code>$fscanf</code> 返回值控制循环，或读完立即检查。</p>
+<h3 id="3-7-fscanf-返回值不检查"><a href="#3-7-fscanf-返回值不检查" class="headerlink" title="3.7 $fscanf 返回值不检查"></a>3.7 <code>$fscanf</code> 返回值不检查</h3><p>格式不符、字段缺失、文件结束时，<code>$fscanf</code> 返回小于期望的字段数。继续使用未更新的变量会把旧数据当成新数据。</p>
+<h3 id="3-8-fwrite-与-fdisplay-混用"><a href="#3-8-fwrite-与-fdisplay-混用" class="headerlink" title="3.8 $fwrite 与 $fdisplay 混用"></a>3.8 <code>$fwrite</code> 与 <code>$fdisplay</code> 混用</h3><p><code>$fwrite</code> 不换行，<code>$fdisplay</code> 换行。日志里所有记录粘成一行，通常是混用了两者。需要行式日志时统一用 <code>$fdisplay</code>。</p>
+<h3 id="3-9-忘记-fclose"><a href="#3-9-忘记-fclose" class="headerlink" title="3.9 忘记 $fclose"></a>3.9 忘记 <code>$fclose</code></h3><p>缓冲区未刷新时，仿真异常结束可能丢最后几行。长回归应在 <code>final</code> 或收尾函数中关闭所有文件。</p>
+<h3 id="3-10-MCD-与普通-fd-混用"><a href="#3-10-MCD-与普通-fd-混用" class="headerlink" title="3.10 MCD 与普通 fd 混用"></a>3.10 MCD 与普通 fd 混用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> fd = <span class="built_in">$fopen</span>(<span class="string">&quot;a.log&quot;</span>);       <span class="comment">// MCD</span></span><br><span class="line"><span class="keyword">int</span> fd2 = <span class="built_in">$fopen</span>(<span class="string">&quot;b.log&quot;</span>, <span class="string">&quot;w&quot;</span>); <span class="comment">// 普通 fd</span></span><br></pre></td></tr></table></figure>
+
+<p>两者都返回整数，但语义不同。把普通 fd 当 MCD 组合，或把 MCD 传给只接受单通道的函数，结果可能不符合预期。MCD 只用于 <code>$fdisplay</code>&#x2F;<code>$fwrite</code> 等多通道输出。</p>
+<h3 id="3-11-文件描述符耗尽"><a href="#3-11-文件描述符耗尽" class="headerlink" title="3.11 文件描述符耗尽"></a>3.11 文件描述符耗尽</h3><p>每个 <code>$fopen</code> 都占用描述符。循环里反复打开不关闭，最终会返回 0。打开的文件应在使用完后及时关闭。</p>
+<h3 id="3-12-相对路径依赖启动目录"><a href="#3-12-相对路径依赖启动目录" class="headerlink" title="3.12 相对路径依赖启动目录"></a>3.12 相对路径依赖启动目录</h3><p><code>$fopen(&quot;vectors.txt&quot;, &quot;r&quot;)</code> 相对于仿真启动目录，而不是源文件目录。回归脚本切换工作目录后可能找不到文件。使用绝对路径、<code>+INC</code> 约定或统一在运行目录下执行。</p>
+<h3 id="3-13-readmemh-数据不足或格式错误"><a href="#3-13-readmemh-数据不足或格式错误" class="headerlink" title="3.13 $readmemh 数据不足或格式错误"></a>3.13 <code>$readmemh</code> 数据不足或格式错误</h3><p><code>$readmemh</code> 遇到非法字符、数据行不足或地址越界时通常只给警告，不会终止仿真。加载后检查数组内容或使用返回状态（工具相关），关键向量不要静默缺失。</p>
+<h3 id="3-14-文件-I-O-不可综合"><a href="#3-14-文件-I-O-不可综合" class="headerlink" title="3.14 文件 I&#x2F;O 不可综合"></a>3.14 文件 I&#x2F;O 不可综合</h3><p><code>$fopen</code>、<code>$fscanf</code>、<code>$fdisplay</code>、<code>$readmemh</code> 都只用于仿真。不要把它们放进 RTL 的可综合分支；需要初始化 RAM 时使用综合工具支持的 <code>$readmemh</code> 子集或独立的初始化文件。</p>
+<h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>plusargs 和文件 I&#x2F;O 都可以按“打开检查、读取检查、关闭刷新”处理：</p>
+<ol>
+<li><strong>plusargs</strong>：<code>$test$plusargs</code> 判存在，<code>$value$plusargs</code> 取值；必需参数必须检查返回值。</li>
+<li><strong>文件打开</strong>：<code>$fopen</code> 返回 0 立即报错，模式要与读写意图一致。</li>
+<li><strong>文件读取</strong>：用 <code>$fscanf</code>&#x2F;<code>$fgets</code> 的返回值控制循环，不要只依赖 <code>$feof</code>。</li>
+<li><strong>文件写入</strong>：区分 <code>$fwrite</code> 与 <code>$fdisplay</code>，结束时 <code>$fflush</code>&#x2F;<code>$fclose</code>。</li>
 </ol>
-<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>plusargs 是“运行时的配置入口”。必需参数检查返回值，可选参数给默认值，回归脚本才能稳定复现。</p>
-<h2 id="2-文件读写与日志"><a href="#2-文件读写与日志" class="headerlink" title="2. 文件读写与日志"></a>2. 文件读写与日志</h2><p>仿真中常需要读写外部文件：加载测试向量、导出比对结果、记录覆盖率数据。SystemVerilog 提供了一套类 C 的文件 I&#x2F;O 系统任务。</p>
-<h3 id="打开与关闭"><a href="#打开与关闭" class="headerlink" title="打开与关闭"></a>打开与关闭</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> fd;</span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    fd = <span class="built_in">$fopen</span>(<span class="string">&quot;vectors.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line">    <span class="keyword">if</span> (fd == <span class="number">0</span>) <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;cannot open file&quot;</span>);</span><br><span class="line">    <span class="comment">// ...</span></span><br><span class="line">    <span class="built_in">$fclose</span>(fd);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="写文件"><a href="#写文件" class="headerlink" title="写文件"></a>写文件</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> log_fd = <span class="built_in">$fopen</span>(<span class="string">&quot;result.log&quot;</span>, <span class="string">&quot;w&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="built_in">$fdisplay</span>(log_fd, <span class="string">&quot;time=%0t addr=%0h data=%0h&quot;</span>, <span class="built_in">$time</span>, addr, data);</span><br><span class="line"><span class="built_in">$fwrite</span>(log_fd, <span class="string">&quot;no newline&quot;</span>);</span><br><span class="line"><span class="built_in">$fclose</span>(log_fd);</span><br></pre></td></tr></table></figure>
-
-<h3 id="读文件"><a href="#读文件" class="headerlink" title="读文件"></a>读文件</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> fd = <span class="built_in">$fopen</span>(<span class="string">&quot;vectors.txt&quot;</span>, <span class="string">&quot;r&quot;</span>);</span><br><span class="line"><span class="keyword">int</span> addr, data;</span><br><span class="line"></span><br><span class="line"><span class="keyword">while</span> (!<span class="built_in">$feof</span>(fd)) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (<span class="built_in">$fscanf</span>(fd, <span class="string">&quot;%h %h\n&quot;</span>, addr, data) == <span class="number">2</span>)</span><br><span class="line">        drive(addr, data);</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"><span class="built_in">$fclose</span>(fd);</span><br></pre></td></tr></table></figure>
-
-<p><code>$fscanf</code> 返回成功匹配的字段数，务必检查。</p>
-<h3 id="多文件描述符（MCD）"><a href="#多文件描述符（MCD）" class="headerlink" title="多文件描述符（MCD）"></a>多文件描述符（MCD）</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> fds = <span class="built_in">$fopen</span>(<span class="string">&quot;a.log&quot;</span>);</span><br><span class="line">fds = <span class="built_in">$fopen</span>(<span class="string">&quot;b.log&quot;</span>);     <span class="comment">// 返回位掩码，可组合多个 fd</span></span><br><span class="line"><span class="built_in">$fdisplay</span>(fds, <span class="string">&quot;written to both&quot;</span>);</span><br></pre></td></tr></table></figure>
-
-<p>MCD 允许一次写入多个文件，适合同时输出到屏幕与日志。</p>
-<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>不检查 <code>$fopen</code> 返回值：路径错误时静默失败。</li>
-<li>不关闭文件：缓冲区未刷新，内容丢失。</li>
-<li><code>$fscanf</code> 返回值不检查：读到格式不符的数据仍继续。</li>
-</ol>
-<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>文件 I&#x2F;O 的关键是“打开检查、读取检查、关闭刷新”。测试向量与日志都依赖这三点。</p>
 
     </div>
 
@@ -383,6 +493,7 @@
               <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
               <a href="/tags/plusargs/" rel="tag"># plusargs</a>
               <a href="/tags/file-I-O/" rel="tag"># file I/O</a>
+              <a href="/tags/readmemh/" rel="tag"># readmemh</a>
           </div>
 
         
@@ -428,13 +539,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

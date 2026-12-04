@@ -19,17 +19,18 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理包与命名空间、:: 与 $root，含代码示例与常见陷阱。">
+    <meta name="description" content="讲清 package 的定义、import 与 :: 的解析规则，以及 $root 和 $unit 的定位，再给出类型共享、静态成员和 bind 示例，最后说明编译顺序、命名冲突与层次路径等异常情况。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog package 与作用域解析">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-package-scope/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理包与命名空间、:: 与 $root，含代码示例与常见陷阱。">
+<meta property="og:description" content="讲清 package 的定义、import 与 :: 的解析规则，以及 $root 和 $unit 的定位，再给出类型共享、静态成员和 bind 示例，最后说明编译顺序、命名冲突与层次路径等异常情况。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-04-01T20:50:00.000Z">
 <meta property="article:modified_time" content="2022-04-01T20:50:00.000Z">
 <meta property="article:author" content="nemo">
 <meta property="article:tag" content="$root">
+<meta property="article:tag" content="$unit">
 <meta property="article:tag" content="SystemVerilog">
 <meta property="article:tag" content="package">
 <meta property="article:tag" content="scope">
@@ -171,7 +172,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%8C%85%E4%B8%8E%E5%91%BD%E5%90%8D%E7%A9%BA%E9%97%B4"><span class="nav-text">1. 包与命名空间</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%9A%E4%B9%89%E5%8C%85"><span class="nav-text">定义包</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AF%BC%E5%85%A5%E6%96%B9%E5%BC%8F"><span class="nav-text">导入方式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BC%96%E8%AF%91%E9%A1%BA%E5%BA%8F"><span class="nav-text">编译顺序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%84%E7%BB%87%E7%AD%96%E7%95%A5"><span class="nav-text">组织策略</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E4%B8%8E-root"><span class="nav-text">2. :: 与 $root</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8C%85%E4%BD%9C%E7%94%A8%E5%9F%9F"><span class="nav-text">包作用域</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B1%BB%E9%9D%99%E6%80%81%E6%88%90%E5%91%98"><span class="nav-text">类静态成员</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#root"><span class="nav-text">$root</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="nav-text">使用边界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%94%A8%E6%B3%95"><span class="nav-text">1. 语法与用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%AE%9A%E4%B9%89-package"><span class="nav-text">1.1 定义 package</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-import-%E7%9A%84%E4%B8%A4%E7%A7%8D%E5%BD%A2%E5%BC%8F"><span class="nav-text">1.2 import 的两种形式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E7%BC%96%E8%AF%91%E9%A1%BA%E5%BA%8F"><span class="nav-text">1.3 编译顺序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E7%9A%84%E4%B8%89%E7%A7%8D%E5%B8%B8%E8%A7%81%E7%94%A8%E9%80%94"><span class="nav-text">1.4 :: 的三种常见用途</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-root-%E4%B8%8E-unit"><span class="nav-text">1.5 $root 与 $unit</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%A4%BA%E4%BE%8B"><span class="nav-text">2. 示例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E5%8C%85%E4%B8%AD%E5%85%B1%E4%BA%AB%E7%B1%BB%E5%9E%8B%E5%92%8C%E5%87%BD%E6%95%B0"><span class="nav-text">2.1 包中共享类型和函数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E7%B1%BB%E9%9D%99%E6%80%81%E6%88%90%E5%91%98"><span class="nav-text">2.2 类静态成员</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-bind-%E4%B8%AD%E7%9A%84%E7%BB%9D%E5%AF%B9%E8%B7%AF%E5%BE%84"><span class="nav-text">2.3 bind 中的绝对路径</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E4%B8%A4%E4%B8%AA%E5%8C%85%E7%9A%84%E5%90%8C%E5%90%8D%E7%B1%BB%E5%9E%8B"><span class="nav-text">2.4 两个包的同名类型</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="nav-text">3. 异常情况</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E5%9C%A8-package-%E4%B8%AD%E4%BE%8B%E5%8C%96-module"><span class="nav-text">3.1 在 package 中例化 module</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E5%BF%98%E8%AE%B0-import-%E6%88%96%E5%8C%85%E6%9C%AA%E7%BC%96%E8%AF%91"><span class="nav-text">3.2 忘记 import 或包未编译</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E5%BE%AA%E7%8E%AF-import"><span class="nav-text">3.3 循环 import</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-package-%E5%8F%98%E9%87%8F%E6%98%AF%E5%85%B1%E4%BA%AB%E9%9D%99%E6%80%81%E5%AD%98%E5%82%A8"><span class="nav-text">3.4 package 变量是共享静态存储</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-%E5%8C%85%E5%86%85-function-%E9%BB%98%E8%AE%A4%E4%B8%8D%E6%98%AF%E9%87%8D%E5%85%A5%E7%9A%84"><span class="nav-text">3.5 包内 function 默认不是重入的</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-%E8%AE%BF%E9%97%AE%E5%AE%9E%E4%BE%8B%E6%88%90%E5%91%98"><span class="nav-text">3.6 :: 访问实例成员</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-root-%E8%B7%AF%E5%BE%84%E5%86%99%E6%AD%BB"><span class="nav-text">3.7 $root 路径写死</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-8-unit-%E7%9A%84%E8%B7%A8%E6%96%87%E4%BB%B6%E4%BE%9D%E8%B5%96"><span class="nav-text">3.8 $unit 的跨文件依赖</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-9-wildcard-import-%E6%B3%84%E6%BC%8F%E5%90%8D%E5%AD%97"><span class="nav-text">3.9 wildcard import 泄漏名字</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-10-%E5%8C%85%E5%90%8D%E4%B8%8E%E6%96%87%E4%BB%B6%E5%90%8D-%E6%A8%A1%E5%9D%97%E5%90%8D%E5%86%B2%E7%AA%81"><span class="nav-text">3.10 包名与文件名&#x2F;模块名冲突</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-11-include-%E4%BB%A3%E6%9B%BF-package"><span class="nav-text">3.11 include 代替 package</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B0%8F%E7%BB%93"><span class="nav-text">4. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -197,7 +198,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -250,7 +251,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog package 与作用域解析 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理包与命名空间、:: 与 $root，含代码示例与常见陷阱。">
+      <meta itemprop="description" content="讲清 package 的定义、import 与 :: 的解析规则，以及 $root 和 $unit 的定位，再给出类型共享、静态成员和 bind 示例，最后说明编译顺序、命名冲突与层次路径等异常情况。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -291,18 +292,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>614</span>
+      <span>1.8k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>6 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理包与命名空间、:: 与 $root，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 package 的定义、import 与 :: 的解析规则，以及 $root 和 $unit 的定位，再给出类型共享、静态成员和 bind 示例，最后说明编译顺序、命名冲突与层次路径等异常情况。</div>
         </div>
       </header>
 
@@ -310,83 +311,100 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖包与命名空间、:: 与 $root。</p>
+<p>package 把类型、参数、函数和类放进独立命名空间，是大型验证项目共享代码的基本单元。它解决的是“名字放在哪里、谁能看到、编译顺序怎么排”，而不是简单的文件包含。</p>
+<p><code>::</code>、<code>$root</code>、<code>$unit</code> 经常一起出现，但分别属于包作用域、绝对层次和编译单元作用域。混用会让代码在重构或换工具时突然找不到名字。本文先讲语法，再看几个典型用法，最后列出作用域相关的异常。</p>
 <span id="more"></span>
 
-<h2 id="1-包与命名空间"><a href="#1-包与命名空间" class="headerlink" title="1. 包与命名空间"></a>1. 包与命名空间</h2><p>package 把类型、参数、函数和类组织到独立命名空间，避免全局名字冲突。它是大型验证项目共享代码的标准单元。</p>
-<h3 id="定义包"><a href="#定义包" class="headerlink" title="定义包"></a>定义包</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> bus_pkg;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> ADDR_W = <span class="number">32</span>;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> DATA_W = <span class="number">64</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;</span><br><span class="line">        IDLE, READ, WRITE</span><br><span class="line">    &#125; state_t;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">automatic</span> <span class="keyword">int</span> align(<span class="keyword">int</span> addr);</span><br><span class="line">        <span class="keyword">return</span> addr &amp; ~<span class="number">3</span>;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
+<h2 id="1-语法与用法"><a href="#1-语法与用法" class="headerlink" title="1. 语法与用法"></a>1. 语法与用法</h2><h3 id="1-1-定义-package"><a href="#1-1-定义-package" class="headerlink" title="1.1 定义 package"></a>1.1 定义 package</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> bus_pkg;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> ADDR_W = <span class="number">32</span>;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> DATA_W = <span class="number">64</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [ADDR_W-<span class="number">1</span>:<span class="number">0</span>] addr_t;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [DATA_W-<span class="number">1</span>:<span class="number">0</span>] data_t;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;</span><br><span class="line">        IDLE, READ, WRITE</span><br><span class="line">    &#125; state_t;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">automatic</span> addr_t align(addr_t a);</span><br><span class="line">        <span class="keyword">return</span> a &amp; ~<span class="number">32&#x27;h3</span>;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
 
-<h3 id="导入方式"><a href="#导入方式" class="headerlink" title="导入方式"></a>导入方式</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> bus_pkg::*;          <span class="comment">// 导入全部</span></span><br><span class="line"><span class="keyword">import</span> bus_pkg::state_t;    <span class="comment">// 只导入指定符号</span></span><br></pre></td></tr></table></figure>
+<p>package 中可以放：</p>
+<ul>
+<li><code>parameter</code>、<code>localparam</code>。</li>
+<li><code>typedef</code>、<code>enum</code>、<code>struct</code>、<code>union</code>。</li>
+<li><code>function</code>、<code>task</code>。</li>
+<li><code>class</code>、<code>covergroup</code> 类型。</li>
+<li>变量声明（具有静态生命周期，见异常一节）。</li>
+<li>其他 package 的 <code>import</code>。</li>
+</ul>
+<p>package 中不能例化 module、interface、program，也不能描述硬件层次。它是编译单元里的命名空间，不是设计层次。</p>
+<h3 id="1-2-import-的两种形式"><a href="#1-2-import-的两种形式" class="headerlink" title="1.2 import 的两种形式"></a>1.2 import 的两种形式</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> bus_pkg::*;          <span class="comment">// 导入所有名字</span></span><br><span class="line"><span class="keyword">import</span> bus_pkg::state_t;    <span class="comment">// 只导入 state_t</span></span><br></pre></td></tr></table></figure>
 
-<p>也可用作用域限定直接访问，不导入：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">bus_pkg::state_t s;</span><br></pre></td></tr></table></figure>
+<p>导入后可以直接使用短名：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">state_t s;</span><br><span class="line">addr_t  a;</span><br></pre></td></tr></table></figure>
 
-<h3 id="编译顺序"><a href="#编译顺序" class="headerlink" title="编译顺序"></a>编译顺序</h3><p>package 必须先编译，使用者才能 import。filelist 中应把包文件放在最前面，或用工具支持的自动依赖解析。</p>
-<h3 id="组织策略"><a href="#组织策略" class="headerlink" title="组织策略"></a>组织策略</h3><table>
-<thead>
-<tr>
-<th>包</th>
-<th>内容</th>
-</tr>
-</thead>
-<tbody><tr>
-<td><code>bus_pkg</code></td>
-<td>总线类型、参数、枚举</td>
-</tr>
-<tr>
-<td><code>tb_pkg</code></td>
-<td>TB 基类、配置类</td>
-</tr>
-<tr>
-<td><code>env_pkg</code></td>
-<td>环境组件</td>
-</tr>
-</tbody></table>
-<p>按“被谁复用”划分，而不是按文件数量划分。</p>
-<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>在 package 中例化 module：package 不能包含硬件实例。</li>
-<li>循环 import：两个包互相依赖，应抽出公共包。</li>
-<li>用 <code>include</code> 代替 package：宏污染全局命名空间。</li>
+<p>也可以不导入，直接用作用域限定：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">bus_pkg::state_t s;</span><br><span class="line">bus_pkg::addr_t  a;</span><br></pre></td></tr></table></figure>
+
+<p>两种方式的选择：</p>
+<ul>
+<li>头文件、端口列表、跨团队接口：优先写全 <code>bus_pkg::type</code>，读者一眼知道类型来源。</li>
+<li>单个模块或类内部：可以 <code>import bus_pkg::*;</code> 减少重复。</li>
+<li>两个包有同名符号时：必须写全限定名，否则编译报歧义。</li>
+</ul>
+<h3 id="1-3-编译顺序"><a href="#1-3-编译顺序" class="headerlink" title="1.3 编译顺序"></a>1.3 编译顺序</h3><p>package 必须先于使用者编译。filelist 中把包文件放在前面，或使用工具支持的自动依赖解析：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">+incdir+./pkg</span><br><span class="line">./pkg/bus_pkg.sv</span><br><span class="line">./rtl/dut.sv</span><br><span class="line">./tb/tb_top.sv</span><br></pre></td></tr></table></figure>
+
+<p>import 是编译期的名字解析，不是运行时的动态加载。包没有编译进来，import 一定失败。</p>
+<h3 id="1-4-的三种常见用途"><a href="#1-4-的三种常见用途" class="headerlink" title="1.4 :: 的三种常见用途"></a>1.4 <code>::</code> 的三种常见用途</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">bus_pkg::state_t s;             <span class="comment">// 包作用域</span></span><br><span class="line">counter::total;                 <span class="comment">// 类静态成员</span></span><br><span class="line">$unit::helper();                <span class="comment">// 编译单元作用域（少用）</span></span><br></pre></td></tr></table></figure>
+
+<p><code>::</code> 只解析静态作用域，不能用来访问某个对象的实例成员。实例成员用句柄 <code>.</code>，静态成员推荐用类名加 <code>::</code>：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">counter c = <span class="keyword">new</span>();</span><br><span class="line">c<span class="variable">.total</span>;        <span class="comment">// 可读性差，推荐 counter::total</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="1-5-root-与-unit"><a href="#1-5-root-与-unit" class="headerlink" title="1.5 $root 与 $unit"></a>1.5 <code>$root</code> 与 <code>$unit</code></h3><p><code>$root</code> 表示最顶层层次，用于绝对路径：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$root<span class="variable">.top</span><span class="variable">.dut</span><span class="variable">.state</span></span><br><span class="line">$root<span class="variable">.tb</span><span class="variable">.env</span><span class="variable">.scoreboard</span><span class="variable">.errors</span></span><br></pre></td></tr></table></figure>
+
+<p>它适合 bind、断言、顶层调试探针等必须跨层次引用的场景。</p>
+<p><code>$unit</code> 表示编译单元作用域，也就是所有文件共享的“全局”区域。不同工具对编译单元的划分可能不同，跨文件依赖 <code>$unit</code> 容易产生隐蔽问题，工程代码应尽量少用。</p>
+<h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-包中共享类型和函数"><a href="#2-1-包中共享类型和函数" class="headerlink" title="2.1 包中共享类型和函数"></a>2.1 包中共享类型和函数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> bus_pkg;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> ADDR_W = <span class="number">32</span>;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> DATA_W = <span class="number">64</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [ADDR_W-<span class="number">1</span>:<span class="number">0</span>] addr_t;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [DATA_W-<span class="number">1</span>:<span class="number">0</span>] data_t;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">automatic</span> addr_t align(addr_t a);</span><br><span class="line">        <span class="keyword">return</span> a &amp; ~<span class="number">32&#x27;h3</span>;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endpackage</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">module</span> bus_master (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>                 clk,</span><br><span class="line">    <span class="keyword">input</span>  bus_pkg::addr_t       addr,</span><br><span class="line">    <span class="keyword">output</span> bus_pkg::data_t       data</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">import</span> bus_pkg::*;</span><br><span class="line"></span><br><span class="line">    addr_t aligned;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">        aligned &lt;= align(addr);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">assign</span> data = &#123;DATA_W&#123;<span class="number">1&#x27;b0</span>&#125;&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>端口列表里写全 <code>bus_pkg::addr_t</code>，模块内部再 <code>import</code>，既明确来源，又减少重复。</p>
+<h3 id="2-2-类静态成员"><a href="#2-2-类静态成员" class="headerlink" title="2.2 类静态成员"></a>2.2 类静态成员</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> counter;</span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">int</span> total = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">new</span>();</span><br><span class="line">        total++;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    counter a = <span class="keyword">new</span>();</span><br><span class="line">    counter b = <span class="keyword">new</span>();</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;total = %0d&quot;</span>, counter::total);   <span class="comment">// 2</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>静态成员属于类，不属于某个对象。<code>counter::total</code> 是唯一正确的访问方式。</p>
+<h3 id="2-3-bind-中的绝对路径"><a href="#2-3-bind-中的绝对路径" class="headerlink" title="2.3 bind 中的绝对路径"></a>2.3 bind 中的绝对路径</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> bus_assertions (</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> clk,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> req,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> ack</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">property</span> p_req_ack;</span><br><span class="line">        @(<span class="keyword">posedge</span> clk) req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line">    <span class="keyword">endproperty</span></span><br><span class="line"></span><br><span class="line">    a_req_ack: <span class="keyword">assert</span> <span class="keyword">property</span> (p_req_ack);</span><br><span class="line"><span class="keyword">endmodule</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">bind</span> $root<span class="variable">.top</span><span class="variable">.dut</span> bus_assertions u_assert (</span><br><span class="line">    <span class="variable">.clk</span> ($root<span class="variable">.top</span><span class="variable">.clk</span>),</span><br><span class="line">    <span class="variable">.req</span> ($root<span class="variable">.top</span><span class="variable">.dut</span><span class="variable">.req</span>),</span><br><span class="line">    <span class="variable">.ack</span> ($root<span class="variable">.top</span><span class="variable">.dut</span><span class="variable">.ack</span>)</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>bind 用绝对路径把检查模块挂到 DUT 上，不需要修改 DUT 源码。路径写在 bind 一处，重构时集中修改。</p>
+<h3 id="2-4-两个包的同名类型"><a href="#2-4-两个包的同名类型" class="headerlink" title="2.4 两个包的同名类型"></a>2.4 两个包的同名类型</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> pkg_a;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word_t;</span><br><span class="line"><span class="keyword">endpackage</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">package</span> pkg_b;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word_t;</span><br><span class="line"><span class="keyword">endpackage</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">module</span> m;</span><br><span class="line">    <span class="keyword">import</span> pkg_a::*;</span><br><span class="line">    <span class="keyword">import</span> pkg_b::*;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// word_t w;                 // 歧义</span></span><br><span class="line">    pkg_a::word_t wa;</span><br><span class="line">    pkg_b::word_t wb;</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>同名符号同时 wildcard import 会产生歧义。显式限定是最稳妥的解决方式。</p>
+<h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-在-package-中例化-module"><a href="#3-1-在-package-中例化-module" class="headerlink" title="3.1 在 package 中例化 module"></a>3.1 在 package 中例化 module</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> bad_pkg;</span><br><span class="line">    <span class="comment">// sub_module u_sub();     // 非法：package 不能包含硬件实例</span></span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
+
+<p>package 只放声明和类型，硬件层次放在 module&#x2F;interface 中。</p>
+<h3 id="3-2-忘记-import-或包未编译"><a href="#3-2-忘记-import-或包未编译" class="headerlink" title="3.2 忘记 import 或包未编译"></a>3.2 忘记 import 或包未编译</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">state_t s;          <span class="comment">// 未 import，也未写 bus_pkg::</span></span><br></pre></td></tr></table></figure>
+
+<p>错误通常表现为“unknown type”或“identifier not declared”。先检查是否 import，再检查 filelist 中包文件是否在使用者之前。</p>
+<h3 id="3-3-循环-import"><a href="#3-3-循环-import" class="headerlink" title="3.3 循环 import"></a>3.3 循环 import</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> a_pkg;</span><br><span class="line">    <span class="keyword">import</span> b_pkg::*;</span><br><span class="line">    <span class="keyword">typedef</span> b_pkg::t_a t_a;</span><br><span class="line"><span class="keyword">endpackage</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">package</span> b_pkg;</span><br><span class="line">    <span class="keyword">import</span> a_pkg::*;</span><br><span class="line">    <span class="keyword">typedef</span> a_pkg::t_b t_b;</span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
+
+<p>两个包互相依赖，编译顺序无法满足。把公共类型抽到第三个包，或把依赖改成前向声明&#x2F;参数化，避免环形依赖。</p>
+<h3 id="3-4-package-变量是共享静态存储"><a href="#3-4-package-变量是共享静态存储" class="headerlink" title="3.4 package 变量是共享静态存储"></a>3.4 package 变量是共享静态存储</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> cfg_pkg;</span><br><span class="line">    <span class="keyword">int</span> error_count = <span class="number">0</span>;    <span class="comment">// 所有使用者共享同一个变量</span></span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
+
+<p>package 中的变量不是每个实例一份。多个 test、多个 env 共用同一个 <code>error_count</code> 会互相污染。需要每实例状态时，把变量放进 class，package 只放类型和常量。</p>
+<h3 id="3-5-包内-function-默认不是重入的"><a href="#3-5-包内-function-默认不是重入的" class="headerlink" title="3.5 包内 function 默认不是重入的"></a>3.5 包内 function 默认不是重入的</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> util_pkg;</span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">int</span> next_id();</span><br><span class="line">        <span class="keyword">static</span> <span class="keyword">int</span> id = <span class="number">0</span>;</span><br><span class="line">        id++;</span><br><span class="line">        <span class="keyword">return</span> id;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
+
+<p>包内 function 默认是 static 的，局部静态变量会在多次调用间保留。并发调用需要重入时，声明 <code>function automatic</code>，并避免依赖静态局部状态。</p>
+<h3 id="3-6-访问实例成员"><a href="#3-6-访问实例成员" class="headerlink" title="3.6 :: 访问实例成员"></a>3.6 <code>::</code> 访问实例成员</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">counter c = <span class="keyword">new</span>();</span><br><span class="line">c::total;          <span class="comment">// 非法</span></span><br></pre></td></tr></table></figure>
+
+<p><code>::</code> 只用于包、类静态成员、编译单元。实例成员用 <code>c.total</code>，静态成员用 <code>counter::total</code>。</p>
+<h3 id="3-7-root-路径写死"><a href="#3-7-root-路径写死" class="headerlink" title="3.7 $root 路径写死"></a>3.7 <code>$root</code> 路径写死</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$root<span class="variable">.top</span><span class="variable">.dut</span><span class="variable">.u_sub</span><span class="variable">.state</span></span><br></pre></td></tr></table></figure>
+
+<p>层次名一变，所有绝对路径都失效。除 bind、断言和顶层探针外，TB 组件之间应通过句柄、接口或 config_db 通信，不要用 <code>$root</code> 互相调用。</p>
+<h3 id="3-8-unit-的跨文件依赖"><a href="#3-8-unit-的跨文件依赖" class="headerlink" title="3.8 $unit 的跨文件依赖"></a>3.8 <code>$unit</code> 的跨文件依赖</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// file_a.sv</span></span><br><span class="line"><span class="keyword">int</span> shared_cfg = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// file_b.sv</span></span><br><span class="line"><span class="keyword">initial</span> <span class="built_in">$display</span>(<span class="string">&quot;%0d&quot;</span>, shared_cfg);</span><br></pre></td></tr></table></figure>
+
+<p><code>$unit</code> 是编译单元作用域，不同工具、不同编译顺序下，两个文件是否属于同一编译单元可能不同。不要把 <code>$unit</code> 当全局变量区；共享配置放 package 或 class。</p>
+<h3 id="3-9-wildcard-import-泄漏名字"><a href="#3-9-wildcard-import-泄漏名字" class="headerlink" title="3.9 wildcard import 泄漏名字"></a>3.9 wildcard import 泄漏名字</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> pkg_a::*;</span><br><span class="line"><span class="keyword">import</span> pkg_b::*;</span><br></pre></td></tr></table></figure>
+
+<p>wildcard import 会把大量名字带进当前作用域，增加歧义和阅读成本。公共头文件、端口列表优先用全限定名；wildcard 只用在实现文件内部。</p>
+<h3 id="3-10-包名与文件名-模块名冲突"><a href="#3-10-包名与文件名-模块名冲突" class="headerlink" title="3.10 包名与文件名&#x2F;模块名冲突"></a>3.10 包名与文件名&#x2F;模块名冲突</h3><p>package 名、module 名、class 名共享同一套命名空间规则。用 <code>bus_pkg</code>、<code>axi_pkg</code> 这类带后缀的名字，可以减少与模块名冲突。</p>
+<h3 id="3-11-include-代替-package"><a href="#3-11-include-代替-package" class="headerlink" title="3.11 include 代替 package"></a>3.11 <code>include</code> 代替 package</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">include</span> &quot;bus_types.svh&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p><code>include</code> 是文本替换，宏和类型会进入当前编译单元，容易重复定义和污染全局名字。类型共享优先用 package；只有宏、编译开关等预处理器内容才用 <code>include</code>。</p>
+<h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>package 和作用域可以按三层理解：</p>
+<ol>
+<li><strong>package</strong>：放类型、参数、函数、类，形成独立命名空间。</li>
+<li><strong>import &#x2F; <code>::</code></strong>：import 把名字带进当前作用域，<code>::</code> 直接限定来源。</li>
+<li><strong><code>$root</code> &#x2F; <code>$unit</code></strong>：<code>$root</code> 是绝对层次，<code>$unit</code> 是编译单元；两者都只应在必要场景使用。</li>
 </ol>
-<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>package 是“验证代码的库”。类型、参数、工具函数放包里，模块与类通过 import 使用。</p>
-<h2 id="2-与-root"><a href="#2-与-root" class="headerlink" title="2. :: 与 $root"></a>2. :: 与 $root</h2><p>SystemVerilog 用 <code>::</code> 访问包、类、编译单元中的符号，用 <code>$root</code> 表示顶层。它们让跨层次引用成为可能，但也会把代码耦合到具体路径。</p>
-<h3 id="包作用域"><a href="#包作用域" class="headerlink" title="包作用域"></a>包作用域</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> bus_pkg::*;</span><br><span class="line"></span><br><span class="line">bus_pkg::state_t s;              <span class="comment">// 显式限定</span></span><br><span class="line"><span class="keyword">int</span> a = bus_pkg::align(addr);    <span class="comment">// 调用包内函数</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="类静态成员"><a href="#类静态成员" class="headerlink" title="类静态成员"></a>类静态成员</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> counter;</span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">int</span> total = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">$display</span>(<span class="string">&quot;%0d&quot;</span>, counter::total);</span><br></pre></td></tr></table></figure>
-
-<h3 id="root"><a href="#root" class="headerlink" title="$root"></a>$root</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">$root<span class="variable">.top</span><span class="variable">.dut</span><span class="variable">.state</span>           <span class="comment">// 从顶层开始的绝对路径</span></span><br><span class="line">$root<span class="variable">.tb</span><span class="variable">.env</span><span class="variable">.scoreboard</span><span class="variable">.err</span>   <span class="comment">// 访问 TB 组件</span></span><br></pre></td></tr></table></figure>
-
-<p><code>$root</code> 等价于最顶层作用域，适合在 bind 或断言中引用绝对路径。</p>
-<h3 id="使用边界"><a href="#使用边界" class="headerlink" title="使用边界"></a>使用边界</h3><table>
-<thead>
-<tr>
-<th>场景</th>
-<th>推荐</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>访问包内类型&#x2F;函数</td>
-<td><code>pkg::name</code></td>
-</tr>
-<tr>
-<td>访问类静态成员</td>
-<td><code>class::member</code></td>
-</tr>
-<tr>
-<td>断言绑定到 DUT</td>
-<td><code>$root.top...</code> 或 bind</td>
-</tr>
-<tr>
-<td>TB 组件互相访问</td>
-<td>通过句柄&#x2F;接口，不用层次路径</td>
-</tr>
-</tbody></table>
-<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>在 TB 中大量使用 <code>$root</code> 层次路径：重构后全部失效。</li>
-<li>忘记 import 就用 <code>::</code>：需要完整包名。</li>
-<li>用 <code>::</code> 访问实例成员：它只用于静态&#x2F;包作用域。</li>
-</ol>
-<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p><code>::</code> 解析静态作用域，<code>$root</code> 定位绝对层次。前者推荐，后者仅在 bind&#x2F;断言等必要场景使用。</p>
+<p>公共类型放包，端口写全限定名，TB 组件之间用句柄通信。名字从哪里来清楚，编译顺序和重构才不会变成负担。</p>
 
     </div>
 
@@ -423,6 +441,7 @@
               <a href="/tags/package/" rel="tag"># package</a>
               <a href="/tags/scope/" rel="tag"># scope</a>
               <a href="/tags/root/" rel="tag"># $root</a>
+              <a href="/tags/unit/" rel="tag"># $unit</a>
           </div>
 
         
@@ -468,13 +487,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

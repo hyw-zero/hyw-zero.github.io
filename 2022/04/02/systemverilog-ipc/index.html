@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理信号量详解、邮箱与生产者消费者、命名事件与顺序等待等内容，含代码示例与常见陷阱。">
+    <meta name="description" content="讲清 semaphore 的许可、mailbox 的缓冲与 event 的广播语义，再给出互斥、生产者消费者、请求响应和阶段同步示例，最后列出许可泄漏、无界增长、事件错过与死锁等异常情况。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog IPC：semaphore、mailbox、event 与通信模式">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-ipc/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理信号量详解、邮箱与生产者消费者、命名事件与顺序等待等内容，含代码示例与常见陷阱。">
+<meta property="og:description" content="讲清 semaphore 的许可、mailbox 的缓冲与 event 的广播语义，再给出互斥、生产者消费者、请求响应和阶段同步示例，最后列出许可泄漏、无界增长、事件错过与死锁等异常情况。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-04-01T19:10:00.000Z">
 <meta property="article:modified_time" content="2022-04-01T19:10:00.000Z">
@@ -173,7 +173,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%BF%A1%E5%8F%B7%E9%87%8F%E8%AF%A6%E8%A7%A3"><span class="nav-text">1. 信号量详解</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%9B%E5%BB%BA%E4%B8%8E%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C"><span class="nav-text">创建与基本操作</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E9%94%AE%E8%8E%B7%E5%8F%96"><span class="nav-text">多键获取</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9D%9E%E9%98%BB%E5%A1%9E%E5%B0%9D%E8%AF%95"><span class="nav-text">非阻塞尝试</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BA%BF%E7%A8%8B%E6%B1%A0%E9%99%90%E6%B5%81"><span class="nav-text">线程池限流</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E9%82%AE%E7%AE%B1%E4%B8%8E%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85"><span class="nav-text">2. 邮箱与生产者消费者</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%9B%E5%BB%BA"><span class="nav-text">创建</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E6%93%8D%E4%BD%9C"><span class="nav-text">基本操作</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9D%9E%E9%98%BB%E5%A1%9E%E7%89%88%E6%9C%AC"><span class="nav-text">非阻塞版本</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85"><span class="nav-text">生产者消费者</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%89%E7%95%8C-vs-%E6%97%A0%E7%95%8C"><span class="nav-text">有界 vs 无界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%91%BD%E5%90%8D%E4%BA%8B%E4%BB%B6%E4%B8%8E%E9%A1%BA%E5%BA%8F%E7%AD%89%E5%BE%85"><span class="nav-text">3. 命名事件与顺序等待</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A3%B0%E6%98%8E%E4%B8%8E%E8%A7%A6%E5%8F%91"><span class="nav-text">声明与触发</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#triggered-%E5%B1%9E%E6%80%A7"><span class="nav-text">triggered 属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%A1%BA%E5%BA%8F%E7%AD%89%E5%BE%85"><span class="nav-text">顺序等待</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E7%AD%89%E5%BE%85%E8%80%85"><span class="nav-text">多等待者</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-2"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-2"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1%E5%AE%9E%E6%88%98"><span class="nav-text">4. 进程间通信实战</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85-1"><span class="nav-text">生产者消费者</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AF%B7%E6%B1%82%E5%93%8D%E5%BA%94"><span class="nav-text">请求响应</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B9%BF%E6%92%AD%E5%90%8C%E6%AD%A5"><span class="nav-text">广播同步</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%89%E5%9E%8B%E8%A1%A8"><span class="nav-text">选型表</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-3"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-3"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%94%A8%E6%B3%95"><span class="nav-text">1. 语法与用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-semaphore%EF%BC%9A%E8%AE%B8%E5%8F%AF%E8%AE%A1%E6%95%B0"><span class="nav-text">1.1 semaphore：许可计数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-mailbox%EF%BC%9A%E5%B8%A6%E7%BC%93%E5%86%B2%E7%9A%84%E6%95%B0%E6%8D%AE%E9%80%9A%E9%81%93"><span class="nav-text">1.2 mailbox：带缓冲的数据通道</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-event%EF%BC%9A%E5%B9%BF%E6%92%AD%E9%80%9A%E7%9F%A5"><span class="nav-text">1.3 event：广播通知</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E9%80%89%E5%9E%8B"><span class="nav-text">1.4 选型</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%A4%BA%E4%BE%8B"><span class="nav-text">2. 示例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E4%BA%92%E6%96%A5%EF%BC%9A%E6%80%BB%E7%BA%BF%E9%94%81"><span class="nav-text">2.1 互斥：总线锁</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E8%B5%84%E6%BA%90%E6%B1%A0%EF%BC%9A%E9%99%90%E5%88%B6%E5%B9%B6%E5%8F%91%E6%95%B0"><span class="nav-text">2.2 资源池：限制并发数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E7%94%9F%E4%BA%A7%E8%80%85%E6%B6%88%E8%B4%B9%E8%80%85%EF%BC%9Amailbox-semaphore"><span class="nav-text">2.3 生产者消费者：mailbox + semaphore</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E8%AF%B7%E6%B1%82%E5%93%8D%E5%BA%94%EF%BC%9A%E5%8F%8C%E5%90%91-mailbox"><span class="nav-text">2.4 请求响应：双向 mailbox</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-%E5%B9%BF%E6%92%AD%EF%BC%9A%E9%98%B6%E6%AE%B5%E5%BC%80%E5%A7%8B"><span class="nav-text">2.5 广播：阶段开始</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-%E4%B8%A5%E6%A0%BC%E9%A1%BA%E5%BA%8F%EF%BC%9Await-order"><span class="nav-text">2.6 严格顺序：wait_order</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-7-%E9%9D%9E%E9%98%BB%E5%A1%9E%E5%B0%9D%E8%AF%95"><span class="nav-text">2.7 非阻塞尝试</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="nav-text">3. 异常情况</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-semaphore-%E8%AE%B8%E5%8F%AF%E6%B3%84%E6%BC%8F"><span class="nav-text">3.1 semaphore 许可泄漏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E4%B8%80%E6%AC%A1-get-%E8%B6%85%E8%BF%87%E6%80%BB%E8%AE%B8%E5%8F%AF"><span class="nav-text">3.2 一次 get 超过总许可</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E5%88%9D%E5%A7%8B%E8%AE%A1%E6%95%B0%E4%B8%BA-0-%E4%B8%94%E6%97%A0%E4%BA%BA-put"><span class="nav-text">3.3 初始计数为 0 且无人 put</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-mailbox-%E6%B2%A1%E6%9C%89-new"><span class="nav-text">3.4 mailbox 没有 new</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-%E6%97%A0%E7%95%8C-mailbox-%E5%86%85%E5%AD%98%E5%A2%9E%E9%95%BF"><span class="nav-text">3.5 无界 mailbox 内存增长</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-mailbox-%E4%BC%A0%E9%80%92%E5%8F%A5%E6%9F%84%E7%9A%84%E5%88%AB%E5%90%8D"><span class="nav-text">3.6 mailbox 传递句柄的别名</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-%E5%9C%A8%E5%90%8C%E4%B8%80%E4%B8%AA%E7%BA%BF%E7%A8%8B%E9%87%8C-get-%E5%92%8C-put"><span class="nav-text">3.7 在同一个线程里 get 和 put</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-8-%E8%AF%B7%E6%B1%82%E5%92%8C%E5%93%8D%E5%BA%94%E5%85%B1%E7%94%A8%E4%B8%80%E6%9D%A1-mailbox"><span class="nav-text">3.8 请求和响应共用一条 mailbox</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-9-event-%E8%A7%A6%E5%8F%91%E6%97%A9%E4%BA%8E%E7%AD%89%E5%BE%85"><span class="nav-text">3.9 event 触发早于等待</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-10-%E5%A4%9A%E4%B8%AA%E6%B6%88%E8%B4%B9%E8%80%85%E5%85%B1%E4%BA%AB-event"><span class="nav-text">3.10 多个消费者共享 event</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-11-wait-order-%E9%A1%BA%E5%BA%8F%E9%94%99%E8%AF%AF%E6%88%96%E4%BA%8B%E4%BB%B6%E7%BC%BA%E5%A4%B1"><span class="nav-text">3.11 wait_order 顺序错误或事件缺失</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-12-try-get-%E5%BF%99%E7%AD%89"><span class="nav-text">3.12 try_get 忙等</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-13-%E4%BF%A1%E5%8F%B7%E9%87%8F%E6%B2%A1%E6%9C%89%E6%89%80%E6%9C%89%E6%9D%83"><span class="nav-text">3.13 信号量没有所有权</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-14-%E4%BC%98%E5%85%88%E7%BA%A7%E5%8F%8D%E8%BD%AC"><span class="nav-text">3.14 优先级反转</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-15-mailbox-%E7%B1%BB%E5%9E%8B%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="nav-text">3.15 mailbox 类型不匹配</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B0%8F%E7%BB%93"><span class="nav-text">4. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -199,7 +199,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -252,7 +252,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog IPC：semaphore、mailbox、event 与通信模式 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理信号量详解、邮箱与生产者消费者、命名事件与顺序等待等内容，含代码示例与常见陷阱。">
+      <meta itemprop="description" content="讲清 semaphore 的许可、mailbox 的缓冲与 event 的广播语义，再给出互斥、生产者消费者、请求响应和阶段同步示例，最后列出许可泄漏、无界增长、事件错过与死锁等异常情况。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -293,18 +293,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.3k</span>
+      <span>2.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>5 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理信号量详解、邮箱与生产者消费者、命名事件与顺序等待等内容，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 semaphore 的许可、mailbox 的缓冲与 event 的广播语义，再给出互斥、生产者消费者、请求响应和阶段同步示例，最后列出许可泄漏、无界增长、事件错过与死锁等异常情况。</div>
         </div>
       </header>
 
@@ -312,119 +312,207 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖信号量详解、邮箱与生产者消费者、命名事件与顺序等待、进程间通信实战。</p>
+<p>进程间通信（IPC）要解决三类问题：互斥访问共享资源、在生产者与消费者之间传递数据、通知一组线程“阶段开始了&#x2F;结束了”。SystemVerilog 用 semaphore、mailbox、event 分别覆盖这三类需求。</p>
+<p>这三个原语都能让线程阻塞，但阻塞的含义不同：semaphore 等许可，mailbox 等数据，event 等通知。混用会把“等数据”写成“等一个永远不来的事件”。本文先讲语法，再看典型通信模式，最后列出死锁和竞态相关的异常。</p>
 <span id="more"></span>
 
-<h2 id="1-信号量详解"><a href="#1-信号量详解" class="headerlink" title="1. 信号量详解"></a>1. 信号量详解</h2><p>semaphore 是带计数的同步原语，用于限制同时访问某资源的线程数量。计数为 1 时是互斥锁，计数大于 1 时是资源池。</p>
-<h3 id="创建与基本操作"><a href="#创建与基本操作" class="headerlink" title="创建与基本操作"></a>创建与基本操作</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">semaphore lock = <span class="keyword">new</span>(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">task</span> critical();</span><br><span class="line">    lock<span class="variable">.get</span>();        <span class="comment">// 计数减 1，为 0 时阻塞</span></span><br><span class="line">    access_shared();</span><br><span class="line">    lock<span class="variable">.put</span>();        <span class="comment">// 计数加 1</span></span><br><span class="line"><span class="keyword">endtask</span></span><br></pre></td></tr></table></figure>
+<h2 id="1-语法与用法"><a href="#1-语法与用法" class="headerlink" title="1. 语法与用法"></a>1. 语法与用法</h2><h3 id="1-1-semaphore：许可计数"><a href="#1-1-semaphore：许可计数" class="headerlink" title="1.1 semaphore：许可计数"></a>1.1 semaphore：许可计数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">semaphore lock = <span class="keyword">new</span>(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">task</span> <span class="keyword">automatic</span> critical();</span><br><span class="line">    lock<span class="variable">.get</span>();         <span class="comment">// 计数减 1，为 0 时阻塞</span></span><br><span class="line">    access_shared();</span><br><span class="line">    lock<span class="variable">.put</span>();         <span class="comment">// 计数加 1</span></span><br><span class="line"><span class="keyword">endtask</span></span><br></pre></td></tr></table></figure>
 
-<h3 id="多键获取"><a href="#多键获取" class="headerlink" title="多键获取"></a>多键获取</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">semaphore pool = <span class="keyword">new</span>(<span class="number">8</span>);</span><br><span class="line"></span><br><span class="line">pool<span class="variable">.get</span>(<span class="number">3</span>);           <span class="comment">// 一次占用 3 个许可</span></span><br><span class="line"><span class="comment">// ...</span></span><br><span class="line">pool<span class="variable">.put</span>(<span class="number">3</span>);           <span class="comment">// 一次归还 3 个</span></span><br></pre></td></tr></table></figure>
-
-<p>适合“一个事务需要多个带宽单元”的场景。</p>
-<h3 id="非阻塞尝试"><a href="#非阻塞尝试" class="headerlink" title="非阻塞尝试"></a>非阻塞尝试</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (lock<span class="variable">.try_get</span>())</span><br><span class="line">    <span class="keyword">begin</span></span><br><span class="line">        access_shared();</span><br><span class="line">        lock<span class="variable">.put</span>();</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;resource busy, skip&quot;</span>);</span><br></pre></td></tr></table></figure>
-
-<p><code>try_get()</code> 不阻塞，立即返回是否成功。</p>
-<h3 id="线程池限流"><a href="#线程池限流" class="headerlink" title="线程池限流"></a>线程池限流</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">semaphore slots = <span class="keyword">new</span>(<span class="number">4</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">foreach</span> (jobs[i]) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">fork</span></span><br><span class="line">        <span class="keyword">automatic</span> <span class="keyword">int</span> id = i;</span><br><span class="line">        <span class="keyword">begin</span></span><br><span class="line">            slots<span class="variable">.get</span>();</span><br><span class="line">            run_job(id);</span><br><span class="line">            slots<span class="variable">.put</span>();</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">join_none</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"><span class="keyword">wait</span> <span class="keyword">fork</span>;</span><br></pre></td></tr></table></figure>
-
-<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li><code>get()</code> 后异常路径未 <code>put()</code>：许可泄漏，后续线程永久阻塞。</li>
-<li>用 semaphore 传数据：它只计数，不携带负载。</li>
-<li>初始计数设 0 且无人 <code>put()</code>：所有 <code>get()</code> 死等。</li>
-</ol>
-<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>semaphore 管“许可数量”。成对 get&#x2F;put、异常路径也归还，是使用它的铁律。</p>
-<h2 id="2-邮箱与生产者消费者"><a href="#2-邮箱与生产者消费者" class="headerlink" title="2. 邮箱与生产者消费者"></a>2. 邮箱与生产者消费者</h2><p>mailbox 是线程间传递数据的 FIFO。它把生产者与消费者解耦，是 driver 与 sequencer、monitor 与 scoreboard 之间的常用通道。</p>
-<h3 id="创建"><a href="#创建" class="headerlink" title="创建"></a>创建</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(transaction) mbx = new()</span>;      <span class="comment">// 无界</span></span><br><span class="line">mailbox <span class="variable">#(transaction) bounded = new(16)</span>; <span class="comment">// 有界，最多 16 个</span></span><br></pre></td></tr></table></figure>
-
-<p>参数化类型让编译器检查放入的对象类型。</p>
-<h3 id="基本操作"><a href="#基本操作" class="headerlink" title="基本操作"></a>基本操作</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">transaction tr = <span class="keyword">new</span>();</span><br><span class="line"></span><br><span class="line">mbx<span class="variable">.put</span>(tr);        <span class="comment">// 放入，满时阻塞</span></span><br><span class="line">mbx<span class="variable">.get</span>(tr);        <span class="comment">// 取出，空时阻塞</span></span><br><span class="line">mbx<span class="variable">.peek</span>(tr);       <span class="comment">// 查看队首，不取出</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="非阻塞版本"><a href="#非阻塞版本" class="headerlink" title="非阻塞版本"></a>非阻塞版本</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (mbx<span class="variable">.try_get</span>(tr))</span><br><span class="line">    process(tr);</span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;no transaction available&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (!mbx<span class="variable">.try_put</span>(tr))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;mailbox full&quot;</span>);</span><br></pre></td></tr></table></figure>
-
-<p><code>try_get</code> &#x2F; <code>try_put</code> 立即返回成功与否，适合轮询或非阻塞调度。</p>
-<h3 id="生产者消费者"><a href="#生产者消费者" class="headerlink" title="生产者消费者"></a>生产者消费者</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 生产者</span></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">    transaction tr = <span class="keyword">new</span>();</span><br><span class="line">    <span class="keyword">assert</span>(tr<span class="variable">.randomize</span>());</span><br><span class="line">    mbx<span class="variable">.put</span>(tr);</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 消费者</span></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">    transaction tr;</span><br><span class="line">    mbx<span class="variable">.get</span>(tr);</span><br><span class="line">    drive(tr);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="有界-vs-无界"><a href="#有界-vs-无界" class="headerlink" title="有界 vs 无界"></a>有界 vs 无界</h3><table>
+<p>常用方法：</p>
+<table>
 <thead>
 <tr>
-<th>类型</th>
+<th>方法</th>
 <th>行为</th>
-<th>适用</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>无界</td>
-<td>放入不阻塞</td>
-<td>速率匹配良好</td>
+<td><code>new(n)</code></td>
+<td>创建计数为 n 的信号量</td>
 </tr>
 <tr>
-<td>有界</td>
-<td>满时阻塞生产者</td>
-<td>背压控制</td>
+<td><code>get(n = 1)</code></td>
+<td>取 n 个许可，不足时阻塞</td>
+</tr>
+<tr>
+<td><code>put(n = 1)</code></td>
+<td>归还 n 个许可</td>
+</tr>
+<tr>
+<td><code>try_get(n = 1)</code></td>
+<td>非阻塞尝试，成功返回 1</td>
 </tr>
 </tbody></table>
-<p>有界 mailbox 能形成天然背压，防止生产过快导致内存膨胀。</p>
-<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>忘记 <code>new()</code>：空句柄访问报错。</li>
-<li>有界 mailbox 容量过小：频繁阻塞，仿真变慢。</li>
-<li>用 mailbox 传句柄后修改对象：消费者看到的是同一对象，需拷贝。</li>
-</ol>
-<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>mailbox 是“带缓冲的管道”。需要解耦用 mailbox，需要同步用 event，需要限流用 semaphore。</p>
-<h2 id="3-命名事件与顺序等待"><a href="#3-命名事件与顺序等待" class="headerlink" title="3. 命名事件与顺序等待"></a>3. 命名事件与顺序等待</h2><p>event 是最轻量的线程通知机制：没有数据、没有计数，只有“发生了”这一事实。它适合做阶段同步和握手信号。</p>
-<h3 id="声明与触发"><a href="#声明与触发" class="headerlink" title="声明与触发"></a>声明与触发</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">event</span> phase_done;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    do_phase();</span><br><span class="line">    -&gt; phase_done;      <span class="comment">// 触发</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    @(phase_done);      <span class="comment">// 等待一次触发</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;phase done&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<p>semaphore 没有所有者概念，任何线程都可以 <code>put()</code>。计数为 1 时是互斥锁，计数大于 1 时是资源池。</p>
+<h3 id="1-2-mailbox：带缓冲的数据通道"><a href="#1-2-mailbox：带缓冲的数据通道" class="headerlink" title="1.2 mailbox：带缓冲的数据通道"></a>1.2 mailbox：带缓冲的数据通道</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(transaction) mbx = new(8)</span>;</span><br><span class="line"></span><br><span class="line">mbx<span class="variable">.put</span>(tr);        <span class="comment">// 满时阻塞</span></span><br><span class="line">mbx<span class="variable">.get</span>(tr);        <span class="comment">// 空时阻塞</span></span><br></pre></td></tr></table></figure>
 
-<h3 id="triggered-属性"><a href="#triggered-属性" class="headerlink" title="triggered 属性"></a>triggered 属性</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">wait</span> (phase_done<span class="variable">.triggered</span>);</span><br></pre></td></tr></table></figure>
+<p>常用方法：</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>new()</code></td>
+<td>无界邮箱</td>
+</tr>
+<tr>
+<td><code>new(n)</code></td>
+<td>容量为 n 的有界邮箱</td>
+</tr>
+<tr>
+<td><code>put(x)</code></td>
+<td>放入，满时阻塞</td>
+</tr>
+<tr>
+<td><code>get(x)</code></td>
+<td>取出，空时阻塞</td>
+</tr>
+<tr>
+<td><code>peek(x)</code></td>
+<td>查看队首，不移除</td>
+</tr>
+<tr>
+<td><code>try_put(x)</code></td>
+<td>非阻塞放入，成功返回 1</td>
+</tr>
+<tr>
+<td><code>try_get(x)</code></td>
+<td>非阻塞取出，成功返回 1</td>
+</tr>
+<tr>
+<td><code>num()</code></td>
+<td>当前条目数</td>
+</tr>
+</tbody></table>
+<p>mailbox 是参数化类，<code>mailbox #(transaction)</code> 会在编译期检查放入&#x2F;取出的类型。它传递的是句柄，不会自动深拷贝对象。</p>
+<h3 id="1-3-event：广播通知"><a href="#1-3-event：广播通知" class="headerlink" title="1.3 event：广播通知"></a>1.3 event：广播通知</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">event</span> phase_done;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    do_phase();</span><br><span class="line">    -&gt; phase_done;</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    @(phase_done);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;phase done&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p><code>triggered</code> 在当前时间步内为真。与 <code>@</code> 的区别是：<code>wait</code> 不会错过已经发生的触发，适合“先触发后等待”的场景。</p>
-<h3 id="顺序等待"><a href="#顺序等待" class="headerlink" title="顺序等待"></a>顺序等待</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">event</span> e1, e2, e3;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">wait_order</span> (e1, e2, e3)</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;correct order&quot;</span>);</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;wrong order&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p><code>wait_order</code> 要求事件严格按给定顺序发生，常用于协议阶段检查。</p>
-<h3 id="多等待者"><a href="#多等待者" class="headerlink" title="多等待者"></a>多等待者</h3><p>一个 event 触发会唤醒<strong>所有</strong>等待它的线程。若只想唤醒一个，应使用 semaphore 或 mailbox。</p>
-<h3 id="常见误区-2"><a href="#常见误区-2" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>用 <code>@(e)</code> 等待已触发的事件：会错过，应改用 <code>wait(e.triggered)</code>。</li>
-<li>期望 event 携带数据：它没有负载。</li>
-<li>多个消费者共享一个 event：全部被唤醒，产生重复处理。</li>
-</ol>
-<h3 id="小结-2"><a href="#小结-2" class="headerlink" title="小结"></a>小结</h3><p>event 表达“某事发生”。单次通知用 <code>@</code>，可能错过用 <code>triggered</code>，顺序检查用 <code>wait_order</code>。</p>
-<h2 id="4-进程间通信实战"><a href="#4-进程间通信实战" class="headerlink" title="4. 进程间通信实战"></a>4. 进程间通信实战</h2><p>单独看每个 IPC 原语都很简单，真实平台却往往是组合使用。下面三个结构覆盖了验证环境中的大多数通信需求。</p>
-<h3 id="生产者消费者-1"><a href="#生产者消费者-1" class="headerlink" title="生产者消费者"></a>生产者消费者</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(transaction) mbx = new(16)</span>;</span><br><span class="line">semaphore inflight = <span class="keyword">new</span>(<span class="number">8</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 生产者</span></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">    transaction tr = <span class="keyword">new</span>();</span><br><span class="line">    <span class="keyword">assert</span>(tr<span class="variable">.randomize</span>());</span><br><span class="line">    inflight<span class="variable">.get</span>();</span><br><span class="line">    mbx<span class="variable">.put</span>(tr);</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 消费者</span></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">    transaction tr;</span><br><span class="line">    mbx<span class="variable">.get</span>(tr);</span><br><span class="line">    drive(tr);</span><br><span class="line">    inflight<span class="variable">.put</span>();</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>mailbox 缓冲数据，semaphore 限制在途事务数，二者组合形成完整背压。</p>
-<h3 id="请求响应"><a href="#请求响应" class="headerlink" title="请求响应"></a>请求响应</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(request)  req_mbx = new()</span>;</span><br><span class="line">mailbox <span class="variable">#(response) rsp_mbx = new()</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// requester</span></span><br><span class="line">req_mbx<span class="variable">.put</span>(req);</span><br><span class="line">rsp_mbx<span class="variable">.get</span>(rsp);</span><br><span class="line"></span><br><span class="line"><span class="comment">// responder</span></span><br><span class="line">req_mbx<span class="variable">.get</span>(req);</span><br><span class="line">rsp_mbx<span class="variable">.put</span>(handle(req));</span><br></pre></td></tr></table></figure>
-
-<p>两个方向的 mailbox 构成请求&#x2F;响应通道，天然支持多 outstanding。</p>
-<h3 id="广播同步"><a href="#广播同步" class="headerlink" title="广播同步"></a>广播同步</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">event</span> start;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 协调者</span></span><br><span class="line">-&gt; start;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 多个参与者</span></span><br><span class="line">@(start);</span><br><span class="line">run();</span><br></pre></td></tr></table></figure>
-
-<p>event 触发唤醒所有等待者，适合“全体同时开始”的场景。</p>
-<h3 id="选型表"><a href="#选型表" class="headerlink" title="选型表"></a>选型表</h3><table>
+<p>常用形式：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>-&gt; e</code></td>
+<td>触发事件</td>
+</tr>
+<tr>
+<td><code>@(e)</code></td>
+<td>等待下一次触发</td>
+</tr>
+<tr>
+<td><code>wait (e.triggered)</code></td>
+<td>当前时间步内是否已触发</td>
+</tr>
+<tr>
+<td><code>wait_order (e1, e2, e3)</code></td>
+<td>要求按顺序触发</td>
+</tr>
+</tbody></table>
+<p>event 没有数据、没有缓冲、没有计数。一次触发会唤醒所有等待者，是广播语义。</p>
+<h3 id="1-4-选型"><a href="#1-4-选型" class="headerlink" title="1.4 选型"></a>1.4 选型</h3><table>
 <thead>
 <tr>
 <th>需求</th>
-<th>组合</th>
+<th>原语</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>数据流 + 背压</td>
-<td>mailbox + semaphore</td>
+<td>互斥访问一个资源</td>
+<td><code>semaphore(1)</code></td>
 </tr>
 <tr>
-<td>请求&#x2F;响应</td>
-<td>双向 mailbox</td>
+<td>限制同时运行 N 个任务</td>
+<td><code>semaphore(N)</code></td>
 </tr>
 <tr>
-<td>全体同步</td>
-<td>event</td>
+<td>传递事务&#x2F;数据</td>
+<td><code>mailbox #(T)</code></td>
 </tr>
 <tr>
-<td>单资源互斥</td>
-<td>semaphore(1)</td>
+<td>生产过快时形成背压</td>
+<td>有界 <code>mailbox</code></td>
+</tr>
+<tr>
+<td>广播“开始&#x2F;结束”</td>
+<td><code>event</code></td>
+</tr>
+<tr>
+<td>严格阶段顺序</td>
+<td><code>event</code> + <code>wait_order</code></td>
 </tr>
 </tbody></table>
-<h3 id="常见误区-3"><a href="#常见误区-3" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>用 event 传事务：数据会丢。</li>
-<li>mailbox 无界且生产过快：内存持续增长。</li>
-<li>请求响应共用一条 mailbox：响应被请求者自己取走。</li>
-</ol>
-<h3 id="小结-3"><a href="#小结-3" class="headerlink" title="小结"></a>小结</h3><p>IPC 的本质是“数据、许可、通知”三件事。先拆清需求，再选原语组合，平台结构会清晰很多。</p>
+<h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-互斥：总线锁"><a href="#2-1-互斥：总线锁" class="headerlink" title="2.1 互斥：总线锁"></a>2.1 互斥：总线锁</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">semaphore bus_lock = <span class="keyword">new</span>(<span class="number">1</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">task</span> <span class="keyword">automatic</span> access_bus(<span class="keyword">input</span> <span class="keyword">int</span> id);</span><br><span class="line">    bus_lock<span class="variable">.get</span>();</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;[%0t] master %0d enters&quot;</span>, <span class="built_in">$time</span>, id);</span><br><span class="line">    <span class="keyword">repeat</span> (<span class="number">3</span>) @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    bus_lock<span class="variable">.put</span>();</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;[%0t] master %0d leaves&quot;</span>, <span class="built_in">$time</span>, id);</span><br><span class="line"><span class="keyword">endtask</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">fork</span></span><br><span class="line">        access_bus(<span class="number">0</span>);</span><br><span class="line">        access_bus(<span class="number">1</span>);</span><br><span class="line">    <span class="keyword">join</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>同一时刻只有一个 master 进入临界区。<code>get()</code> 与 <code>put()</code> 成对出现，任何提前返回都要归还许可。</p>
+<h3 id="2-2-资源池：限制并发数"><a href="#2-2-资源池：限制并发数" class="headerlink" title="2.2 资源池：限制并发数"></a>2.2 资源池：限制并发数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line">semaphore slots = <span class="keyword">new</span>(<span class="number">4</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">16</span>; i++) <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">fork</span></span><br><span class="line">            <span class="keyword">automatic</span> <span class="keyword">int</span> id = i;</span><br><span class="line">            <span class="keyword">begin</span></span><br><span class="line">                slots<span class="variable">.get</span>();</span><br><span class="line">                run_job(id);</span><br><span class="line">                slots<span class="variable">.put</span>();</span><br><span class="line">            <span class="keyword">end</span></span><br><span class="line">        <span class="keyword">join_none</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">wait</span> <span class="keyword">fork</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>一次最多 4 个 <code>run_job</code> 在运行。其余线程阻塞在 <code>get()</code>，不会同时占用仿真器资源。</p>
+<h3 id="2-3-生产者消费者：mailbox-semaphore"><a href="#2-3-生产者消费者：mailbox-semaphore" class="headerlink" title="2.3 生产者消费者：mailbox + semaphore"></a>2.3 生产者消费者：mailbox + semaphore</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(transaction) mbx = new(16)</span>;</span><br><span class="line">semaphore inflight = <span class="keyword">new</span>(<span class="number">8</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 生产者</span></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">        transaction tr = <span class="keyword">new</span>();</span><br><span class="line">        <span class="keyword">assert</span>(tr<span class="variable">.randomize</span>());</span><br><span class="line"></span><br><span class="line">        inflight<span class="variable">.get</span>();       <span class="comment">// 限制在途事务数</span></span><br><span class="line">        mbx<span class="variable">.put</span>(tr);          <span class="comment">// 有界队列形成背压</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 消费者</span></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">        transaction tr;</span><br><span class="line">        mbx<span class="variable">.get</span>(tr);</span><br><span class="line">        drive(tr);</span><br><span class="line">        inflight<span class="variable">.put</span>();</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>mailbox 缓冲数据，semaphore 限制“已发出但未完成”的事务数。两层限制可以同时控制内存和总线 outstanding。</p>
+<h3 id="2-4-请求响应：双向-mailbox"><a href="#2-4-请求响应：双向-mailbox" class="headerlink" title="2.4 请求响应：双向 mailbox"></a>2.4 请求响应：双向 mailbox</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(request)  req_mbx = new()</span>;</span><br><span class="line">mailbox <span class="variable">#(response) rsp_mbx = new()</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// requester</span></span><br><span class="line"><span class="keyword">task</span> <span class="keyword">automatic</span> send_req(<span class="keyword">input</span> request req);</span><br><span class="line">    response rsp;</span><br><span class="line">    req_mbx<span class="variable">.put</span>(req);</span><br><span class="line">    rsp_mbx<span class="variable">.get</span>(rsp);</span><br><span class="line"><span class="keyword">endtask</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// responder</span></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">        request  req;</span><br><span class="line">        response rsp;</span><br><span class="line"></span><br><span class="line">        req_mbx<span class="variable">.get</span>(req);</span><br><span class="line">        rsp = handle(req);</span><br><span class="line">        rsp_mbx<span class="variable">.put</span>(rsp);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>两个方向的 mailbox 构成请求&#x2F;响应通道。多个 requester 共享同一条响应 mailbox 时，响应可能被错误的线程取走；需要按 ID 分发，或为每个 requester 建独立通道。</p>
+<h3 id="2-5-广播：阶段开始"><a href="#2-5-广播：阶段开始" class="headerlink" title="2.5 广播：阶段开始"></a>2.5 广播：阶段开始</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">event</span> start;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">repeat</span> (<span class="number">10</span>) @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    -&gt; start;</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    @(start);</span><br><span class="line">    run_master();</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    @(start);</span><br><span class="line">    run_monitor();</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>一次 <code>-&gt; start</code> 唤醒所有等待者，适合“全体同时开始”。如果只需要唤醒一个线程，用 mailbox 或 semaphore。</p>
+<h3 id="2-6-严格顺序：wait-order"><a href="#2-6-严格顺序：wait-order" class="headerlink" title="2.6 严格顺序：wait_order"></a>2.6 严格顺序：wait_order</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">event</span> e1, e2, e3;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">wait_order</span> (e1, e2, e3)</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;phases in order&quot;</span>);</span><br><span class="line">    <span class="keyword">else</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;phase order violation&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>wait_order</code> 适合检查复位、配置、启动等阶段是否按顺序发生。它只检查事件顺序，不检查时间间隔。</p>
+<h3 id="2-7-非阻塞尝试"><a href="#2-7-非阻塞尝试" class="headerlink" title="2.7 非阻塞尝试"></a>2.7 非阻塞尝试</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (bus_lock<span class="variable">.try_get</span>()) <span class="keyword">begin</span></span><br><span class="line">    access_shared();</span><br><span class="line">    bus_lock<span class="variable">.put</span>();</span><br><span class="line"><span class="keyword">end</span> <span class="keyword">else</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;bus busy&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>try_get()</code> 适合“拿不到就做别的事”。不要在零延时循环里反复尝试，否则会占满仿真时间步。</p>
+<h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-semaphore-许可泄漏"><a href="#3-1-semaphore-许可泄漏" class="headerlink" title="3.1 semaphore 许可泄漏"></a>3.1 semaphore 许可泄漏</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">lock<span class="variable">.get</span>();</span><br><span class="line"><span class="keyword">if</span> (error)</span><br><span class="line">    <span class="keyword">return</span>;        <span class="comment">// 没有 put()</span></span><br><span class="line">lock<span class="variable">.put</span>();</span><br></pre></td></tr></table></figure>
+
+<p>提前返回、异常分支、<code>disable</code> 都可能跳过 <code>put()</code>，导致许可永久减少，后续线程全部阻塞。把 <code>get/put</code> 放在统一的收尾路径中。</p>
+<h3 id="3-2-一次-get-超过总许可"><a href="#3-2-一次-get-超过总许可" class="headerlink" title="3.2 一次 get 超过总许可"></a>3.2 一次 get 超过总许可</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">semaphore s = <span class="keyword">new</span>(<span class="number">2</span>);</span><br><span class="line">s<span class="variable">.get</span>(<span class="number">3</span>);          <span class="comment">// 永远等不到</span></span><br></pre></td></tr></table></figure>
+
+<p><code>get(n)</code> 要求当前计数至少为 n。初始计数、每次获取量、最大并发数要一起设计。</p>
+<h3 id="3-3-初始计数为-0-且无人-put"><a href="#3-3-初始计数为-0-且无人-put" class="headerlink" title="3.3 初始计数为 0 且无人 put"></a>3.3 初始计数为 0 且无人 put</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">semaphore gate = <span class="keyword">new</span>(<span class="number">0</span>);</span><br><span class="line">gate<span class="variable">.get</span>();        <span class="comment">// 死等</span></span><br></pre></td></tr></table></figure>
+
+<p>计数为 0 的信号量必须由另一个线程先 <code>put()</code>。这种“门闩”用法要保证发放许可的线程一定会运行。</p>
+<h3 id="3-4-mailbox-没有-new"><a href="#3-4-mailbox-没有-new" class="headerlink" title="3.4 mailbox 没有 new"></a>3.4 mailbox 没有 new</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(transaction)</span> mbx;</span><br><span class="line">mbx<span class="variable">.put</span>(tr);       <span class="comment">// 空句柄</span></span><br></pre></td></tr></table></figure>
+
+<p>mailbox 是类，必须 <code>new()</code>。作为类成员时，在构造函数或 <code>build()</code> 中创建。</p>
+<h3 id="3-5-无界-mailbox-内存增长"><a href="#3-5-无界-mailbox-内存增长" class="headerlink" title="3.5 无界 mailbox 内存增长"></a>3.5 无界 mailbox 内存增长</h3><p>生产者的 <code>put()</code> 永不阻塞，消费者跟不上时队列会持续增长。长回归中可能耗尽内存。需要背压时用有界 mailbox，或加 semaphore 限制在途数量。</p>
+<h3 id="3-6-mailbox-传递句柄的别名"><a href="#3-6-mailbox-传递句柄的别名" class="headerlink" title="3.6 mailbox 传递句柄的别名"></a>3.6 mailbox 传递句柄的别名</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">mbx<span class="variable">.put</span>(tr);</span><br><span class="line">tr<span class="variable">.addr</span> = <span class="number">32&#x27;hDEAD_BEEF</span>;   <span class="comment">// 消费者看到的是修改后的对象</span></span><br></pre></td></tr></table></figure>
+
+<p>mailbox 不深拷贝。放入后还要修改对象时，先 <code>copy()</code>，或约定“放入即移交所有权”。</p>
+<h3 id="3-7-在同一个线程里-get-和-put"><a href="#3-7-在同一个线程里-get-和-put" class="headerlink" title="3.7 在同一个线程里 get 和 put"></a>3.7 在同一个线程里 get 和 put</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">mbx<span class="variable">.get</span>(tr);     <span class="comment">// 空时阻塞</span></span><br><span class="line">mbx<span class="variable">.put</span>(tr);     <span class="comment">// 永远执行不到</span></span><br></pre></td></tr></table></figure>
+
+<p>阻塞是线程级的。生产者和消费者必须在不同线程中，否则空邮箱会把唯一线程挂死。</p>
+<h3 id="3-8-请求和响应共用一条-mailbox"><a href="#3-8-请求和响应共用一条-mailbox" class="headerlink" title="3.8 请求和响应共用一条 mailbox"></a>3.8 请求和响应共用一条 mailbox</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(item) mbx = new()</span>;</span><br></pre></td></tr></table></figure>
+
+<p>requester 放入请求后，可能自己取到自己的请求；response 也可能被错误的 requester 取走。请求和响应使用两条独立 mailbox，或按 ID 分发。</p>
+<h3 id="3-9-event-触发早于等待"><a href="#3-9-event-触发早于等待" class="headerlink" title="3.9 event 触发早于等待"></a>3.9 event 触发早于等待</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">-&gt; done;</span><br><span class="line">@(done);          <span class="comment">// 错过这次触发</span></span><br></pre></td></tr></table></figure>
+
+<p><code>@(e)</code> 没有记忆。触发可能先发生时，用 <code>wait (e.triggered)</code>；但 <code>triggered</code> 只在当前时间步有效。</p>
+<h3 id="3-10-多个消费者共享-event"><a href="#3-10-多个消费者共享-event" class="headerlink" title="3.10 多个消费者共享 event"></a>3.10 多个消费者共享 event</h3><p>event 是广播，一次触发会唤醒所有等待者。若只想让一个消费者处理，使用 mailbox 或 semaphore。</p>
+<h3 id="3-11-wait-order-顺序错误或事件缺失"><a href="#3-11-wait-order-顺序错误或事件缺失" class="headerlink" title="3.11 wait_order 顺序错误或事件缺失"></a>3.11 wait_order 顺序错误或事件缺失</h3><p><code>wait_order</code> 在顺序错误时执行 <code>else</code>，但某个事件永远不出现时会一直阻塞。配合超时或看门狗使用。</p>
+<h3 id="3-12-try-get-忙等"><a href="#3-12-try-get-忙等" class="headerlink" title="3.12 try_get 忙等"></a>3.12 try_get 忙等</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (!mbx<span class="variable">.try_get</span>(tr)) <span class="keyword">begin</span></span><br><span class="line">    <span class="comment">// 没有延时</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>零延时忙等会让仿真停在同一个时间步，其他线程没有机会推进。加 <code>@(posedge clk)</code> 或 <code>#1</code>，或改用阻塞 <code>get()</code>。</p>
+<h3 id="3-13-信号量没有所有权"><a href="#3-13-信号量没有所有权" class="headerlink" title="3.13 信号量没有所有权"></a>3.13 信号量没有所有权</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">lock<span class="variable">.get</span>();</span><br><span class="line"><span class="comment">// 另一个线程</span></span><br><span class="line">lock<span class="variable">.put</span>();       <span class="comment">// 合法，但语义混乱</span></span><br></pre></td></tr></table></figure>
+
+<p>semaphore 不记录谁持有许可。任何线程都能 <code>put()</code>，错误归还会让互斥失效。把 <code>get/put</code> 封装在同一个任务或类中，限制调用范围。</p>
+<h3 id="3-14-优先级反转"><a href="#3-14-优先级反转" class="headerlink" title="3.14 优先级反转"></a>3.14 优先级反转</h3><p>高优先级线程等待低优先级线程持有的锁，而低优先级线程又被其他线程抢占，可能长时间得不到许可。实时性要求高的场景要设计锁的粒度和等待策略，不能只靠 semaphore 的默认调度。</p>
+<h3 id="3-15-mailbox-类型不匹配"><a href="#3-15-mailbox-类型不匹配" class="headerlink" title="3.15 mailbox 类型不匹配"></a>3.15 mailbox 类型不匹配</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">mailbox <span class="variable">#(request) req_mbx = new()</span>;</span><br><span class="line">req_mbx<span class="variable">.put</span>(rsp);     <span class="comment">// 编译期类型错误</span></span><br></pre></td></tr></table></figure>
+
+<p>参数化 mailbox 会在编译期检查类型。不要用无参数 <code>mailbox</code> 绕过检查，否则运行期可能取到错误类型。</p>
+<h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>IPC 可以按“数据、许可、通知”三件事拆分：</p>
+<ul>
+<li><strong>数据</strong>：mailbox，负责缓冲和传递；有界 mailbox 提供背压。</li>
+<li><strong>许可</strong>：semaphore，负责互斥和并发上限；get&#x2F;put 必须成对。</li>
+<li><strong>通知</strong>：event，负责广播；没有数据和缓冲，可能错过。</li>
+</ul>
+<p>先拆清需求，再选原语。需要组合时，让 mailbox 管数据流、semaphore 管在途数量、event 管阶段广播，平台结构会清晰很多。</p>
 
     </div>
 
@@ -508,13 +596,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

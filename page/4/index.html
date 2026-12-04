@@ -191,7 +191,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -277,18 +277,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>939</span>
+      <span>2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>3 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理运行时确定长度的数组、稀疏键值存储与参考模型，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清动态数组的 new、拷贝、扩容与关联数组的 exists、遍历语法，再给出 payload、稀疏内存参考模型和 scoreboard 示例，最后说明未分配、浅拷贝、遍历顺序与不可综合等异常情况。</div>
         </div>
       </header>
 
@@ -296,7 +296,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖运行时确定长度的数组、稀疏键值存储与参考模型。</p>
+          <p>动态数组解决“运行时才知道长度”的问题，关联数组解决“地址空间很大、实际只访问少数键”的问题。两者都属于 unpacked 数组，不能综合成硬件，但在 testbench、参考模型和 scoreboard 里非常常用。</p>
+<p>本文先讲声明、分配、访问和遍历的语法，再给 payload、稀疏内存和 scoreboard 三个例子，最后集中列出未分配、拷贝语义、遍历顺序等异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/26/systemverilog-dynamic-associative-arrays/#more" rel="contents">
@@ -378,18 +379,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>930</span>
+      <span>1.4k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>3 分钟</span>
+      <span>5 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">系统讲解 queue 的声明、有界队列、push/pop/insert/delete 方法、定位与归约方法，以及用队列搭建 FIFO、事务缓冲的实战写法。</div>
+            <div class="post-description">讲清 queue 的声明、有界容量、push/pop/insert/delete 与定位归约方法，再给出 FIFO 封装、事务缓冲和 scoreboard 示例，最后列出空队列、索引错位与依赖溢出行为等异常情况。</div>
         </div>
       </header>
 
@@ -397,7 +398,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>queue</code> 是长度可变的数组，支持在两端高效增删，是验证平台里最常用的数据结构：事务缓冲、记分板期望队列、driver 待发队列几乎都用它。本文把队列的方法和典型用法一次讲清。</p>
+          <p><code>queue</code> 是长度可变的数组，支持在两端高效增删，是验证平台里最常用的数据结构：事务缓冲、记分板期望队列、driver 待发队列几乎都用它。</p>
+<p>本文先讲声明、两端操作、容量和数组方法的语法，再给 FIFO 封装和事务缓冲的例子，最后集中列出空队列、索引和容量方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/24/systemverilog-queue/#more" rel="contents">
@@ -479,18 +481,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.8k</span>
+      <span>2.5k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>7 分钟</span>
+      <span>9 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">系统讲解 packed/unpacked 数组的声明与位布局、多维数组、$size/$left/$bits 查询函数，以及 find、sort、unique、sum 等内建方法。</div>
+            <div class="post-description">讲清 packed 与 unpacked 维度的位置、位布局、赋值规则、查询函数和 find/sort/unique/sum 等内建方法，再给出端口、scoreboard 与字段筛选示例，最后列出位选、空结果和遍历删除等异常情况。</div>
         </div>
       </header>
 
@@ -498,7 +500,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>SystemVerilog 的数组有两个容易混淆的维度：写在变量名左边的 packed 维度，和写在右边的 unpacked 维度。两者的存储、赋值和可操作方法完全不同。本文把声明、布局、查询函数和数组方法放在一篇里讲清。</p>
+          <p>SystemVerilog 的数组有两个容易混淆的维度：写在变量名左边的 packed 维度，和写在右边的 unpacked 维度。前者是连续位向量，可以整体赋值和位选；后者是独立元素的集合，只能逐元素访问。内建方法也只作用于 unpacked 数组、动态数组和队列。</p>
+<p>本文先讲两种维度的语法和数组方法，再给端口、scoreboard 和字段筛选的例子，最后集中列出维度、位选和空结果方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/16/systemverilog-arrays/#more" rel="contents">
@@ -580,18 +583,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.3k</span>
+      <span>1.8k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>5 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">系统讲解 packed/unpacked struct、整体赋值与位布局，packed/unpacked/tagged union 的共享存储语义，以及可综合写法与常见陷阱。</div>
+            <div class="post-description">讲清 packed/unpacked struct 的声明、位布局与赋值，packed/unpacked/tagged union 的共享存储语义，再给出端口打包与多格式载荷示例，最后列出位序、位宽和读错成员等异常情况。</div>
         </div>
       </header>
 
@@ -599,7 +602,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>struct</code> 把多个字段组织成一个类型，<code>union</code> 让多个成员共享同一块存储。两者都能减少端口与变量数量，但语义完全不同：struct 是“字段并列”，union 是“同一份比特的多种解释”。本文把声明、赋值、位布局、可综合边界一次讲清。</p>
+          <p><code>struct</code> 把多个字段组织成一个类型，<code>union</code> 让多个成员共享同一块存储。两者都能减少端口与变量数量，但语义完全不同：struct 是“字段并列”，union 是“同一份比特的多种解释”。</p>
+<p>本文先讲两种布局的语法和赋值规则，再给端口打包与多格式载荷的例子，最后集中列出位序、位宽和读错成员方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/11/systemverilog-struct-union/#more" rel="contents">
@@ -681,18 +685,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.2k</span>
+      <span>1.6k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>4 分钟</span>
+      <span>6 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">系统讲解 enum 的声明与编码、类型安全、first/last/next/prev/num/name 等内建方法、遍历写法与三段式状态机建模。</div>
+            <div class="post-description">讲清 enum 的声明与编码、类型安全与转换、first/last/next/prev/num/name 等内建方法，再给出遍历、三段式状态机和随机约束示例，最后列出算术运算、复位越界与 name() 不可综合等异常情况。</div>
         </div>
       </header>
 
@@ -700,7 +704,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>enum</code> 用一组命名常量表示有限集合。它的价值不只是“好看”：类型检查能阻止非法赋值，内建方法能遍历与打印，波形也能直接显示状态名。本文把 enum 的语法、方法和状态机写法一次讲透。</p>
+          <p><code>enum</code> 用一组命名常量表示有限集合。它的价值不只是“好看”：类型检查能阻止非法赋值，内建方法能遍历与打印，波形也能直接显示状态名。</p>
+<p>本文先讲声明、编码、类型转换和内建方法的语法，再给遍历、状态机和随机约束的例子，最后集中列出枚举相关的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/09/systemverilog-enum/#more" rel="contents">
@@ -782,18 +787,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1k</span>
+      <span>1.5k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>4 分钟</span>
+      <span>5 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">系统讲解 string 的声明、索引、比较，len/getc/putc/substr/toupper/tolower 等内建方法，atoi/itoa 系列转换与 $sformatf/$sscanf 格式化。</div>
+            <div class="post-description">讲清 string 的声明、索引、比较，len/getc/putc/substr/toupper/tolower 等内建方法，atoi/itoa 系列转换与 $sformatf/$sscanf 格式化，再给出日志、文件名和命令行参数示例，最后列出字节长度、端点越界与忽略返回值等异常情况。</div>
         </div>
       </header>
 
@@ -801,7 +806,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p><code>string</code> 是 SystemVerilog 中的动态字符串类型，长度在运行时确定，按字节存储。它常用于日志、文件名、命令行参数和 scoreboard 的错误信息。本文把常用方法、类型转换和格式化一次列全。</p>
+          <p><code>string</code> 是 SystemVerilog 中的动态字符串类型，长度在运行时确定，按字节存储。它常用于日志、文件名、命令行参数和 scoreboard 的错误信息。</p>
+<p>本文先讲索引、比较、内建方法和格式化的语法，再给日志、文件名和 plusargs 的例子，最后集中列出长度、端点和返回值方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/07/systemverilog-strings/#more" rel="contents">
@@ -883,18 +889,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.3k</span>
+      <span>2.8k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>12 分钟</span>
+      <span>10 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理四态、两态与强类型、bit、byte、int 与整数类型详解、它到底替代了 reg 还是 wire等内容，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清四态与二态、变量与 net、logic 的单驱动规则、整数位宽与符号性，以及 typedef 的别名语义，再给出 RTL、TB 和 package 示例，最后列出 X/Z 丢失、符号扩展、多驱动与 typedef 误用等异常情况。</div>
         </div>
       </header>
 
@@ -902,7 +908,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖四态、两态与强类型、bit、byte、int 与整数类型详解、它到底替代了 reg 还是 wire、建立可维护的类型体系。</p>
+          <p>SystemVerilog 在 Verilog 的 <code>wire</code>&#x2F;<code>reg</code> 之上扩充了一套更严格的类型系统。理解它不需要背关键字，只需要回答三个问题：这个类型能表示哪些值？它是变量还是 net？它能不能综合？</p>
+<p>其中 <code>logic</code> 和 <code>typedef</code> 最容易被误解：<code>logic</code> 不是“万能 wire”，<code>typedef</code> 也不是“创建新类型”。本文先讲类型语法，再给 RTL、TB 和 package 的例子，最后集中列出 X&#x2F;Z、符号扩展、多驱动和 typedef 相关的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/03/01/systemverilog-data-types/#more" rel="contents">
@@ -1366,13 +1373,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理自检查平台、TB 与 RTL 的时序边界、程序块与验证域，含代码示例与常见陷阱。">
+    <meta name="description" content="讲清错误计数、结束判定、clocking block 时序边界与 program block 的调度语义，再给出 checker、driver&#x2F;monitor 和收尾示例，最后列出只打印不失败、提前结束、竞争与空测试等异常情况。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog 自检查平台：program block、时序边界与结束判定">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-self-checking-tb/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理自检查平台、TB 与 RTL 的时序边界、程序块与验证域，含代码示例与常见陷阱。">
+<meta property="og:description" content="讲清错误计数、结束判定、clocking block 时序边界与 program block 的调度语义，再给出 checker、driver&#x2F;monitor 和收尾示例，最后列出只打印不失败、提前结束、竞争与空测试等异常情况。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-04-01T19:50:00.000Z">
 <meta property="article:modified_time" content="2022-04-01T19:50:00.000Z">
@@ -172,7 +172,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%87%AA%E6%A3%80%E6%9F%A5%E5%B9%B3%E5%8F%B0"><span class="nav-text">1. 自检查平台</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E8%A6%81%E7%B4%A0"><span class="nav-text">三要素</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%94%99%E8%AF%AF%E8%AE%A1%E6%95%B0"><span class="nav-text">错误计数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%B5%8B%E8%AF%95%E7%BB%93%E6%9D%9F%E5%88%A4%E5%AE%9A"><span class="nav-text">测试结束判定</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%96%AD%E8%A8%80%E4%B8%8E%E8%87%AA%E6%A3%80%E6%9F%A5%E7%9A%84%E5%85%B3%E7%B3%BB"><span class="nav-text">断言与自检查的关系</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-TB-%E4%B8%8E-RTL-%E7%9A%84%E6%97%B6%E5%BA%8F%E8%BE%B9%E7%95%8C"><span class="nav-text">2. TB 与 RTL 的时序边界</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%BB%84%E9%87%91%E5%8E%9F%E5%88%99"><span class="nav-text">黄金原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%A8-clocking-block-%E5%9B%BA%E5%8C%96%E8%BE%B9%E7%95%8C"><span class="nav-text">用 clocking block 固化边界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#driver-%E7%9A%84%E5%86%99%E6%B3%95"><span class="nav-text">driver 的写法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#monitor-%E7%9A%84%E5%86%99%E6%B3%95"><span class="nav-text">monitor 的写法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E7%AB%9E%E4%BA%89%E6%9D%A5%E6%BA%90"><span class="nav-text">常见竞争来源</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BC%82%E6%AD%A5%E6%8E%A5%E5%8F%A3"><span class="nav-text">异步接口</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E7%A8%8B%E5%BA%8F%E5%9D%97%E4%B8%8E%E9%AA%8C%E8%AF%81%E5%9F%9F"><span class="nav-text">3. 程序块与验证域</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84"><span class="nav-text">基本结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8E-module-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="nav-text">与 module 的区别</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9A%90%E5%BC%8F%E9%87%87%E6%A0%B7"><span class="nav-text">隐式采样</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%8E%B0%E4%BB%A3%E5%AE%9E%E8%B7%B5%E4%B8%AD%E7%9A%84%E5%8F%96%E8%88%8D"><span class="nav-text">现代实践中的取舍</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-2"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%94%A8%E6%B3%95"><span class="nav-text">1. 语法与用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E8%87%AA%E6%A3%80%E6%9F%A5%E7%9A%84%E4%B8%89%E8%A6%81%E7%B4%A0"><span class="nav-text">1.1 自检查的三要素</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E9%94%99%E8%AF%AF%E8%AE%A1%E6%95%B0"><span class="nav-text">1.2 错误计数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E7%BB%93%E6%9D%9F%E5%88%A4%E5%AE%9A"><span class="nav-text">1.3 结束判定</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E6%96%AD%E8%A8%80%E4%B8%8E-scoreboard-%E7%9A%84%E5%88%86%E5%B7%A5"><span class="nav-text">1.4 断言与 scoreboard 的分工</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E6%97%B6%E5%BA%8F%E8%BE%B9%E7%95%8C%EF%BC%9A%E9%A9%B1%E5%8A%A8%E5%9C%A8%E6%B2%BF%E5%90%8E%EF%BC%8C%E9%87%87%E6%A0%B7%E5%9C%A8%E6%B2%BF%E5%89%8D"><span class="nav-text">1.5 时序边界：驱动在沿后，采样在沿前</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-program-block"><span class="nav-text">1.6 program block</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%A4%BA%E4%BE%8B"><span class="nav-text">2. 示例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-checker-%E4%B8%8E%E7%BB%93%E6%9D%9F%E6%8A%A5%E5%91%8A"><span class="nav-text">2.1 checker 与结束报告</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E5%B8%A6-drain-%E7%9A%84%E6%B5%8B%E8%AF%95%E6%94%B6%E5%B0%BE"><span class="nav-text">2.2 带 drain 的测试收尾</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-driver-%E4%B8%8E-monitor-%E7%9A%84%E6%97%B6%E5%BA%8F"><span class="nav-text">2.3 driver 与 monitor 的时序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E6%96%AD%E8%A8%80%E5%A4%B1%E8%B4%A5%E8%AE%A1%E5%85%A5%E7%BB%9F%E4%B8%80%E9%94%99%E8%AF%AF"><span class="nav-text">2.4 断言失败计入统一错误</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-program-block-%E4%B8%AD%E7%9A%84%E6%B5%8B%E8%AF%95"><span class="nav-text">2.5 program block 中的测试</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-%E5%B8%A6%E7%9C%8B%E9%97%A8%E7%8B%97%E7%9A%84%E6%94%B6%E5%B0%BE"><span class="nav-text">2.6 带看门狗的收尾</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="nav-text">3. 异常情况</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E7%94%A8-display-%E6%8A%A5%E9%94%99"><span class="nav-text">3.1 用 $display 报错</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E6%BF%80%E5%8A%B1%E7%BB%93%E6%9D%9F%E7%AB%8B%E5%8D%B3-finish"><span class="nav-text">3.2 激励结束立即 $finish</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E7%AD%89%E5%BE%85%E6%9D%A1%E4%BB%B6%E6%B0%B8%E8%BF%9C%E4%B8%8D%E6%88%90%E7%AB%8B"><span class="nav-text">3.3 等待条件永远不成立</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-%E6%9D%A1%E4%BB%B6%E4%B8%AD%E7%9A%84-X-%E8%A2%AB%E5%BD%93%E6%88%90%E5%81%87"><span class="nav-text">3.4 条件中的 X 被当成假</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-clocking-block-%E6%96%B9%E5%90%91%E5%86%99%E5%8F%8D"><span class="nav-text">3.5 clocking block 方向写反</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-%E7%94%A8%E9%98%BB%E5%A1%9E%E8%B5%8B%E5%80%BC%E9%A9%B1%E5%8A%A8%E6%8E%A5%E5%8F%A3"><span class="nav-text">3.6 用阻塞赋值驱动接口</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-%E7%94%A8-0-%E4%BF%AE%E7%AB%9E%E4%BA%89"><span class="nav-text">3.7 用 #0 修竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-8-%E8%AE%A4%E4%B8%BA-program-%E8%83%BD%E6%B6%88%E9%99%A4%E6%89%80%E6%9C%89%E7%AB%9E%E4%BA%89"><span class="nav-text">3.8 认为 program 能消除所有竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-9-%E5%9C%A8-program-%E4%B8%AD%E4%BE%8B%E5%8C%96-RTL"><span class="nav-text">3.9 在 program 中例化 RTL</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-10-%E5%A4%9A%E4%B8%AA-checker-%E5%90%84%E8%87%AA%E4%B8%BA%E6%94%BF"><span class="nav-text">3.10 多个 checker 各自为政</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-11-%E7%A9%BA%E6%B5%8B%E8%AF%95%E8%A2%AB%E5%88%A4%E4%B8%BA-PASS"><span class="nav-text">3.11 空测试被判为 PASS</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-12-%E9%94%99%E8%AF%AF%E8%AE%A1%E6%95%B0%E6%B2%A1%E6%9C%89%E5%A4%8D%E4%BD%8D"><span class="nav-text">3.12 错误计数没有复位</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-13-fatal-%E4%B8%8E-finish-%E6%B7%B7%E7%94%A8"><span class="nav-text">3.13 $fatal 与 $finish 混用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-14-%E5%8F%AA%E5%9C%A8-final-%E4%B8%AD%E6%89%93%E5%8D%B0%EF%BC%8C%E4%B8%8D%E8%AE%BE%E7%BD%AE%E9%80%80%E5%87%BA%E7%A0%81"><span class="nav-text">3.14 只在 final 中打印，不设置退出码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-15-%E5%A4%8D%E4%BD%8D%E6%9C%9F%E9%97%B4%E6%A3%80%E6%9F%A5"><span class="nav-text">3.15 复位期间检查</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B0%8F%E7%BB%93"><span class="nav-text">4. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -198,7 +198,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -251,7 +251,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog 自检查平台：program block、时序边界与结束判定 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理自检查平台、TB 与 RTL 的时序边界、程序块与验证域，含代码示例与常见陷阱。">
+      <meta itemprop="description" content="讲清错误计数、结束判定、clocking block 时序边界与 program block 的调度语义，再给出 checker、driver&#x2F;monitor 和收尾示例，最后列出只打印不失败、提前结束、竞争与空测试等异常情况。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -292,18 +292,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.1k</span>
+      <span>2.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>4 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理自检查平台、TB 与 RTL 的时序边界、程序块与验证域，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清错误计数、结束判定、clocking block 时序边界与 program block 的调度语义，再给出 checker、driver/monitor 和收尾示例，最后列出只打印不失败、提前结束、竞争与空测试等异常情况。</div>
         </div>
       </header>
 
@@ -311,127 +311,116 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖自检查平台、TB 与 RTL 的时序边界、程序块与验证域。</p>
+<p>自检查 testbench 的核心是“仿真自己能判断对错”。没有自检查，回归只能靠人看波形；规模一上去，错误会被淹没在日志里。自检查不只是加几个 <code>$error</code>，还要有统一的错误计数、明确的结束条件和稳定的时序边界。</p>
+<p>本文先讲自检查平台的语法与调度基础，再给 checker、driver&#x2F;monitor 和收尾示例，最后列出“打印了但没失败”“提前结束”“竞争”等异常。</p>
 <span id="more"></span>
 
-<h2 id="1-自检查平台"><a href="#1-自检查平台" class="headerlink" title="1. 自检查平台"></a>1. 自检查平台</h2><p>自检查 testbench 的核心是“仿真自己能判断对错”。没有自检查，回归只能靠人看波形，规模一上去就不可维护。</p>
-<h3 id="三要素"><a href="#三要素" class="headerlink" title="三要素"></a>三要素</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">激励 → 期望模型 → 比对</span><br><span class="line">                 ↓</span><br><span class="line">              错误计数</span><br><span class="line">                 ↓</span><br><span class="line">            测试结束判定</span><br></pre></td></tr></table></figure>
+<h2 id="1-语法与用法"><a href="#1-语法与用法" class="headerlink" title="1. 语法与用法"></a>1. 语法与用法</h2><h3 id="1-1-自检查的三要素"><a href="#1-1-自检查的三要素" class="headerlink" title="1.1 自检查的三要素"></a>1.1 自检查的三要素</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">激励 → 期望模型 → 比对</span><br><span class="line">                 ↓</span><br><span class="line">              错误计数</span><br><span class="line">                 ↓</span><br><span class="line">            测试结束判定</span><br></pre></td></tr></table></figure>
 
-<h3 id="错误计数"><a href="#错误计数" class="headerlink" title="错误计数"></a>错误计数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="keyword">checker</span>;</span><br><span class="line">    <span class="keyword">int</span> error_count = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> report_error(<span class="keyword">string</span> msg);</span><br><span class="line">        error_count++;</span><br><span class="line">        <span class="built_in">$error</span>(<span class="string">&quot;[%0t] %s&quot;</span>, <span class="built_in">$time</span>, msg);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> finish();</span><br><span class="line">        <span class="keyword">if</span> (error_count == <span class="number">0</span>)</span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;TEST PASSED&quot;</span>);</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;TEST FAILED: %0d errors&quot;</span>, error_count);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+<ol>
+<li><strong>期望模型</strong>：reference model、scoreboard 或事务副本。</li>
+<li><strong>比对</strong>：实际事务与期望事务按顺序或 ID 对齐。</li>
+<li><strong>错误计数与结束判定</strong>：所有错误汇总，测试结束时决定 PASS&#x2F;FAIL。</li>
+</ol>
+<h3 id="1-2-错误计数"><a href="#1-2-错误计数" class="headerlink" title="1.2 错误计数"></a>1.2 错误计数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="keyword">checker</span>;</span><br><span class="line">    <span class="keyword">int</span> error_count = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> report_error(<span class="keyword">string</span> msg);</span><br><span class="line">        error_count++;</span><br><span class="line">        <span class="built_in">$error</span>(<span class="string">&quot;[%0t] %s&quot;</span>, <span class="built_in">$time</span>, msg);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> finish();</span><br><span class="line">        <span class="keyword">if</span> (error_count == <span class="number">0</span>)</span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;TEST PASSED&quot;</span>);</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;TEST FAILED: %0d errors&quot;</span>, error_count);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
 
-<h3 id="测试结束判定"><a href="#测试结束判定" class="headerlink" title="测试结束判定"></a>测试结束判定</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    run_test();</span><br><span class="line">    <span class="keyword">wait</span> (all_transactions_done);</span><br><span class="line">    #DRAIN_CYCLES;          <span class="comment">// 等待流水线排空</span></span><br><span class="line">    <span class="keyword">checker</span><span class="variable">.finish</span>();</span><br><span class="line">    <span class="built_in">$finish</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<p><code>$error</code> 负责打印和标记严重级别，<code>error_count</code> 负责汇总。只调用 <code>$display</code> 不会让回归失败；只调用 <code>$error</code> 而不计数，结束判定又缺少依据。两者要配合。</p>
+<h3 id="1-3-结束判定"><a href="#1-3-结束判定" class="headerlink" title="1.3 结束判定"></a>1.3 结束判定</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    run_test();</span><br><span class="line">    <span class="keyword">wait</span> (all_transactions_done);</span><br><span class="line">    #DRAIN_CYCLES;          <span class="comment">// 等待流水线排空</span></span><br><span class="line">    <span class="keyword">checker</span><span class="variable">.finish</span>();</span><br><span class="line">    <span class="built_in">$finish</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p>结束条件要覆盖：激励发完、DUT 流水线排空、scoreboard 队列为空。只看“激励发完”会漏掉尾部比对。</p>
-<h3 id="断言与自检查的关系"><a href="#断言与自检查的关系" class="headerlink" title="断言与自检查的关系"></a>断言与自检查的关系</h3><ul>
-<li>断言检查局部协议条款，失败即报错。</li>
-<li>scoreboard 检查端到端数据一致性。</li>
-<li>两者都计入 <code>error_count</code>，统一在结束时判定。</li>
+<p>结束条件至少覆盖：</p>
+<ul>
+<li>激励已经发完。</li>
+<li>driver 没有待发送事务。</li>
+<li>monitor 已经采完最后一拍。</li>
+<li>scoreboard 队列为空。</li>
+<li>DUT 流水线已经排空。</li>
+</ul>
+<p>只看“激励发完”会漏掉尾部比对；只看“scoreboard 为空”可能在第一个事务到达前就误判结束。</p>
+<h3 id="1-4-断言与-scoreboard-的分工"><a href="#1-4-断言与-scoreboard-的分工" class="headerlink" title="1.4 断言与 scoreboard 的分工"></a>1.4 断言与 scoreboard 的分工</h3><ul>
+<li>断言检查局部协议条款，例如“req 后 1~3 拍必须有 ack”。</li>
+<li>scoreboard 检查端到端数据一致性，例如“读回的数据等于参考模型”。</li>
+<li>两者都应有统一的错误计数和结束报告。</li>
 </ul>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">a_req_ack: <span class="keyword">assert</span> <span class="keyword">property</span> (p_req_ack)</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">checker</span><span class="variable">.report_error</span>(<span class="string">&quot;req/ack violation&quot;</span>);</span><br></pre></td></tr></table></figure>
 
-<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>用 <code>$display</code> 报错：回归不会失败。</li>
-<li>激励结束立即 <code>$finish</code>：尾部事务未比对。</li>
-<li>只看错误数不看覆盖率：通过但没测到关键场景。</li>
-</ol>
-<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>自检查平台 &#x3D; 期望模型 + 统一错误计数 + 严谨结束条件。三者齐备，回归才能真正无人值守。</p>
-<h2 id="2-TB-与-RTL-的时序边界"><a href="#2-TB-与-RTL-的时序边界" class="headerlink" title="2. TB 与 RTL 的时序边界"></a>2. TB 与 RTL 的时序边界</h2><p>testbench 与 RTL 的竞争几乎都源于“同一时刻既驱动又采样”。建立清晰的时序边界，比事后调波形有效得多。</p>
-<h3 id="黄金原则"><a href="#黄金原则" class="headerlink" title="黄金原则"></a>黄金原则</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">驱动：时钟沿之后</span><br><span class="line">采样：时钟沿之前</span><br></pre></td></tr></table></figure>
+<h3 id="1-5-时序边界：驱动在沿后，采样在沿前"><a href="#1-5-时序边界：驱动在沿后，采样在沿前" class="headerlink" title="1.5 时序边界：驱动在沿后，采样在沿前"></a>1.5 时序边界：驱动在沿后，采样在沿前</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">驱动：时钟沿之后</span><br><span class="line">采样：时钟沿之前</span><br></pre></td></tr></table></figure>
 
-<p>在时钟沿的同一时刻既驱动又采样，就会读到旧值或新值不确定。</p>
-<h3 id="用-clocking-block-固化边界"><a href="#用-clocking-block-固化边界" class="headerlink" title="用 clocking block 固化边界"></a>用 clocking block 固化边界</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">clocking</span> cb @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line">    <span class="keyword">input</span>  ready, rdata;</span><br><span class="line">    <span class="keyword">output</span> valid, addr, wdata;</span><br><span class="line"><span class="keyword">endclocking</span></span><br></pre></td></tr></table></figure>
+<p>如果在时钟沿的同一时刻既驱动又采样，读到的可能是旧值，也可能是新值，取决于调度顺序。clocking block 把这条规则写进代码：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">clocking</span> cb @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line">    <span class="keyword">input</span>  ready, rdata;</span><br><span class="line">    <span class="keyword">output</span> valid, addr, wdata;</span><br><span class="line"><span class="keyword">endclocking</span></span><br></pre></td></tr></table></figure>
 
 <ul>
-<li><code>input #1step</code>：沿前采样。</li>
-<li><code>output #0</code>：沿后驱动。</li>
+<li><code>input #1step</code>：在时钟沿之前采样。</li>
+<li><code>output #0</code>：在时钟沿之后驱动。</li>
+<li>driver 用 <code>vif.cb.sig &lt;= ...</code> 非阻塞赋值。</li>
+<li>monitor 通过 <code>vif.cb.sig</code> 读取沿前稳定值。</li>
 </ul>
-<h3 id="driver-的写法"><a href="#driver-的写法" class="headerlink" title="driver 的写法"></a>driver 的写法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">task</span> drive(transaction tr);</span><br><span class="line">    @(<span class="keyword">posedge</span> vif<span class="variable">.clk</span>);</span><br><span class="line">    vif<span class="variable">.cb</span><span class="variable">.valid</span> &lt;= <span class="number">1&#x27;b1</span>;</span><br><span class="line">    vif<span class="variable">.cb</span><span class="variable">.addr</span>  &lt;= tr<span class="variable">.addr</span>;</span><br><span class="line"><span class="keyword">endtask</span></span><br></pre></td></tr></table></figure>
+<h3 id="1-6-program-block"><a href="#1-6-program-block" class="headerlink" title="1.6 program block"></a>1.6 program block</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">program</span> <span class="keyword">automatic</span> tb (<span class="keyword">input</span> <span class="keyword">logic</span> clk, <span class="keyword">input</span> <span class="keyword">logic</span> rst_n);</span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;testbench started&quot;</span>);</span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="comment">// 激励代码</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">final</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;testbench finished&quot;</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endprogram</span></span><br></pre></td></tr></table></figure>
 
-<p>用非阻塞赋值通过 clocking block 驱动，与 RTL 寄存器行为一致。</p>
-<h3 id="monitor-的写法"><a href="#monitor-的写法" class="headerlink" title="monitor 的写法"></a>monitor 的写法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">@(<span class="keyword">posedge</span> vif<span class="variable">.clk</span>);</span><br><span class="line"><span class="keyword">if</span> (vif<span class="variable">.cb</span><span class="variable">.valid</span> &amp;&amp; vif<span class="variable">.cb</span><span class="variable">.ready</span>)</span><br><span class="line">    capture();</span><br></pre></td></tr></table></figure>
-
-<p>通过 clocking block 采样，拿到沿前稳定值。</p>
-<h3 id="常见竞争来源"><a href="#常见竞争来源" class="headerlink" title="常见竞争来源"></a>常见竞争来源</h3><table>
-<thead>
-<tr>
-<th>来源</th>
-<th>表现</th>
-<th>修复</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>直接 <code>@(posedge clk)</code> 读信号</td>
-<td>偶发错值</td>
-<td>改用 clocking block</td>
-</tr>
-<tr>
-<td>用阻塞赋值驱动</td>
-<td>与 RTL 同拍竞争</td>
-<td>改非阻塞 <code>&lt;=</code></td>
-</tr>
-<tr>
-<td><code>#0</code> 延迟</td>
-<td>调度顺序不确定</td>
-<td>用 clocking skew</td>
-</tr>
-<tr>
-<td>多 driver 同时写</td>
-<td>X 或随机值</td>
-<td>modport 约束方向</td>
-</tr>
-</tbody></table>
-<h3 id="异步接口"><a href="#异步接口" class="headerlink" title="异步接口"></a>异步接口</h3><p>复位、中断等异步信号不受时钟块约束，需单独处理：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">vif<span class="variable">.rst_n</span> = <span class="number">1&#x27;b0</span>;      <span class="comment">// 异步复位可直接驱动</span></span><br><span class="line">#<span class="number">100</span>;</span><br><span class="line">vif<span class="variable">.rst_n</span> = <span class="number">1&#x27;b1</span>;</span><br></pre></td></tr></table></figure>
-
-<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>TB 时序的核心是“驱动在沿后、采样在沿前”。用 clocking block 把这条规则写进代码，竞争自然消失。</p>
-<h2 id="3-程序块与验证域"><a href="#3-程序块与验证域" class="headerlink" title="3. 程序块与验证域"></a>3. 程序块与验证域</h2><p><code>program</code> 是 SystemVerilog 为验证代码设计的独立作用域，意图是把 testbench 与 RTL 在调度上分开。理解它的定位，才能判断是否该用。</p>
-<h3 id="基本结构"><a href="#基本结构" class="headerlink" title="基本结构"></a>基本结构</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">program</span> <span class="keyword">automatic</span> tb (<span class="keyword">input</span> <span class="keyword">logic</span> clk, <span class="keyword">input</span> <span class="keyword">logic</span> rst_n);</span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;testbench started&quot;</span>);</span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="comment">// 激励代码</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endprogram</span></span><br></pre></td></tr></table></figure>
-
-<p>program 内默认是 <code>automatic</code>，适合动态分配变量。</p>
-<h3 id="与-module-的区别"><a href="#与-module-的区别" class="headerlink" title="与 module 的区别"></a>与 module 的区别</h3><table>
-<thead>
-<tr>
-<th>维度</th>
-<th>module</th>
-<th>program</th>
-</tr>
-</thead>
-<tbody><tr>
-<td>用途</td>
-<td>硬件建模</td>
-<td>验证代码</td>
-</tr>
-<tr>
-<td>调度</td>
-<td>active 区</td>
-<td>reactive 区</td>
-</tr>
-<tr>
-<td>内部变量</td>
-<td>默认 static</td>
-<td>默认 automatic</td>
-</tr>
-<tr>
-<td>可综合性</td>
-<td>是</td>
-<td>否</td>
-</tr>
-</tbody></table>
-<p>program 在 reactive 区执行，避免与 RTL 的 active 区竞争，这是它最初的设计目的。</p>
-<h3 id="隐式采样"><a href="#隐式采样" class="headerlink" title="隐式采样"></a>隐式采样</h3><p>program 内的 <code>@(posedge clk)</code> 访问信号时，部分工具按“沿前采样”处理，减少竞争。但这一行为依赖工具与上下文，不应作为唯一保障。</p>
-<h3 id="现代实践中的取舍"><a href="#现代实践中的取舍" class="headerlink" title="现代实践中的取舍"></a>现代实践中的取舍</h3><p>UVM 时代，testbench 主要用 class 组织，program 的使用明显减少：</p>
+<p>要点：</p>
 <ul>
-<li>class + virtual interface 已能隔离验证代码。</li>
-<li>program 与 class 的交互不如 module 灵活。</li>
-<li>多数团队用 module 作为 TB 顶层容器。</li>
+<li>program 内默认是 <code>automatic</code>，适合动态分配变量。</li>
+<li>program 主要用于验证代码，不是硬件建模，不可综合。</li>
+<li>program 的语句在 reactive 区域执行，减少与 RTL active 区的竞争。</li>
+<li>program 不等于自动消除竞争；采样边界仍应使用 clocking block。</li>
+<li><code>final</code> 块在仿真结束时执行，适合打印汇总。</li>
 </ul>
-<p>结论：新项目可不用 program；维护老代码时需要理解其调度语义。</p>
-<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>认为 program 能自动消除所有竞争：仍需 clocking block。</li>
-<li>在 program 中例化 RTL 模块：职责混乱。</li>
-<li>把 program 当 module 做综合：不可综合。</li>
+<h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-checker-与结束报告"><a href="#2-1-checker-与结束报告" class="headerlink" title="2.1 checker 与结束报告"></a>2.1 checker 与结束报告</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="keyword">checker</span>;</span><br><span class="line">    <span class="keyword">int</span> error_count = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">int</span> check_count = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> check_eq(<span class="keyword">int</span> exp, <span class="keyword">int</span> act, <span class="keyword">string</span> name);</span><br><span class="line">        check_count++;</span><br><span class="line">        <span class="keyword">if</span> (exp !== act) <span class="keyword">begin</span></span><br><span class="line">            error_count++;</span><br><span class="line">            <span class="built_in">$error</span>(<span class="string">&quot;[%0t] %s: exp=%0d act=%0d&quot;</span>, <span class="built_in">$time</span>, name, exp, act);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> finish();</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;checks=%0d errors=%0d&quot;</span>, check_count, error_count);</span><br><span class="line">        <span class="keyword">if</span> (error_count == <span class="number">0</span>)</span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;TEST PASSED&quot;</span>);</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;TEST FAILED&quot;</span>);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p><code>check_count</code> 可以用来发现“一个检查都没跑”的空测试。结束时如果 <code>check_count == 0</code>，即使 <code>error_count == 0</code> 也不应直接判定通过。</p>
+<h3 id="2-2-带-drain-的测试收尾"><a href="#2-2-带-drain-的测试收尾" class="headerlink" title="2.2 带 drain 的测试收尾"></a>2.2 带 drain 的测试收尾</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    run_stimulus();</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (!scoreboard<span class="variable">.empty</span>())</span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">repeat</span> (DRAIN_CYCLES) @(<span class="keyword">posedge</span> clk);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">checker</span><span class="variable">.finish</span>();</span><br><span class="line">    <span class="built_in">$finish</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>先等 scoreboard 排空，再等流水线 drain。<code>DRAIN_CYCLES</code> 要覆盖 DUT 的最长响应延迟，不能随便写 1。这里用时钟轮询而不是 <code>wait (scoreboard.empty())</code>，因为后者对类内部队列的变化不一定敏感。</p>
+<h3 id="2-3-driver-与-monitor-的时序"><a href="#2-3-driver-与-monitor-的时序" class="headerlink" title="2.3 driver 与 monitor 的时序"></a>2.3 driver 与 monitor 的时序</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> driver;</span><br><span class="line">    <span class="keyword">virtual</span> bus_if vif;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> drive(transaction tr);</span><br><span class="line">        @(vif<span class="variable">.cb</span>);</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.valid</span> &lt;= <span class="number">1&#x27;b1</span>;</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.addr</span>  &lt;= tr<span class="variable">.addr</span>;</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.data</span>  &lt;= tr<span class="variable">.data</span>;</span><br><span class="line">        <span class="keyword">do</span> @(vif<span class="variable">.cb</span>); <span class="keyword">while</span> (!vif<span class="variable">.cb</span><span class="variable">.ready</span>);</span><br><span class="line">        vif<span class="variable">.cb</span><span class="variable">.valid</span> &lt;= <span class="number">1&#x27;b0</span>;</span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> monitor;</span><br><span class="line">    <span class="keyword">virtual</span> bus_if vif;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> run();</span><br><span class="line">        <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">            @(vif<span class="variable">.cb</span>);</span><br><span class="line">            <span class="keyword">if</span> (vif<span class="variable">.cb</span><span class="variable">.valid</span> &amp;&amp; vif<span class="variable">.cb</span><span class="variable">.ready</span>)</span><br><span class="line">                capture(vif<span class="variable">.cb</span><span class="variable">.addr</span>, vif<span class="variable">.cb</span><span class="variable">.data</span>);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>driver 在沿后驱动，monitor 在沿前采样。两者都通过 clocking block，避免直接读写接口信号。</p>
+<h3 id="2-4-断言失败计入统一错误"><a href="#2-4-断言失败计入统一错误" class="headerlink" title="2.4 断言失败计入统一错误"></a>2.4 断言失败计入统一错误</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br><span class="line"></span><br><span class="line">a_req_ack: <span class="keyword">assert</span> <span class="keyword">property</span> (p_req_ack)</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">checker</span><span class="variable">.report_error</span>(<span class="string">&quot;req without ack&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>断言失败和 scoreboard 失败进入同一个 <code>error_count</code>，结束时统一报告。不要让断言只打印、不参与 PASS&#x2F;FAIL。</p>
+<h3 id="2-5-program-block-中的测试"><a href="#2-5-program-block-中的测试" class="headerlink" title="2.5 program block 中的测试"></a>2.5 program block 中的测试</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">program</span> <span class="keyword">automatic</span> test_prog (<span class="keyword">input</span> <span class="keyword">logic</span> clk, <span class="keyword">input</span> <span class="keyword">logic</span> rst_n);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        @(<span class="keyword">posedge</span> rst_n);</span><br><span class="line">        <span class="keyword">repeat</span> (<span class="number">10</span>) @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;stimulus done&quot;</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">final</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;program finished at %0t&quot;</span>, <span class="built_in">$time</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endprogram</span></span><br></pre></td></tr></table></figure>
+
+<p>program 适合把验证代码与 RTL 的 module 分开。现代 UVM 环境更多用 class + virtual interface 组织 TB，program 主要出现在老代码或简单测试中。</p>
+<h3 id="2-6-带看门狗的收尾"><a href="#2-6-带看门狗的收尾" class="headerlink" title="2.6 带看门狗的收尾"></a>2.6 带看门狗的收尾</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">fork</span></span><br><span class="line">        <span class="keyword">begin</span></span><br><span class="line">            run_stimulus();</span><br><span class="line">            <span class="keyword">wait</span> (scoreboard<span class="variable">.empty</span>());</span><br><span class="line">            <span class="keyword">repeat</span> (DRAIN_CYCLES) @(<span class="keyword">posedge</span> clk);</span><br><span class="line">            <span class="keyword">checker</span><span class="variable">.finish</span>();</span><br><span class="line">            <span class="built_in">$finish</span>;</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">        <span class="keyword">begin</span></span><br><span class="line">            #GLOBAL_TIMEOUT;</span><br><span class="line">            <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;global timeout&quot;</span>);</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">join_any</span></span><br><span class="line">    <span class="keyword">disable</span> <span class="keyword">fork</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>正常路径完成比对并 <code>$finish</code>；异常路径由看门狗兜底。没有看门狗时，DUT 卡死会让回归一直占用 license。</p>
+<h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-用-display-报错"><a href="#3-1-用-display-报错" class="headerlink" title="3.1 用 $display 报错"></a>3.1 用 <code>$display</code> 报错</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (exp !== act)</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;mismatch&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p><code>$display</code> 不会让回归失败，也不会被错误计数统计。检查失败统一用 <code>$error</code> 或 <code>checker.report_error()</code>。</p>
+<h3 id="3-2-激励结束立即-finish"><a href="#3-2-激励结束立即-finish" class="headerlink" title="3.2 激励结束立即 $finish"></a>3.2 激励结束立即 <code>$finish</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">run_stimulus();</span><br><span class="line"><span class="built_in">$finish</span>;</span><br></pre></td></tr></table></figure>
+
+<p>driver、monitor、scoreboard 可能还有未处理的事务，最后一拍没有被比对。必须等待队列排空和流水线 drain。</p>
+<h3 id="3-3-等待条件永远不成立"><a href="#3-3-等待条件永远不成立" class="headerlink" title="3.3 等待条件永远不成立"></a>3.3 等待条件永远不成立</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">wait</span> (all_transactions_done);</span><br></pre></td></tr></table></figure>
+
+<p>如果 DUT 卡死或事件丢失，测试会永久阻塞。等待类收尾要加超时或全局看门狗。</p>
+<h3 id="3-4-条件中的-X-被当成假"><a href="#3-4-条件中的-X-被当成假" class="headerlink" title="3.4 条件中的 X 被当成假"></a>3.4 条件中的 X 被当成假</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (valid &amp;&amp; ready)</span><br><span class="line">    capture();</span><br></pre></td></tr></table></figure>
+
+<p><code>valid</code> 或 <code>ready</code> 为 X 时，<code>if</code> 可能按假处理，导致漏采样。关键握手用 <code>===</code>&#x2F;<code>!==</code> 明确检查，或在 monitor 中报告 X。</p>
+<h3 id="3-5-clocking-block-方向写反"><a href="#3-5-clocking-block-方向写反" class="headerlink" title="3.5 clocking block 方向写反"></a>3.5 clocking block 方向写反</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">clocking</span> cb @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="keyword">input</span>  valid;      <span class="comment">// 本应由 TB 驱动</span></span><br><span class="line">    <span class="keyword">output</span> ready;      <span class="comment">// 本应由 DUT 驱动</span></span><br><span class="line"><span class="keyword">endclocking</span></span><br></pre></td></tr></table></figure>
+
+<p>方向写反会导致驱动无效或采样恒为初值。driver 驱动的信号是 output，monitor 采样的信号是 input。</p>
+<h3 id="3-6-用阻塞赋值驱动接口"><a href="#3-6-用阻塞赋值驱动接口" class="headerlink" title="3.6 用阻塞赋值驱动接口"></a>3.6 用阻塞赋值驱动接口</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">@(<span class="keyword">posedge</span> clk);</span><br><span class="line">vif<span class="variable">.valid</span> = <span class="number">1&#x27;b1</span>;</span><br></pre></td></tr></table></figure>
+
+<p>阻塞赋值会在当前时间步立即生效，可能与 RTL 的采样竞争。通过 clocking block 使用非阻塞赋值 <code>&lt;=</code>。</p>
+<h3 id="3-7-用-0-修竞争"><a href="#3-7-用-0-修竞争" class="headerlink" title="3.7 用 #0 修竞争"></a>3.7 用 <code>#0</code> 修竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">@(<span class="keyword">posedge</span> clk);</span><br><span class="line">#<span class="number">0</span>;</span><br><span class="line">sample();</span><br></pre></td></tr></table></figure>
+
+<p><code>#0</code> 只是把线程移到 Inactive 区域，不保证 RTL 的 NBA 更新已经完成，也不保证采样到沿前值。用 clocking block 的 skew 明确采样&#x2F;驱动时刻。</p>
+<h3 id="3-8-认为-program-能消除所有竞争"><a href="#3-8-认为-program-能消除所有竞争" class="headerlink" title="3.8 认为 program 能消除所有竞争"></a>3.8 认为 program 能消除所有竞争</h3><p>program 在 reactive 区执行，能减少与 active 区的冲突，但不等于自动沿前采样。program 内直接读信号仍可能读到更新后的值。采样边界用 clocking block。</p>
+<h3 id="3-9-在-program-中例化-RTL"><a href="#3-9-在-program-中例化-RTL" class="headerlink" title="3.9 在 program 中例化 RTL"></a>3.9 在 program 中例化 RTL</h3><p>program 是验证域，不用于硬件建模。把 DUT 例化到 program 里会混淆职责，也可能不被工具支持。DUT 放 module，TB 顶层用 module 或 program 包装。</p>
+<h3 id="3-10-多个-checker-各自为政"><a href="#3-10-多个-checker-各自为政" class="headerlink" title="3.10 多个 checker 各自为政"></a>3.10 多个 checker 各自为政</h3><p>多个组件各有一个 <code>error_count</code>，结束时只打印其中一个，其他错误被忽略。建立统一的 report&#x2F;checker 对象，或把所有错误汇总到 test 层。</p>
+<h3 id="3-11-空测试被判为-PASS"><a href="#3-11-空测试被判为-PASS" class="headerlink" title="3.11 空测试被判为 PASS"></a>3.11 空测试被判为 PASS</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (error_count == <span class="number">0</span>)</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;TEST PASSED&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>如果一个事务都没发、一个检查都没跑，<code>error_count</code> 也是 0。增加 <code>check_count</code> 或事务计数，零激励应判为失败或至少给出警告。</p>
+<h3 id="3-12-错误计数没有复位"><a href="#3-12-错误计数没有复位" class="headerlink" title="3.12 错误计数没有复位"></a>3.12 错误计数没有复位</h3><p>多个 test 复用同一个 checker 对象时，上一个用例的错误会带到下一个。每个 test 开始时清零，或每个 test 创建独立 checker。</p>
+<h3 id="3-13-fatal-与-finish-混用"><a href="#3-13-fatal-与-finish-混用" class="headerlink" title="3.13 $fatal 与 $finish 混用"></a>3.13 <code>$fatal</code> 与 <code>$finish</code> 混用</h3><p><code>$fatal</code> 立即终止并返回非零退出码，适合不可恢复错误；<code>$finish</code> 正常结束。不要在可恢复的比对错误上用 <code>$fatal</code>，否则回归无法继续收集其他失败。</p>
+<h3 id="3-14-只在-final-中打印，不设置退出码"><a href="#3-14-只在-final-中打印，不设置退出码" class="headerlink" title="3.14 只在 final 中打印，不设置退出码"></a>3.14 只在 final 中打印，不设置退出码</h3><p><code>final</code> 块适合打印汇总，但回归是否失败取决于 <code>$error</code>&#x2F;<code>$fatal</code> 计数和退出码。只打印“TEST FAILED”而不调用 <code>$error</code>，脚本可能仍认为通过。</p>
+<h3 id="3-15-复位期间检查"><a href="#3-15-复位期间检查" class="headerlink" title="3.15 复位期间检查"></a>3.15 复位期间检查</h3><p>复位未释放时，接口信号可能是 X 或无效值。checker 应在复位释放后使能，或在检查前判断 <code>rst_n</code>。</p>
+<h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>自检查平台可以按四件事搭建：</p>
+<ol>
+<li><strong>期望</strong>：reference model、scoreboard 或事务副本。</li>
+<li><strong>比对</strong>：顺序队列或按 ID 的关联数组。</li>
+<li><strong>计数</strong>：统一 <code>error_count</code> 和 <code>check_count</code>。</li>
+<li><strong>收尾</strong>：队列排空、流水线 drain、看门狗、PASS&#x2F;FAIL。</li>
 </ol>
-<h3 id="小结-2"><a href="#小结-2" class="headerlink" title="小结"></a>小结</h3><p>program 是“验证域”的历史方案。今天用 class 构建 TB，但读老代码时必须知道它运行在 reactive 区。</p>
+<p>时序上记住“驱动在沿后、采样在沿前”，用 clocking block 固化边界。program 是验证域的历史方案，能减少竞争但不能替代 clocking block。自检查的目标不是打印更多日志，而是让回归在无人值守时也能给出可信结论。</p>
 
     </div>
 
@@ -514,13 +503,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

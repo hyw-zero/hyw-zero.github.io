@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="用时间槽与七个调度区域解释 SystemVerilog 的执行顺序：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，并配图说明 delta cycle、竞争和 clocking block。">
+    <meta name="description" content="讲清时间槽与七个调度区域的语义：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，再给出竞争、delta 与 clocking block 示例，最后列出 #0 误用、阻塞赋值与多驱动等异常情况。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog 调度语义：时间槽、区域、delta cycle 与竞争">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/01/systemverilog-scheduling/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="用时间槽与七个调度区域解释 SystemVerilog 的执行顺序：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，并配图说明 delta cycle、竞争和 clocking block。">
+<meta property="og:description" content="讲清时间槽与七个调度区域的语义：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，再给出竞争、delta 与 clocking block 示例，最后列出 #0 误用、阻塞赋值与多驱动等异常情况。">
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://hyw-zero.github.io/images/systemverilog/scheduling-regions.svg">
 <meta property="og:image" content="https://hyw-zero.github.io/images/systemverilog/scheduling-delta-cycle.svg">
@@ -177,7 +177,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%85%88%E5%9B%9E%E7%AD%94%E4%B8%89%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="nav-text">1. 先回答三个问题</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%97%B6%E9%97%B4%E6%A7%BD%E4%B8%8E%E4%B8%83%E4%B8%AA%E5%8C%BA%E5%9F%9F"><span class="nav-text">2. 时间槽与七个区域</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E9%80%90%E5%8C%BA%E5%9F%9F%E7%9C%8B%E8%A1%8C%E4%B8%BA"><span class="nav-text">3. 逐区域看行为</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-Preponed%EF%BC%9A%E9%87%87%E6%A0%B7%E5%BF%AB%E7%85%A7"><span class="nav-text">3.1 Preponed：采样快照</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-Active%EF%BC%9A%E5%A4%A7%E5%A4%9A%E6%95%B0%E8%AF%AD%E5%8F%A5%E5%9C%A8%E8%BF%99%E9%87%8C%E6%89%A7%E8%A1%8C"><span class="nav-text">3.2 Active：大多数语句在这里执行</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-Inactive%EF%BC%9A-0-%E7%9A%84%E8%90%BD%E8%84%9A%E7%82%B9"><span class="nav-text">3.3 Inactive：#0 的落脚点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-NBA%EF%BC%9A%E9%9D%9E%E9%98%BB%E5%A1%9E%E8%B5%8B%E5%80%BC%E7%9A%84%E6%9B%B4%E6%96%B0"><span class="nav-text">3.4 NBA：非阻塞赋值的更新</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-Observed%EF%BC%9A%E6%96%AD%E8%A8%80%E6%B1%82%E5%80%BC"><span class="nav-text">3.5 Observed：断言求值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-Reactive%EF%BC%9A%E5%8A%A8%E4%BD%9C%E5%9D%97%E4%B8%8E-program"><span class="nav-text">3.6 Reactive：动作块与 program</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-Postponed%EF%BC%9A%E6%94%B6%E5%B0%BE"><span class="nav-text">3.7 Postponed：收尾</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-delta-cycle%EF%BC%9A%E5%90%8C%E4%B8%80%E6%97%B6%E5%88%BB%E5%86%85%E7%9A%84%E8%BF%AD%E4%BB%A3"><span class="nav-text">4. delta cycle：同一时刻内的迭代</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-%E6%AD%A3%E5%B8%B8%E7%9A%84-delta"><span class="nav-text">4.1 正常的 delta</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-%E7%97%85%E6%80%81%E7%9A%84-delta%EF%BC%9A%E7%BB%84%E5%90%88%E7%8E%AF"><span class="nav-text">4.2 病态的 delta：组合环</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-%E5%A6%82%E4%BD%95%E8%A7%82%E5%AF%9F-delta"><span class="nav-text">4.3 如何观察 delta</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E9%98%BB%E5%A1%9E%E4%B8%8E%E9%9D%9E%E9%98%BB%E5%A1%9E%EF%BC%9A%E4%BB%8E%E5%8C%BA%E5%9F%9F%E8%A7%A3%E9%87%8A%E5%B7%AE%E5%BC%82"><span class="nav-text">5. 阻塞与非阻塞：从区域解释差异</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-%E4%BA%A4%E6%8D%A2%E4%B8%A4%E4%B8%AA%E5%AF%84%E5%AD%98%E5%99%A8"><span class="nav-text">5.1 交换两个寄存器</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-%E4%B8%BA%E4%BB%80%E4%B9%88%E7%BB%84%E5%90%88%E9%80%BB%E8%BE%91%E7%94%A8%E9%98%BB%E5%A1%9E"><span class="nav-text">5.2 为什么组合逻辑用阻塞</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E7%AB%9E%E4%BA%89%EF%BC%9A%E5%90%8C%E4%B8%80%E6%97%B6%E5%88%BB%E7%9A%84%E6%89%80%E6%9C%89%E6%9D%83%E5%86%B2%E7%AA%81"><span class="nav-text">6. 竞争：同一时刻的所有权冲突</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#6-1-TB-%E4%B8%8E-DUT-%E7%9A%84%E7%AB%9E%E4%BA%89"><span class="nav-text">6.1 TB 与 DUT 的竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-2-RTL-%E5%86%85%E9%83%A8%E7%9A%84%E7%AB%9E%E4%BA%89"><span class="nav-text">6.2 RTL 内部的竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-3-%E6%98%BE%E7%A4%BA%E4%B8%8E%E6%9B%B4%E6%96%B0%E7%9A%84%E7%AB%9E%E4%BA%89"><span class="nav-text">6.3 显示与更新的竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-4-%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%85%B1%E4%BA%AB%E5%8F%98%E9%87%8F"><span class="nav-text">6.4 多线程共享变量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#6-5-%E6%B6%88%E9%99%A4%E7%AB%9E%E4%BA%89%E7%9A%84%E5%8E%9F%E5%88%99"><span class="nav-text">6.5 消除竞争的原则</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-0%EF%BC%9A%E7%A7%BB%E5%88%B0-Inactive%EF%BC%8C%E4%B8%8D%E7%AD%89%E4%BA%8E%E7%AD%89%E5%BE%85-NBA"><span class="nav-text">7. #0：移到 Inactive，不等于等待 NBA</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-1-0-%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88"><span class="nav-text">7.1 #0 能做什么</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-2-0-%E7%9A%84%E9%A3%8E%E9%99%A9"><span class="nav-text">7.2 #0 的风险</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E9%AA%8C%E8%AF%81%E5%B9%B3%E5%8F%B0%E7%9A%84%E4%B8%89%E9%81%93%E9%98%B2%E7%BA%BF"><span class="nav-text">8. 验证平台的三道防线</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-clocking-block%EF%BC%9A%E6%8A%8A%E9%87%87%E6%A0%B7%E5%92%8C%E9%A9%B1%E5%8A%A8%E7%A7%BB%E5%87%BA-Active"><span class="nav-text">8.1 clocking block：把采样和驱动移出 Active</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-program-%E5%9D%97%EF%BC%9A%E5%9C%A8-Reactive-%E5%8C%BA%E6%89%A7%E8%A1%8C"><span class="nav-text">8.2 program 块：在 Reactive 区执行</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-3-%E5%B9%B6%E5%8F%91%E6%96%AD%E8%A8%80%EF%BC%9APreponed-%E9%87%87%E6%A0%B7%EF%BC%8CObserved-%E6%B1%82%E5%80%BC"><span class="nav-text">8.3 并发断言：Preponed 采样，Observed 求值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-4-%E9%80%89%E5%9E%8B%E8%A1%A8"><span class="nav-text">8.4 选型表</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-%E8%B0%83%E8%AF%95%E8%B0%83%E5%BA%A6%E9%97%AE%E9%A2%98%E7%9A%84%E9%A1%BA%E5%BA%8F"><span class="nav-text">9. 调试调度问题的顺序</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">10. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#11-%E5%B0%8F%E7%BB%93"><span class="nav-text">11. 小结</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%94%A8%E6%B3%95"><span class="nav-text">1. 语法与用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%85%88%E5%9B%9E%E7%AD%94%E4%B8%89%E4%B8%AA%E9%97%AE%E9%A2%98"><span class="nav-text">1.1 先回答三个问题</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E6%97%B6%E9%97%B4%E6%A7%BD%E4%B8%8E%E4%B8%83%E4%B8%AA%E5%8C%BA%E5%9F%9F"><span class="nav-text">1.2 时间槽与七个区域</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E9%80%90%E5%8C%BA%E5%9F%9F%E7%9C%8B%E8%A1%8C%E4%B8%BA"><span class="nav-text">1.3 逐区域看行为</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-delta-cycle"><span class="nav-text">1.4 delta cycle</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E9%98%BB%E5%A1%9E%E4%B8%8E%E9%9D%9E%E9%98%BB%E5%A1%9E"><span class="nav-text">1.5 阻塞与非阻塞</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-%E7%AB%9E%E4%BA%89"><span class="nav-text">1.6 竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-7-0-%E7%9A%84%E8%AF%AD%E4%B9%89"><span class="nav-text">1.7 #0 的语义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-8-%E9%AA%8C%E8%AF%81%E5%B9%B3%E5%8F%B0%E7%9A%84%E4%B8%89%E9%81%93%E9%98%B2%E7%BA%BF"><span class="nav-text">1.8 验证平台的三道防线</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%A4%BA%E4%BE%8B"><span class="nav-text">2. 示例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-TB-%E4%B8%8E-DUT-%E7%9A%84%E7%AB%9E%E4%BA%89"><span class="nav-text">2.1 TB 与 DUT 的竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E4%BA%A4%E6%8D%A2%E4%B8%A4%E4%B8%AA%E5%AF%84%E5%AD%98%E5%99%A8"><span class="nav-text">2.2 交换两个寄存器</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E6%AD%A3%E5%B8%B8%E7%9A%84-delta-%E9%93%BE"><span class="nav-text">2.3 正常的 delta 链</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E6%98%BE%E7%A4%BA%E4%B8%8E%E6%9B%B4%E6%96%B0%E7%9A%84%E7%AB%9E%E4%BA%89"><span class="nav-text">2.4 显示与更新的竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-%E5%A4%9A%E7%BA%BF%E7%A8%8B%E5%85%B1%E4%BA%AB%E5%8F%98%E9%87%8F"><span class="nav-text">2.5 多线程共享变量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-clocking-block-%E9%A9%B1%E5%8A%A8%E4%B8%8E%E9%87%87%E6%A0%B7"><span class="nav-text">2.6 clocking block 驱动与采样</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-7-program-%E5%9D%97%E8%AF%BB%E5%8F%96%E7%A8%B3%E5%AE%9A%E5%80%BC"><span class="nav-text">2.7 program 块读取稳定值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-8-%E5%B9%B6%E5%8F%91%E6%96%AD%E8%A8%80%E7%9A%84%E4%B8%89%E6%AE%B5%E8%B0%83%E5%BA%A6"><span class="nav-text">2.8 并发断言的三段调度</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="nav-text">3. 异常情况</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E8%AE%A4%E4%B8%BA%E4%BB%A3%E7%A0%81%E4%BB%8E%E4%B8%8A%E5%88%B0%E4%B8%8B%E5%B0%B1%E6%98%AF%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F"><span class="nav-text">3.1 认为代码从上到下就是执行顺序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E8%AE%A4%E4%B8%BA-0-%E7%AD%89-NBA"><span class="nav-text">3.2 认为 #0 等 NBA</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E7%94%A8-1-%E8%BA%B2%E7%AB%9E%E4%BA%89"><span class="nav-text">3.3 用 #1 躲竞争</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-%E6%97%B6%E5%BA%8F%E9%80%BB%E8%BE%91%E7%94%A8%E9%98%BB%E5%A1%9E%E8%B5%8B%E5%80%BC"><span class="nav-text">3.4 时序逻辑用阻塞赋值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-TB-%E5%9C%A8-posedge-%E7%94%A8%E9%98%BB%E5%A1%9E%E8%B5%8B%E5%80%BC%E9%A9%B1%E5%8A%A8"><span class="nav-text">3.5 TB 在 posedge 用阻塞赋值驱动</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-monitor-%E5%9C%A8%E6%97%B6%E9%92%9F%E6%B2%BF%E7%9B%B4%E6%8E%A5%E8%AF%BB%E5%8E%9F%E5%A7%8B%E4%BF%A1%E5%8F%B7"><span class="nav-text">3.6 monitor 在时钟沿直接读原始信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-%E8%AE%A4%E4%B8%BA%E6%96%AD%E8%A8%80%E5%9C%A8-NBA-%E5%90%8E%E9%87%87%E6%A0%B7"><span class="nav-text">3.7 认为断言在 NBA 后采样</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-8-%E7%94%A8%E7%BB%84%E5%90%88%E7%8E%AF%E6%B5%8B%E8%AF%95-delta-%E8%A1%8C%E4%B8%BA"><span class="nav-text">3.8 用组合环测试 delta 行为</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-9-%E7%94%A8-display-%E6%A3%80%E6%9F%A5%E6%9C%80%E7%BB%88%E5%80%BC"><span class="nav-text">3.9 用 $display 检查最终值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-10-%E9%9D%A0-modport-%E8%A7%A3%E5%86%B3%E5%A4%9A%E9%A9%B1%E5%8A%A8"><span class="nav-text">3.10 靠 modport 解决多驱动</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-11-0-%E5%A0%86%E5%A4%AA%E5%A4%9A"><span class="nav-text">3.11 #0 堆太多</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-12-%E8%B0%83%E8%AF%95%E8%B0%83%E5%BA%A6%E9%97%AE%E9%A2%98%E7%9A%84%E9%A1%BA%E5%BA%8F"><span class="nav-text">3.12 调试调度问题的顺序</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B0%8F%E7%BB%93"><span class="nav-text">4. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -203,7 +203,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -256,7 +256,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog 调度语义：时间槽、区域、delta cycle 与竞争 | NEMO">
-      <meta itemprop="description" content="用时间槽与七个调度区域解释 SystemVerilog 的执行顺序：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，并配图说明 delta cycle、竞争和 clocking block。">
+      <meta itemprop="description" content="讲清时间槽与七个调度区域的语义：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，再给出竞争、delta 与 clocking block 示例，最后列出 #0 误用、阻塞赋值与多驱动等异常情况。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -297,18 +297,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.7k</span>
+      <span>3.3k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>13 分钟</span>
+      <span>12 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">用时间槽与七个调度区域解释 SystemVerilog 的执行顺序：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，并配图说明 delta cycle、竞争和 clocking block。</div>
+            <div class="post-description">讲清时间槽与七个调度区域的语义：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，再给出竞争、delta 与 clocking block 示例，最后列出 #0 误用、阻塞赋值与多驱动等异常情况。</div>
         </div>
       </header>
 
@@ -317,10 +317,11 @@
     
     <div class="post-body" itemprop="articleBody">
 <p>同一段代码，在 0 时刻执行，换一个仿真器结果却不同；波形上明明看到 <code>q</code> 已经变高，<code>$display</code> 打印的却还是旧值；给检查逻辑加了一句 <code>#0</code>，有时对了，有时错得更隐蔽。</p>
-<p>这些都不是“仿真器有 bug”，而是调度语义没有对齐。SystemVerilog 不是按源代码从上到下执行，而是把事件分配到同一个时间槽的不同区域，再按区域顺序推进。理解这套顺序，才能解释竞争、delta cycle、<code>#0</code> 和 clocking block。</p>
+<p>这些都不是“仿真器有 bug”，而是调度语义没有对齐。SystemVerilog 不是按源代码从上到下执行，而是把事件分配到同一个时间槽的不同区域，再按区域顺序推进。</p>
+<p>本文先讲时间槽、区域和 delta cycle 的语法，再给竞争、<code>#0</code> 和 clocking block 的例子，最后集中列出调度相关的异常。</p>
 <span id="more"></span>
 
-<h2 id="1-先回答三个问题"><a href="#1-先回答三个问题" class="headerlink" title="1. 先回答三个问题"></a>1. 先回答三个问题</h2><p>读任何一段时序代码，先问：</p>
+<h2 id="1-语法与用法"><a href="#1-语法与用法" class="headerlink" title="1. 语法与用法"></a>1. 语法与用法</h2><h3 id="1-1-先回答三个问题"><a href="#1-1-先回答三个问题" class="headerlink" title="1.1 先回答三个问题"></a>1.1 先回答三个问题</h3><p>读任何一段时序代码，先问：</p>
 <ol>
 <li><strong>同一时刻的多个进程，谁先执行？</strong></li>
 <li><strong>读一个信号时，看到的是更新前还是更新后的值？</strong></li>
@@ -330,9 +331,8 @@
 <p>看一个典型例子：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// testbench</span></span><br><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    din = <span class="number">1</span>;          <span class="comment">// 阻塞赋值</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// DUT</span></span><br><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    q &lt;= din;</span><br></pre></td></tr></table></figure>
 
-<p>两条 <code>always</code> 都在 <code>posedge clk</code> 触发。如果 TB 先执行，DUT 读到 <code>din = 1</code>；如果 DUT 先执行，读到旧值 0。标准不保证谁先，所以 <code>q</code> 的结果不确定。</p>
-<p>这不是靠“加一个 <code>#1</code>”就能可靠解决的问题。要真正解决，必须知道事件落在哪个区域。</p>
-<h2 id="2-时间槽与七个区域"><a href="#2-时间槽与七个区域" class="headerlink" title="2. 时间槽与七个区域"></a>2. 时间槽与七个区域</h2><p>仿真器维护一个事件队列。<strong>只有当当前时间槽内没有事件可处理时，仿真时间才前进</strong>。在同一个时间槽内，事件按区域顺序执行：</p>
+<p>两条 <code>always</code> 都在 <code>posedge clk</code> 触发。如果 TB 先执行，DUT 读到 <code>din = 1</code>；如果 DUT 先执行，读到旧值 0。标准不保证谁先，所以 <code>q</code> 的结果不确定。这不是靠“加一个 <code>#1</code>”就能可靠解决的问题。</p>
+<h3 id="1-2-时间槽与七个区域"><a href="#1-2-时间槽与七个区域" class="headerlink" title="1.2 时间槽与七个区域"></a>1.2 时间槽与七个区域</h3><p>仿真器维护一个事件队列。<strong>只有当当前时间槽内没有事件可处理时，仿真时间才前进</strong>。在同一个时间槽内，事件按区域顺序执行：</p>
 <p><img src="/images/systemverilog/scheduling-regions.svg" alt="图 1：一个时间槽内的调度区域" loading="lazy"></p>
 <p><em>图 1：一个时间槽内的七个区域。Preponed 只采样，Postponed 只收尾，中间五个区域负责执行与迭代。</em></p>
 <table>
@@ -386,16 +386,11 @@
 <li><strong>Postponed 是时间槽的最后一站</strong>，<code>$strobe</code> 在这里打印，能看到本拍所有 NBA 更新后的结果。</li>
 <li>同一区域内的多个进程，执行先后仍然不保证。</li>
 </ol>
-<h2 id="3-逐区域看行为"><a href="#3-逐区域看行为" class="headerlink" title="3. 逐区域看行为"></a>3. 逐区域看行为</h2><h3 id="3-1-Preponed：采样快照"><a href="#3-1-Preponed：采样快照" class="headerlink" title="3.1 Preponed：采样快照"></a>3.1 Preponed：采样快照</h3><p>Preponed 在每个时间槽只执行一次，作用是给并发断言和 clocking block 的输入拍一张“沿前快照”。</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// clocking block 的默认输入偏斜</span></span><br><span class="line"><span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step;</span><br></pre></td></tr></table></figure>
+<h3 id="1-3-逐区域看行为"><a href="#1-3-逐区域看行为" class="headerlink" title="1.3 逐区域看行为"></a>1.3 逐区域看行为</h3><p>Preponed 在每个时间槽只执行一次，给并发断言和 clocking block 的输入拍一张“沿前快照”：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step;</span><br></pre></td></tr></table></figure>
 
-<p><code>#1step</code> 表示在时钟沿前一个仿真精度单位采样，拿到的是沿前已经稳定的值。并发断言也在 preponed 采样，因此不会被同一拍的 NBA 更新影响。</p>
-<p>这就是为什么：</p>
-<ul>
-<li>断言里写 <code>req |-&gt; ##1 ack</code>，<code>##1</code> 对应下一个时钟沿。</li>
-<li>clocking block 里读 <code>cb.dout</code>，读到的是沿前值，而不是 DUT 刚更新后的值。</li>
-</ul>
-<h3 id="3-2-Active：大多数语句在这里执行"><a href="#3-2-Active：大多数语句在这里执行" class="headerlink" title="3.2 Active：大多数语句在这里执行"></a>3.2 Active：大多数语句在这里执行</h3><p>Active 是主战场：</p>
+<p><code>#1step</code> 表示在时钟沿前一个仿真精度单位采样，拿到的是沿前已经稳定的值。因此断言里写 <code>req |-&gt; ##1 ack</code>，<code>##1</code> 对应下一个时钟沿；clocking block 里读 <code>cb.dout</code>，读到的是沿前值。</p>
+<p>Active 是主战场：</p>
 <ul>
 <li>过程块从事件控制恢复后开始执行。</li>
 <li>阻塞赋值的右值求值和左值更新都在这里立即完成。</li>
@@ -404,59 +399,31 @@
 </ul>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    y = a &amp; b;      <span class="comment">// 右值求值与赋值都在 Active 完成</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p>注意：Active 区内的多个进程没有固定顺序。两个 <code>always</code> 块同时被同一个时钟沿唤醒时，谁先谁后由仿真器决定。</p>
-<h3 id="3-3-Inactive：-0-的落脚点"><a href="#3-3-Inactive：-0-的落脚点" class="headerlink" title="3.3 Inactive：#0 的落脚点"></a>3.3 Inactive：<code>#0</code> 的落脚点</h3><p><code>#0</code> 不推进仿真时间，只是把当前进程挪到 Inactive 区：</p>
+<p>Active 区内的多个进程没有固定顺序。</p>
+<p><code>#0</code> 不推进仿真时间，只是把当前进程挪到 Inactive 区：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">a = <span class="number">1</span>;       <span class="comment">// Active</span></span><br><span class="line">#<span class="number">0</span> a = <span class="number">2</span>;    <span class="comment">// Inactive</span></span><br></pre></td></tr></table></figure>
 
-<p>在同一个过程块中，<code>a = 1</code> 先执行，<code>a = 2</code> 后执行。但 <code>#0</code> 只保证“晚于当前 Active 事件”，不保证“晚于 NBA”。</p>
-<h3 id="3-4-NBA：非阻塞赋值的更新"><a href="#3-4-NBA：非阻塞赋值的更新" class="headerlink" title="3.4 NBA：非阻塞赋值的更新"></a>3.4 NBA：非阻塞赋值的更新</h3><p>非阻塞赋值分两步：</p>
-<ol>
-<li>语句执行时，在 Active 区求出右值。</li>
-<li>左值更新推迟到 NBA 区。</li>
-</ol>
+<p><code>#0</code> 只保证“晚于当前 Active 事件”，不保证“晚于 NBA”。</p>
+<p>非阻塞赋值分两步：语句执行时在 Active 区求出右值，左值更新推迟到 NBA 区。</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    q &lt;= d;       <span class="comment">// 右值 d 在 Active 读取</span></span><br><span class="line"><span class="keyword">end</span>               <span class="comment">// 左值 q 在 NBA 更新</span></span><br></pre></td></tr></table></figure>
 
-<p>NBA 更新可能唤醒下一拍的 <code>always</code> 块，也可能唤醒 <code>always_comb</code>，从而产生新的 delta cycle。但仿真时间不变。</p>
-<h3 id="3-5-Observed：断言求值"><a href="#3-5-Observed：断言求值" class="headerlink" title="3.5 Observed：断言求值"></a>3.5 Observed：断言求值</h3><p>Observed 区用 preponed 区采到的值来评估并发断言。它不执行用户过程代码，因此不会和 RTL 的赋值互相干扰。</p>
+<p>NBA 更新可能唤醒下一拍的 <code>always</code> 块，也可能唤醒 <code>always_comb</code>，从而产生新的 delta cycle，但仿真时间不变。</p>
+<p>Observed 区用 preponed 采到的值评估并发断言，不执行用户过程代码：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
 
-<p>断言看到的是“沿前采样值”，而不是 Active 区刚被阻塞赋值改过的值。这一点是断言稳定性的基础。</p>
-<h3 id="3-6-Reactive：动作块与-program"><a href="#3-6-Reactive：动作块与-program" class="headerlink" title="3.6 Reactive：动作块与 program"></a>3.6 Reactive：动作块与 program</h3><p>Reactive 区执行：</p>
-<ul>
-<li>并发断言的成功&#x2F;失败动作块。</li>
-<li><code>program</code> 块中的过程代码。</li>
-<li>断言的 <code>$error</code>、<code>$info</code>、覆盖率采样等。</li>
-</ul>
-<p>Reactive 区内部还包含 Re-Inactive、Re-NBA 等子区域，用于处理动作块中产生的零延时和非阻塞赋值。动作块如果驱动信号，可能再触发一轮 Active 事件，形成新的 delta。</p>
-<p><code>program</code> 块放在 Reactive 区，正是为了让它晚于 RTL 的 Active&#x2F;NBA，避免 testbench 与设计抢同一拍。</p>
-<h3 id="3-7-Postponed：收尾"><a href="#3-7-Postponed：收尾" class="headerlink" title="3.7 Postponed：收尾"></a>3.7 Postponed：收尾</h3><p>Postponed 在每个时间槽最后执行：</p>
+<p>Reactive 区执行并发断言的成功&#x2F;失败动作块、<code>program</code> 块中的过程代码、断言的 <code>$error</code> &#x2F; <code>$info</code> &#x2F; 覆盖率采样。它内部还包含 Re-Inactive、Re-NBA 等子区域。<code>program</code> 块放在这里，正是为了让它晚于 RTL 的 Active&#x2F;NBA。</p>
+<p>Postponed 在每个时间槽最后执行：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">$strobe</span>(<span class="string">&quot;final q=%b&quot;</span>, q);   <span class="comment">// 本拍所有更新完成后的值</span></span><br><span class="line"><span class="built_in">$monitor</span>(<span class="string">&quot;q=%b&quot;</span>, q);        <span class="comment">// 值变化时在时间槽末尾打印</span></span><br></pre></td></tr></table></figure>
 
-<p><code>$strobe</code> 和 <code>$monitor</code> 看到的是稳定值；<code>$display</code> 看到的是执行到它那一行时的值。这就是为什么在 NBA 赋值后立刻 <code>$display</code>，常常打印旧值。</p>
-<h2 id="4-delta-cycle：同一时刻内的迭代"><a href="#4-delta-cycle：同一时刻内的迭代" class="headerlink" title="4. delta cycle：同一时刻内的迭代"></a>4. delta cycle：同一时刻内的迭代</h2><p>delta cycle 是“不推进仿真时间的一轮事件处理”。它不是语言里的关键字，而是调度器的工作方式。</p>
+<p><code>$strobe</code> 和 <code>$monitor</code> 看到的是稳定值；<code>$display</code> 看到的是执行到它那一行时的值。</p>
+<h3 id="1-4-delta-cycle"><a href="#1-4-delta-cycle" class="headerlink" title="1.4 delta cycle"></a>1.4 delta cycle</h3><p>delta cycle 是“不推进仿真时间的一轮事件处理”，不是语言关键字，而是调度器的工作方式。</p>
 <p><img src="/images/systemverilog/scheduling-delta-cycle.svg" alt="图 2：delta cycle 的迭代过程" loading="lazy"></p>
 <p><em>图 2：Active → Inactive → NBA 反复迭代，直到没有新事件，才进入 Observed &#x2F; Reactive &#x2F; Postponed。</em></p>
-<h3 id="4-1-正常的-delta"><a href="#4-1-正常的-delta" class="headerlink" title="4.1 正常的 delta"></a>4.1 正常的 delta</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> q;</span><br><span class="line"><span class="keyword">logic</span> y;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    q &lt;= d;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_comb</span></span><br><span class="line">    y = q &amp; en;</span><br></pre></td></tr></table></figure>
-
-<p>时钟沿到来时：</p>
-<ol>
-<li>Active：<code>always_ff</code> 求出 <code>d</code>，调度 NBA 更新；<code>always_comb</code> 用旧 <code>q</code> 算出 <code>y</code>。</li>
-<li>NBA：<code>q</code> 更新。</li>
-<li>下一个 delta 的 Active：<code>q</code> 变化唤醒 <code>always_comb</code>，<code>y</code> 重新计算。</li>
-</ol>
-<p>整个过程仿真时间不变，但 <code>y</code> 经过了两次计算。这是正常的 delta 链，最终会稳定。</p>
-<h3 id="4-2-病态的-delta：组合环"><a href="#4-2-病态的-delta：组合环" class="headerlink" title="4.2 病态的 delta：组合环"></a>4.2 病态的 delta：组合环</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> a;</span><br><span class="line"><span class="keyword">assign</span> a = ~a;      <span class="comment">// 组合反馈，每个 delta 都翻转</span></span><br></pre></td></tr></table></figure>
-
-<p><code>a</code> 每次更新都会触发自己重新求值，形成零延时振荡。仿真器通常会报：</p>
+<p>正常的 delta 链会稳定下来；组合环则每个 delta 都翻转，仿真器会报迭代上限：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Delta cycle limit exceeded / iteration limit reached</span><br></pre></td></tr></table></figure>
 
-<p>这类问题不是“仿真太慢”，而是设计存在组合环。必须从 RTL 结构上消除。</p>
-<h3 id="4-3-如何观察-delta"><a href="#4-3-如何观察-delta" class="headerlink" title="4.3 如何观察 delta"></a>4.3 如何观察 delta</h3><ul>
-<li>在波形工具中把时间轴放大到同一时刻，可以看到同一时间点的多次跳变。</li>
-<li>打开仿真器的 delta cycle 跟踪&#x2F;事件日志。</li>
-<li>在关键位置用 <code>$strobe</code> 对比 <code>$display</code>，判断自己看到的是中间值还是最终值。</li>
-</ul>
-<h2 id="5-阻塞与非阻塞：从区域解释差异"><a href="#5-阻塞与非阻塞：从区域解释差异" class="headerlink" title="5. 阻塞与非阻塞：从区域解释差异"></a>5. 阻塞与非阻塞：从区域解释差异</h2><table>
+<p>观察 delta 的方法：在波形工具中把时间轴放大到同一时刻；打开仿真器的 delta cycle 跟踪日志；用 <code>$strobe</code> 对比 <code>$display</code>，判断看到的是中间值还是最终值。</p>
+<h3 id="1-5-阻塞与非阻塞"><a href="#1-5-阻塞与非阻塞" class="headerlink" title="1.5 阻塞与非阻塞"></a>1.5 阻塞与非阻塞</h3><table>
 <thead>
 <tr>
 <th>维度</th>
@@ -485,77 +452,37 @@
 <td>时序逻辑、跨进程通信</td>
 </tr>
 </tbody></table>
-<h3 id="5-1-交换两个寄存器"><a href="#5-1-交换两个寄存器" class="headerlink" title="5.1 交换两个寄存器"></a>5.1 交换两个寄存器</h3><p>非阻塞写法：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    a &lt;= b;</span><br><span class="line">    b &lt;= a;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>两条语句的右值都在 Active 区读取旧值，NBA 区统一更新，结果是真正的交换。</p>
-<p>阻塞写法：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    a = b;    <span class="comment">// a 立即变成旧 b</span></span><br><span class="line">    b = a;    <span class="comment">// b 读到的新 a，也就是旧 b</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>结果 <code>a</code> 和 <code>b</code> 都等于旧 <code>b</code>，交换失败。这不是“写法风格”问题，而是调度顺序直接改变了语义。</p>
-<h3 id="5-2-为什么组合逻辑用阻塞"><a href="#5-2-为什么组合逻辑用阻塞" class="headerlink" title="5.2 为什么组合逻辑用阻塞"></a>5.2 为什么组合逻辑用阻塞</h3><p>组合逻辑描述的是“输入变化后立即得到输出”，没有跨时钟存储的意图。阻塞赋值在 Active 区立即更新，符合这种语义。</p>
-<p>时序逻辑描述的是“时钟沿统一更新”，非阻塞赋值把所有左值更新集中到 NBA，避免进程顺序影响结果。</p>
-<h2 id="6-竞争：同一时刻的所有权冲突"><a href="#6-竞争：同一时刻的所有权冲突" class="headerlink" title="6. 竞争：同一时刻的所有权冲突"></a>6. 竞争：同一时刻的所有权冲突</h2><p>竞争的本质是：两个进程在同一时间槽访问同一个变量，而标准不规定顺序。</p>
+<p>组合逻辑描述“输入变化后立即得到输出”，阻塞赋值在 Active 区立即更新，符合这种语义。时序逻辑描述“时钟沿统一更新”，非阻塞赋值把所有左值更新集中到 NBA，避免进程顺序影响结果。</p>
+<h3 id="1-6-竞争"><a href="#1-6-竞争" class="headerlink" title="1.6 竞争"></a>1.6 竞争</h3><p>竞争的本质是：两个进程在同一时间槽访问同一个变量，而标准不规定顺序。</p>
 <p><img src="/images/systemverilog/scheduling-race.svg" alt="图 3：TB 阻塞驱动与 DUT 采样的两种顺序" loading="lazy"></p>
 <p><em>图 3：同一个 posedge，TB 先执行和 DUT 先执行会得到不同结果。</em></p>
-<h3 id="6-1-TB-与-DUT-的竞争"><a href="#6-1-TB-与-DUT-的竞争" class="headerlink" title="6.1 TB 与 DUT 的竞争"></a>6.1 TB 与 DUT 的竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// TB</span></span><br><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    din = <span class="number">1</span>;          <span class="comment">// 阻塞</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// DUT</span></span><br><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    q &lt;= din;</span><br></pre></td></tr></table></figure>
-
-<p>两种合法顺序：</p>
-<ul>
-<li>TB 先：DUT 读到 1，<code>q</code> 更新为 1。</li>
-<li>DUT 先：DUT 读到 0，<code>q</code> 更新为 0。</li>
-</ul>
-<p>同一个测试，不同仿真器或不同优化选项可能给出不同结果。</p>
-<h3 id="6-2-RTL-内部的竞争"><a href="#6-2-RTL-内部的竞争" class="headerlink" title="6.2 RTL 内部的竞争"></a>6.2 RTL 内部的竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk) a = b;</span><br><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk) b = a;</span><br></pre></td></tr></table></figure>
-
-<p>两个块都用阻塞赋值，结果取决于块谁先执行。改为非阻塞后，两个右值都在 Active 读取旧值，NBA 统一更新，结果确定。</p>
-<h3 id="6-3-显示与更新的竞争"><a href="#6-3-显示与更新的竞争" class="headerlink" title="6.3 显示与更新的竞争"></a>6.3 显示与更新的竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    q &lt;= d;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;q=%b&quot;</span>, q);   <span class="comment">// 可能打印旧值</span></span><br></pre></td></tr></table></figure>
-
-<p><code>$display</code> 在 Active 区执行，此时 NBA 还没更新。要打印稳定值，用 <code>$strobe</code>。</p>
-<h3 id="6-4-多线程共享变量"><a href="#6-4-多线程共享变量" class="headerlink" title="6.4 多线程共享变量"></a>6.4 多线程共享变量</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> count;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 两个线程同时执行</span></span><br><span class="line">count = count + <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
-
-<p>读-改-写不是原子操作，两个线程可能读到同一个旧值。应使用 semaphore、mailbox 或原子化的单线程所有权，而不是靠“应该不会同时跑到”。</p>
-<h3 id="6-5-消除竞争的原则"><a href="#6-5-消除竞争的原则" class="headerlink" title="6.5 消除竞争的原则"></a>6.5 消除竞争的原则</h3><ol>
+<p>消除竞争的原则：</p>
+<ol>
 <li>每个变量只有一个驱动者。</li>
 <li>时序逻辑统一使用非阻塞赋值。</li>
 <li>TB 驱动 DUT 输入时使用 clocking block。</li>
 <li>跨线程传递数据用 mailbox&#x2F;queue，不共享裸变量。</li>
 <li>观察稳定值用 <code>$strobe</code> 或下一个时钟沿。</li>
 </ol>
-<h2 id="7-0：移到-Inactive，不等于等待-NBA"><a href="#7-0：移到-Inactive，不等于等待-NBA" class="headerlink" title="7. #0：移到 Inactive，不等于等待 NBA"></a>7. <code>#0</code>：移到 Inactive，不等于等待 NBA</h2><p><code>#0</code> 把进程推迟到当前时间槽的 Inactive 区。它不推进仿真时间，也不保证看到 NBA 更新后的值。</p>
+<h3 id="1-7-0-的语义"><a href="#1-7-0-的语义" class="headerlink" title="1.7 #0 的语义"></a>1.7 <code>#0</code> 的语义</h3><p><code>#0</code> 把进程推迟到当前时间槽的 Inactive 区。它不推进仿真时间，也不保证看到 NBA 更新后的值：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> a;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    a = <span class="number">0</span>;</span><br><span class="line">    a &lt;= <span class="number">1</span>;                 <span class="comment">// 调度 NBA 更新</span></span><br><span class="line">    #<span class="number">0</span> <span class="built_in">$display</span>(<span class="string">&quot;a=%b&quot;</span>, a); <span class="comment">// Inactive 执行，仍是 0</span></span><br><span class="line">    <span class="built_in">$strobe</span>(<span class="string">&quot;strobe a=%b&quot;</span>, a); <span class="comment">// Postponed 执行，才是 1</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p>执行顺序：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">Active:    a = 0; a &lt;= 1; 调度 #0</span><br><span class="line">Inactive:  $display -&gt; a=0</span><br><span class="line">NBA:       a = 1</span><br><span class="line">Postponed: $strobe -&gt; a=1</span><br></pre></td></tr></table></figure>
 
-<p>所以 <code>#0</code> 常被误解为“等 NBA 完成”，实际上它排在 NBA 之前。</p>
-<h3 id="7-1-0-能做什么"><a href="#7-1-0-能做什么" class="headerlink" title="7.1 #0 能做什么"></a>7.1 <code>#0</code> 能做什么</h3><ul>
-<li>把当前进程排到同一时刻的其他 Active 事件之后。</li>
-<li>构造“同一时刻但顺序稍后”的激励。</li>
-<li>在旧代码中绕开某些顺序依赖。</li>
-</ul>
-<h3 id="7-2-0-的风险"><a href="#7-2-0-的风险" class="headerlink" title="7.2 #0 的风险"></a>7.2 <code>#0</code> 的风险</h3><ul>
-<li>不改变仿真时间，但增加 delta，拖慢仿真。</li>
-<li>跨工具行为不完全一致，仍可能引入竞争。</li>
-<li>不能替代 clocking block 的采样语义。</li>
-<li>在 RTL 中不可综合。</li>
-</ul>
-<p>需要确定性采样时，优先用 clocking block 或 <code>@(posedge clk)</code> 等下一拍，而不是堆 <code>#0</code>。</p>
-<h2 id="8-验证平台的三道防线"><a href="#8-验证平台的三道防线" class="headerlink" title="8. 验证平台的三道防线"></a>8. 验证平台的三道防线</h2><p><img src="/images/systemverilog/scheduling-clocking.svg" alt="图 4：clocking block 的采样与驱动时刻" loading="lazy"></p>
+<p><code>#0</code> 能做的：把当前进程排到同一时刻的其他 Active 事件之后；构造“同一时刻但顺序稍后”的激励。风险：增加 delta 拖慢仿真；跨工具行为不完全一致；不能替代 clocking block；在 RTL 中不可综合。</p>
+<h3 id="1-8-验证平台的三道防线"><a href="#1-8-验证平台的三道防线" class="headerlink" title="1.8 验证平台的三道防线"></a>1.8 验证平台的三道防线</h3><p><img src="/images/systemverilog/scheduling-clocking.svg" alt="图 4：clocking block 的采样与驱动时刻" loading="lazy"></p>
 <p><em>图 4：输入在沿前采样，输出在沿后驱动，TB 不再与 RTL 抢 Active 区。</em></p>
-<h3 id="8-1-clocking-block：把采样和驱动移出-Active"><a href="#8-1-clocking-block：把采样和驱动移出-Active" class="headerlink" title="8.1 clocking block：把采样和驱动移出 Active"></a>8.1 clocking block：把采样和驱动移出 Active</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> bus_if (<span class="keyword">input</span> <span class="keyword">logic</span> clk);</span><br><span class="line">    <span class="keyword">logic</span> din;</span><br><span class="line">    <span class="keyword">logic</span> dout;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">clocking</span> cb @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">output</span> din;</span><br><span class="line">        <span class="keyword">input</span>  dout;</span><br><span class="line">    <span class="keyword">endclocking</span></span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+<p>clocking block 把采样和驱动移出 Active：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> bus_if (<span class="keyword">input</span> <span class="keyword">logic</span> clk);</span><br><span class="line">    <span class="keyword">logic</span> din;</span><br><span class="line">    <span class="keyword">logic</span> dout;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">clocking</span> cb @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">output</span> din;</span><br><span class="line">        <span class="keyword">input</span>  dout;</span><br><span class="line">    <span class="keyword">endclocking</span></span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
 
 <p>TB 只跟时钟块打交道：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">bus<span class="variable">.cb</span><span class="variable">.din</span> &lt;= value;      <span class="comment">// 沿后驱动</span></span><br><span class="line"><span class="keyword">if</span> (bus<span class="variable">.cb</span><span class="variable">.dout</span>) ...      <span class="comment">// 沿前采样</span></span><br></pre></td></tr></table></figure>
 
-<p>这样 TB 不再直接写 <code>din</code>，也就不存在“TB 的阻塞赋值和 DUT 的采样谁先”的问题。</p>
-<h3 id="8-2-program-块：在-Reactive-区执行"><a href="#8-2-program-块：在-Reactive-区执行" class="headerlink" title="8.2 program 块：在 Reactive 区执行"></a>8.2 program 块：在 Reactive 区执行</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">program</span> <span class="keyword">automatic</span> test;</span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;settled dout=%b&quot;</span>, dut<span class="variable">.dout</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endprogram</span></span><br></pre></td></tr></table></figure>
-
-<p>program 块中的过程代码在 Reactive 区执行，晚于 RTL 的 Active&#x2F;NBA，因此读取的是稳定值。它适合写测试流程，不适合写需要精确驱动时序的 BFMs。</p>
-<h3 id="8-3-并发断言：Preponed-采样，Observed-求值"><a href="#8-3-并发断言：Preponed-采样，Observed-求值" class="headerlink" title="8.3 并发断言：Preponed 采样，Observed 求值"></a>8.3 并发断言：Preponed 采样，Observed 求值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
-
-<p>断言在 Preponed 采样，在 Observed 求值，动作块在 Reactive 执行。这三个区域都不与 RTL 的 Active 赋值抢顺序，所以断言结果稳定。</p>
-<h3 id="8-4-选型表"><a href="#8-4-选型表" class="headerlink" title="8.4 选型表"></a>8.4 选型表</h3><table>
+<p>program 块的过程代码在 Reactive 区执行，晚于 RTL 的 Active&#x2F;NBA，适合写测试流程，不适合写需要精确驱动时序的 BFMs。</p>
+<p>并发断言在 Preponed 采样、Observed 求值、动作块在 Reactive 执行，三个区域都不与 RTL 的 Active 赋值抢顺序。</p>
+<p>选型表：</p>
+<table>
 <thead>
 <tr>
 <th>场景</th>
@@ -594,29 +521,81 @@
 <td>Postponed 区执行</td>
 </tr>
 </tbody></table>
-<h2 id="9-调试调度问题的顺序"><a href="#9-调试调度问题的顺序" class="headerlink" title="9. 调试调度问题的顺序"></a>9. 调试调度问题的顺序</h2><ol>
+<h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-TB-与-DUT-的竞争"><a href="#2-1-TB-与-DUT-的竞争" class="headerlink" title="2.1 TB 与 DUT 的竞争"></a>2.1 TB 与 DUT 的竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// TB</span></span><br><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    din = <span class="number">1</span>;          <span class="comment">// 阻塞</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// DUT</span></span><br><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    q &lt;= din;</span><br></pre></td></tr></table></figure>
+
+<p>两种合法顺序：TB 先，DUT 读到 1；DUT 先，DUT 读到 0。同一个测试，不同仿真器或不同优化选项可能给出不同结果。</p>
+<h3 id="2-2-交换两个寄存器"><a href="#2-2-交换两个寄存器" class="headerlink" title="2.2 交换两个寄存器"></a>2.2 交换两个寄存器</h3><p>非阻塞写法：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    a &lt;= b;</span><br><span class="line">    b &lt;= a;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>两条语句的右值都在 Active 区读取旧值，NBA 区统一更新，结果是真正的交换。</p>
+<p>阻塞写法：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    a = b;    <span class="comment">// a 立即变成旧 b</span></span><br><span class="line">    b = a;    <span class="comment">// b 读到的是新 a，也就是旧 b</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>结果 <code>a</code> 和 <code>b</code> 都等于旧 <code>b</code>，交换失败。</p>
+<h3 id="2-3-正常的-delta-链"><a href="#2-3-正常的-delta-链" class="headerlink" title="2.3 正常的 delta 链"></a>2.3 正常的 delta 链</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> q;</span><br><span class="line"><span class="keyword">logic</span> y;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    q &lt;= d;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_comb</span></span><br><span class="line">    y = q &amp; en;</span><br></pre></td></tr></table></figure>
+
+<p>时钟沿到来时：</p>
+<ol>
+<li>Active：<code>always_ff</code> 求出 <code>d</code>，调度 NBA 更新；<code>always_comb</code> 用旧 <code>q</code> 算出 <code>y</code>。</li>
+<li>NBA：<code>q</code> 更新。</li>
+<li>下一个 delta 的 Active：<code>q</code> 变化唤醒 <code>always_comb</code>，<code>y</code> 重新计算。</li>
+</ol>
+<p>整个过程仿真时间不变，但 <code>y</code> 经过了两次计算，最终会稳定。</p>
+<h3 id="2-4-显示与更新的竞争"><a href="#2-4-显示与更新的竞争" class="headerlink" title="2.4 显示与更新的竞争"></a>2.4 显示与更新的竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    q &lt;= d;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;q=%b&quot;</span>, q);   <span class="comment">// 可能打印旧值</span></span><br></pre></td></tr></table></figure>
+
+<p><code>$display</code> 在 Active 区执行，此时 NBA 还没更新。要打印稳定值，用 <code>$strobe</code>。</p>
+<h3 id="2-5-多线程共享变量"><a href="#2-5-多线程共享变量" class="headerlink" title="2.5 多线程共享变量"></a>2.5 多线程共享变量</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> count;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 两个线程同时执行</span></span><br><span class="line">count = count + <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
+
+<p>读-改-写不是原子操作，两个线程可能读到同一个旧值。应使用 semaphore、mailbox 或单线程所有权。</p>
+<h3 id="2-6-clocking-block-驱动与采样"><a href="#2-6-clocking-block-驱动与采样" class="headerlink" title="2.6 clocking block 驱动与采样"></a>2.6 clocking block 驱动与采样</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> tb (bus_if bus);</span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        @(bus<span class="variable">.cb</span>);</span><br><span class="line">        bus<span class="variable">.cb</span><span class="variable">.din</span> &lt;= <span class="number">8&#x27;h55</span>;     <span class="comment">// 沿后驱动</span></span><br><span class="line"></span><br><span class="line">        @(bus<span class="variable">.cb</span>);</span><br><span class="line">        <span class="keyword">if</span> (bus<span class="variable">.cb</span><span class="variable">.dout</span>)         <span class="comment">// 沿前采样</span></span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;dout high&quot;</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>TB 不再直接写 <code>din</code>，也就不存在“TB 的阻塞赋值和 DUT 的采样谁先”的问题。</p>
+<h3 id="2-7-program-块读取稳定值"><a href="#2-7-program-块读取稳定值" class="headerlink" title="2.7 program 块读取稳定值"></a>2.7 program 块读取稳定值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">program</span> <span class="keyword">automatic</span> test;</span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;settled dout=%b&quot;</span>, dut<span class="variable">.dout</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endprogram</span></span><br></pre></td></tr></table></figure>
+
+<p>program 块中的过程代码在 Reactive 区执行，读取的是稳定值。</p>
+<h3 id="2-8-并发断言的三段调度"><a href="#2-8-并发断言的三段调度" class="headerlink" title="2.8 并发断言的三段调度"></a>2.8 并发断言的三段调度</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br><span class="line"></span><br><span class="line">a_req_ack: <span class="keyword">assert</span> <span class="keyword">property</span> (p_req_ack)</span><br><span class="line">    <span class="keyword">else</span> <span class="built_in">$error</span>(<span class="string">&quot;req without ack&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p>断言在 Preponed 采样、Observed 求值、失败动作在 Reactive 执行，结果稳定。</p>
+<h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-认为代码从上到下就是执行顺序"><a href="#3-1-认为代码从上到下就是执行顺序" class="headerlink" title="3.1 认为代码从上到下就是执行顺序"></a>3.1 认为代码从上到下就是执行顺序</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk) a = b;</span><br><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk) b = a;</span><br></pre></td></tr></table></figure>
+
+<p>同一区域内的进程顺序不保证。时序逻辑改用非阻塞赋值。</p>
+<h3 id="3-2-认为-0-等-NBA"><a href="#3-2-认为-0-等-NBA" class="headerlink" title="3.2 认为 #0 等 NBA"></a>3.2 认为 <code>#0</code> 等 NBA</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">a &lt;= <span class="number">1</span>;</span><br><span class="line">#<span class="number">0</span> <span class="built_in">$display</span>(<span class="string">&quot;a=%b&quot;</span>, a);   <span class="comment">// 仍是 0</span></span><br></pre></td></tr></table></figure>
+
+<p><code>#0</code> 在 Inactive，早于 NBA。要看更新后的值用 <code>$strobe</code>。</p>
+<h3 id="3-3-用-1-躲竞争"><a href="#3-3-用-1-躲竞争" class="headerlink" title="3.3 用 #1 躲竞争"></a>3.3 用 <code>#1</code> 躲竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">@(<span class="keyword">posedge</span> clk);</span><br><span class="line">#<span class="number">1</span>;</span><br><span class="line">sample();     <span class="comment">// 延迟依赖 timescale</span></span><br></pre></td></tr></table></figure>
+
+<p>延迟值依赖 timescale 和工具精度，换环境就失效。用 clocking block。</p>
+<h3 id="3-4-时序逻辑用阻塞赋值"><a href="#3-4-时序逻辑用阻塞赋值" class="headerlink" title="3.4 时序逻辑用阻塞赋值"></a>3.4 时序逻辑用阻塞赋值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    a = b;</span><br><span class="line">    b = a;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>同一块内顺序会改变语义，跨块还会产生竞争。时序逻辑统一用 <code>&lt;=</code>。</p>
+<h3 id="3-5-TB-在-posedge-用阻塞赋值驱动"><a href="#3-5-TB-在-posedge-用阻塞赋值驱动" class="headerlink" title="3.5 TB 在 posedge 用阻塞赋值驱动"></a>3.5 TB 在 <code>posedge</code> 用阻塞赋值驱动</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    din = <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
+
+<p>与 DUT 采样抢同一个 Active 区。用 clocking block 的 output。</p>
+<h3 id="3-6-monitor-在时钟沿直接读原始信号"><a href="#3-6-monitor-在时钟沿直接读原始信号" class="headerlink" title="3.6 monitor 在时钟沿直接读原始信号"></a>3.6 monitor 在时钟沿直接读原始信号</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    <span class="keyword">if</span> (valid &amp;&amp; ready) capture(addr, data);</span><br></pre></td></tr></table></figure>
+
+<p>可能读到 NBA 前的旧值。用 clocking block 的 input 采样。</p>
+<h3 id="3-7-认为断言在-NBA-后采样"><a href="#3-7-认为断言在-NBA-后采样" class="headerlink" title="3.7 认为断言在 NBA 后采样"></a>3.7 认为断言在 NBA 后采样</h3><p>断言在 Preponed 采样，早于所有更新。期望“更新后的值”时，把断言放到下一拍。</p>
+<h3 id="3-8-用组合环测试-delta-行为"><a href="#3-8-用组合环测试-delta-行为" class="headerlink" title="3.8 用组合环测试 delta 行为"></a>3.8 用组合环测试 delta 行为</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">assign</span> a = ~a;</span><br></pre></td></tr></table></figure>
+
+<p>仿真器可能直接报迭代上限。组合环要从 RTL 结构上消除。</p>
+<h3 id="3-9-用-display-检查最终值"><a href="#3-9-用-display-检查最终值" class="headerlink" title="3.9 用 $display 检查最终值"></a>3.9 用 <code>$display</code> 检查最终值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">$display</span>(<span class="string">&quot;q=%b&quot;</span>, q);   <span class="comment">// Active 区，可能是旧值</span></span><br></pre></td></tr></table></figure>
+
+<p>应使用 <code>$strobe</code> 或 <code>$monitor</code>。</p>
+<h3 id="3-10-靠-modport-解决多驱动"><a href="#3-10-靠-modport-解决多驱动" class="headerlink" title="3.10 靠 modport 解决多驱动"></a>3.10 靠 modport 解决多驱动</h3><p>modport 只约束视角，不阻止两个 output 同时驱动。每个信号只能有一个驱动者。</p>
+<h3 id="3-11-0-堆太多"><a href="#3-11-0-堆太多" class="headerlink" title="3.11 #0 堆太多"></a>3.11 <code>#0</code> 堆太多</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">#<span class="number">0</span>; #<span class="number">0</span>; #<span class="number">0</span>; sample();</span><br></pre></td></tr></table></figure>
+
+<p>不改变仿真时间，但增加 delta，拖慢仿真，跨工具行为还不一致。需要确定性采样时用 clocking block。</p>
+<h3 id="3-12-调试调度问题的顺序"><a href="#3-12-调试调度问题的顺序" class="headerlink" title="3.12 调试调度问题的顺序"></a>3.12 调试调度问题的顺序</h3><ol>
 <li><strong>确认区域</strong>：这段读写发生在 Active、NBA 还是 Postponed？</li>
 <li><strong>放大波形</strong>：把时间轴展开到同一时刻，看是否有多次 delta 跳变。</li>
 <li><strong>替换赋值</strong>：把可疑的阻塞赋值改成非阻塞，观察结果是否稳定。</li>
 <li><strong>检查多驱动</strong>：同一变量是否被多个 always&#x2F;assign 驱动？</li>
-<li><strong>换打印方式</strong>：用 <code>$strobe</code> 对比 <code>$display</code>，判断看到的是中间值还是最终值。</li>
+<li><strong>换打印方式</strong>：用 <code>$strobe</code> 对比 <code>$display</code>。</li>
 <li><strong>打开竞争检测</strong>：使用仿真器的 race 检查选项。</li>
 <li><strong>检查时钟块</strong>：采样&#x2F;驱动 skew 是否与协议一致？</li>
 <li><strong>检查断言</strong>：<code>disable iff</code> 是否正确，cover 是否真的触发？</li>
 </ol>
-<h2 id="10-常见误区"><a href="#10-常见误区" class="headerlink" title="10. 常见误区"></a>10. 常见误区</h2><ol>
-<li><strong>认为代码从上到下就是执行顺序</strong>：同一区域内的进程顺序不保证。</li>
-<li><strong>认为 <code>#0</code> 等 NBA</strong>：<code>#0</code> 在 Inactive，早于 NBA。</li>
-<li><strong>用 <code>#1</code> 躲竞争</strong>：延迟依赖 timescale，换工具就失效。</li>
-<li><strong>时序逻辑用阻塞赋值</strong>：同一块内顺序会改变语义，跨块产生竞争。</li>
-<li><strong>TB 在 <code>posedge</code> 用阻塞赋值驱动</strong>：与 DUT 采样抢同一个 Active 区。</li>
-<li><strong>monitor 在时钟沿直接读原始信号</strong>：可能读到 NBA 前的旧值，应使用 clocking block。</li>
-<li><strong>认为断言在 NBA 后采样</strong>：断言在 Preponed 采样，早于所有更新。</li>
-<li><strong>用组合环测试 delta 行为</strong>：仿真器可能直接报迭代上限。</li>
-<li><strong>用 <code>$display</code> 检查最终值</strong>：应使用 <code>$strobe</code>。</li>
-<li><strong>靠 modport 解决多驱动</strong>：modport 只约束视角，不阻止两个 output 同时驱动。</li>
-</ol>
-<h2 id="11-小结"><a href="#11-小结" class="headerlink" title="11. 小结"></a>11. 小结</h2><p>调度语义可以压缩成一张图：</p>
+<h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>调度语义可以压缩成一张图：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">Preponed（采样）</span><br><span class="line">   ↓</span><br><span class="line">Active（执行、阻塞赋值）</span><br><span class="line">   ↓</span><br><span class="line">Inactive（#0）</span><br><span class="line">   ↓</span><br><span class="line">NBA（非阻塞更新）</span><br><span class="line">   ↓</span><br><span class="line">Observed（断言求值）</span><br><span class="line">   ↓</span><br><span class="line">Reactive（动作块、program）</span><br><span class="line">   ↓</span><br><span class="line">Postponed（$strobe、$monitor）</span><br></pre></td></tr></table></figure>
 
 <p>其中 Active &#x2F; Inactive &#x2F; NBA 会循环迭代，形成 delta cycle；时间只在当前时间槽完全空闲后才前进。</p>
@@ -709,13 +688,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

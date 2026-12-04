@@ -191,7 +191,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -277,18 +277,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>656</span>
+      <span>2.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理命令行参数传递、文件读写与日志，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 $test$plusargs、$value$plusargs 的匹配与取值规则，以及 $fopen/$fscanf/$fdisplay 和 MCD 的用法，再给出回归配置、向量加载与日志示例，最后列出参数拼写、EOF 循环和文件描述符等异常情况。</div>
         </div>
       </header>
 
@@ -296,7 +296,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖命令行参数传递、文件读写与日志。</p>
+          <p>plusargs 让同一个仿真可执行文件通过命令行切换测试、种子和配置；文件 I&#x2F;O 让 testbench 读取向量、写出日志和比对结果。两者都是验证环境的“外部接口”，出错时往往不会报错，只会静默使用默认值或空数据。</p>
+<p>本文先讲 plusargs 和文件任务的语法，再给回归配置、向量加载和日志输出的例子，最后集中列出参数、EOF、文件描述符和缓冲方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-plusargs-file-io/#more" rel="contents">
@@ -378,18 +379,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>673</span>
+      <span>2.5k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>9 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理宏与条件编译、与 C 代码互操作，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 `define、字符串化、token 拼接和条件编译的语法，以及 DPI import/export、context/pure 和类型映射，再给出宏封装、C 加法和回调示例，最后列出宏展开、类型不匹配与链接等异常情况。</div>
         </div>
       </header>
 
@@ -397,7 +398,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖宏与条件编译、与 C 代码互操作。</p>
+          <p>预处理器在编译前做文本替换，DPI 在仿真时连接 SystemVerilog 与 C。两者都能显著减少重复或复用外部代码，也都容易把错误推迟到很难定位的阶段：宏展开后看不出原貌，DPI 参数类型对不上时可能直接破坏栈。</p>
+<p>本文先讲宏和 DPI 的语法，再给几个可落地的例子，最后集中列出展开、类型、生命周期和链接方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-preprocessor-dpi/#more" rel="contents">
@@ -479,18 +481,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>614</span>
+      <span>1.8k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>6 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理包与命名空间、:: 与 $root，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 package 的定义、import 与 :: 的解析规则，以及 $root 和 $unit 的定位，再给出类型共享、静态成员和 bind 示例，最后说明编译顺序、命名冲突与层次路径等异常情况。</div>
         </div>
       </header>
 
@@ -498,7 +500,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖包与命名空间、:: 与 $root。</p>
+          <p>package 把类型、参数、函数和类放进独立命名空间，是大型验证项目共享代码的基本单元。它解决的是“名字放在哪里、谁能看到、编译顺序怎么排”，而不是简单的文件包含。</p>
+<p><code>::</code>、<code>$root</code>、<code>$unit</code> 经常一起出现，但分别属于包作用域、绝对层次和编译单元作用域。混用会让代码在重构或换工具时突然找不到名字。本文先讲语法，再看几个典型用法，最后列出作用域相关的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-package-scope/#more" rel="contents">
@@ -580,18 +583,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>994</span>
+      <span>2.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>4 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理验证平台分层、激励的产生与驱动、观察与比对，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 generator、driver、monitor、scoreboard、coverage 与 env 的职责和数据流，再给出一个基于 class、mailbox、virtual interface 的最小平台示例，最后列出职责越界、无界队列、漏收尾与竞争等异常情况。</div>
         </div>
       </header>
 
@@ -599,7 +602,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖验证平台分层、激励的产生与驱动、观察与比对。</p>
+          <p>一个可维护的 testbench 不是一堆 initial 块的集合，而是职责清晰的分层结构：generator 决定“做什么”，driver 决定“怎么放到引脚上”，monitor 把引脚还原成事务，scoreboard 判断对错，coverage 统计场景。分层的目的不是好看，而是让每一层可以独立替换和复用。</p>
+<p>本文先讲各层的职责和连接方式，再给一个最小可运行的 class-based 平台骨架，最后列出职责越界、队列无界、漏收尾和竞争等异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-testbench-architecture/#more" rel="contents">
@@ -681,18 +685,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.1k</span>
+      <span>2.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>4 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理自检查平台、TB 与 RTL 的时序边界、程序块与验证域，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清错误计数、结束判定、clocking block 时序边界与 program block 的调度语义，再给出 checker、driver/monitor 和收尾示例，最后列出只打印不失败、提前结束、竞争与空测试等异常情况。</div>
         </div>
       </header>
 
@@ -700,7 +704,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖自检查平台、TB 与 RTL 的时序边界、程序块与验证域。</p>
+          <p>自检查 testbench 的核心是“仿真自己能判断对错”。没有自检查，回归只能靠人看波形；规模一上去，错误会被淹没在日志里。自检查不只是加几个 <code>$error</code>，还要有统一的错误计数、明确的结束条件和稳定的时序边界。</p>
+<p>本文先讲自检查平台的语法与调度基础，再给 checker、driver&#x2F;monitor 和收尾示例，最后列出“打印了但没失败”“提前结束”“竞争”等异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-self-checking-tb/#more" rel="contents">
@@ -782,18 +787,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.3k</span>
+      <span>2.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>5 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理信号量详解、邮箱与生产者消费者、命名事件与顺序等待等内容，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 semaphore 的许可、mailbox 的缓冲与 event 的广播语义，再给出互斥、生产者消费者、请求响应和阶段同步示例，最后列出许可泄漏、无界增长、事件错过与死锁等异常情况。</div>
         </div>
       </header>
 
@@ -801,7 +806,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖信号量详解、邮箱与生产者消费者、命名事件与顺序等待、进程间通信实战。</p>
+          <p>进程间通信（IPC）要解决三类问题：互斥访问共享资源、在生产者与消费者之间传递数据、通知一组线程“阶段开始了&#x2F;结束了”。SystemVerilog 用 semaphore、mailbox、event 分别覆盖这三类需求。</p>
+<p>这三个原语都能让线程阻塞，但阻塞的含义不同：semaphore 等许可，mailbox 等数据，event 等通知。混用会把“等数据”写成“等一个永远不来的事件”。本文先讲语法，再看典型通信模式，最后列出死锁和竞态相关的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-ipc/#more" rel="contents">
@@ -883,18 +889,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>354</span>
+      <span>1.8k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>1 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理线程同步手段，含代码示例与常见陷阱。</div>
+            <div class="post-description">从语法和阻塞语义讲清 event、semaphore、mailbox 的分工，再给出通知、互斥、资源池和生产者消费者示例，最后列出漏触发、许可泄漏与无界增长等异常情况。</div>
         </div>
       </header>
 
@@ -902,7 +908,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖线程同步手段。</p>
+          <p>并发线程需要协调三件事：谁知道“事情发生了”、谁能进入临界区、数据怎么从 A 传到 B。SystemVerilog 分别提供了 event、semaphore、mailbox。它们看起来都能“让线程等一等”，但语义完全不同，选错会把简单问题写成死锁。</p>
+<p>本文先讲三种原语的语法和阻塞行为，再用四个小例子说明典型用法，最后集中列出异常情况与排查顺序。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-thread-synchronization/#more" rel="contents">
@@ -984,18 +991,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.1k</span>
+      <span>2.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>4 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理动态创建线程、循环里派线程的经典坑、验证平台线程模板，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 fork...join_none 与 automatic 变量生命周期，解释循环里所有线程拿到最后一个索引的原因，再给出线程池、后台监控和看门狗模板，最后列出线程泄漏、作用域与竞态等异常情况。</div>
         </div>
       </header>
 
@@ -1003,7 +1010,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖动态创建线程、循环里派线程的经典坑、验证平台线程模板。</p>
+          <p>动态线程让 testbench 可以“按事务数量启动线程”：每个通道一个 driver、每个包一个 checker、每个请求一个超时监控。真正的问题不在 fork 语法，而在变量生命周期：循环变量在子线程真正执行前已经变了，任务局部变量可能被多次调用共享。</p>
+<p>本文先讲动态线程的作用域规则，再复现经典循环坑并给出三种修复，最后给线程池、后台监控和看门狗模板，集中列出线程泄漏与竞态相关的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-dynamic-threads/#more" rel="contents">
@@ -1085,18 +1093,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.4k</span>
+      <span>2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>5 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理并发进程的三种汇合方式、等待所有子进程结束、终止并发进程等内容，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 fork...join、join_any、join_none 的汇合语义，以及 wait fork、disable fork、命名块和 process 句柄的用法，再给出超时、后台监控和精确终止示例，最后列出孤儿线程、作用域误杀与死等异常。</div>
         </div>
       </header>
 
@@ -1104,7 +1112,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖并发进程的三种汇合方式、等待所有子进程结束、终止并发进程、进程句柄与控制。</p>
+          <p><code>fork...join</code> 启动并发进程，三种汇合方式决定父进程什么时候继续。真正容易出错的是汇合之后：<code>join_any</code> 的输家还在跑，<code>join_none</code> 的子线程没人回收，<code>disable fork</code> 杀掉了不该杀的兄弟线程。</p>
+<p>本文先讲 fork 家族和进程控制的语法，再给超时、后台监控、精确终止等例子，最后集中列出线程泄漏、作用域和死等方面的异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-fork-join/#more" rel="contents">
@@ -1186,18 +1195,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.2k</span>
+      <span>2.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>4 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理验证平台中的接口句柄、接口设计实践、常见陷阱与排查，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 virtual interface 的声明、赋值、参数化、modport 与 config_db 传递方式，再给出 driver、env、多通道和 monitor 示例，最后列出空句柄、类型不匹配、方向错误与采样竞争等异常情况。</div>
         </div>
       </header>
 
@@ -1205,7 +1214,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖验证平台中的接口句柄、接口设计实践、常见陷阱与排查。</p>
+          <p>class 是动态对象，interface 是静态硬件结构。class 不能直接例化 interface，但可以持有 <code>virtual interface</code> 句柄，在运行时访问真实的接口信号。driver、monitor、coverage 都通过这个句柄接入 DUT。</p>
+<p>virtual interface 的语法不多，问题多出在“句柄有没有赋值、类型是否匹配、方向有没有写反”。本文先讲声明和传递，再给 driver、env、多通道示例，最后集中列出空句柄、参数不一致和竞争等异常。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/02/systemverilog-virtual-interface/#more" rel="contents">
@@ -1254,13 +1264,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

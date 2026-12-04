@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理让优先级意图可检查、case 语句的完整性声明，含代码示例与常见陷阱。">
+    <meta name="description" content="讲清 unique、unique0、priority 加在 if 和 case 上的分支完整性语义，再给出译码器、中断仲裁与状态机示例，最后说明重叠条件、default 掩盖和工具支持等异常情况。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog unique 与 priority：完整性检查">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/03/31/systemverilog-unique-priority/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理让优先级意图可检查、case 语句的完整性声明，含代码示例与常见陷阱。">
+<meta property="og:description" content="讲清 unique、unique0、priority 加在 if 和 case 上的分支完整性语义，再给出译码器、中断仲裁与状态机示例，最后说明重叠条件、default 掩盖和工具支持等异常情况。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-03-31T15:00:00.000Z">
 <meta property="article:modified_time" content="2022-03-31T15:00:00.000Z">
@@ -34,6 +34,7 @@
 <meta property="article:tag" content="priority case">
 <meta property="article:tag" content="unique">
 <meta property="article:tag" content="unique case">
+<meta property="article:tag" content="unique0">
 <meta name="twitter:card" content="summary">
 
 
@@ -172,7 +173,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AE%A9%E4%BC%98%E5%85%88%E7%BA%A7%E6%84%8F%E5%9B%BE%E5%8F%AF%E6%A3%80%E6%9F%A5"><span class="nav-text">1. 让优先级意图可检查</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#unique-if"><span class="nav-text">unique if</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#priority-if"><span class="nav-text">priority if</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AF%B9%E6%AF%94"><span class="nav-text">对比</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-case-%E8%AF%AD%E5%8F%A5%E7%9A%84%E5%AE%8C%E6%95%B4%E6%80%A7%E5%A3%B0%E6%98%8E"><span class="nav-text">2. case 语句的完整性声明</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#unique-case"><span class="nav-text">unique case</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#priority-case"><span class="nav-text">priority case</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%BB%98%E8%AE%A4%E5%80%BC%E7%AD%96%E7%95%A5"><span class="nav-text">默认值策略</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%94%A8%E6%B3%95"><span class="nav-text">1. 语法与用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%9B%9B%E7%A7%8D%E4%BF%AE%E9%A5%B0"><span class="nav-text">1.1 四种修饰</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-unique-if"><span class="nav-text">1.2 unique if</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-priority-if"><span class="nav-text">1.3 priority if</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-unique-case"><span class="nav-text">1.4 unique case</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-priority-case"><span class="nav-text">1.5 priority case</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-unique0-case"><span class="nav-text">1.6 unique0 case</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%A4%BA%E4%BE%8B"><span class="nav-text">2. 示例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E5%AE%8C%E6%95%B4%E7%9A%84-2-%E9%80%89-1-%E8%AF%91%E7%A0%81%E5%99%A8"><span class="nav-text">2.1 完整的 2 选 1 译码器</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E4%B8%AD%E6%96%AD%E4%BC%98%E5%85%88%E7%BA%A7"><span class="nav-text">2.2 中断优先级</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E7%8A%B6%E6%80%81%E6%9C%BA"><span class="nav-text">2.3 状态机</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E5%9B%BA%E5%AE%9A%E4%BC%98%E5%85%88%E7%BA%A7%E4%BB%B2%E8%A3%81"><span class="nav-text">2.4 固定优先级仲裁</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="nav-text">3. 异常情况</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E6%8A%8A-unique-%E5%BD%93%E6%88%90%E8%87%AA%E5%8A%A8-else"><span class="nav-text">3.1 把 unique 当成自动 else</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E6%9D%A1%E4%BB%B6%E9%87%8D%E5%8F%A0"><span class="nav-text">3.2 条件重叠</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-priority-%E8%A2%AB%E8%AF%AF%E8%A7%A3%E4%B8%BA%E2%80%9C%E8%87%AA%E5%8A%A8%E5%8A%A0%E4%BC%98%E5%85%88%E7%BA%A7%E2%80%9D"><span class="nav-text">3.3 priority 被误解为“自动加优先级”</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-unique-case-%E5%8A%A0-default-%E5%90%8E%E4%B8%8D%E5%86%8D%E6%A3%80%E6%9F%A5%E6%96%B0%E5%A2%9E%E6%9E%9A%E4%B8%BE"><span class="nav-text">3.4 unique case 加 default 后不再检查新增枚举</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-casez-%E7%9A%84-%E4%B8%8E-x-z-%E6%B7%B7%E7%94%A8"><span class="nav-text">3.5 casez 的 ? 与 x&#x2F;z 混用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-%E5%9C%A8-always-comb-%E4%B8%AD%E6%BC%8F-default"><span class="nav-text">3.6 在 always_comb 中漏 default</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-%E4%BE%9D%E8%B5%96%E4%BB%BF%E7%9C%9F%E5%99%A8%E6%89%A7%E8%A1%8C-unique-%E6%A3%80%E6%9F%A5"><span class="nav-text">3.7 依赖仿真器执行 unique 检查</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-8-%E5%9C%A8%E6%9D%A1%E4%BB%B6%E9%87%8C%E5%86%99%E6%9C%89%E5%89%AF%E4%BD%9C%E7%94%A8%E7%9A%84%E8%A1%A8%E8%BE%BE%E5%BC%8F"><span class="nav-text">3.8 在条件里写有副作用的表达式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-9-unique0-%E7%9A%84%E5%85%BC%E5%AE%B9%E6%80%A7"><span class="nav-text">3.9 unique0 的兼容性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-10-%E6%8A%8A-unique-%E7%94%A8%E5%9C%A8%E9%AA%8C%E8%AF%81%E4%BB%A3%E7%A0%81%E7%9A%84%E8%BF%87%E7%A8%8B%E5%88%A4%E6%96%AD%E4%B8%8A"><span class="nav-text">3.10 把 unique 用在验证代码的过程判断上</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B0%8F%E7%BB%93"><span class="nav-text">4. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -198,7 +199,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -251,7 +252,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog unique 与 priority：完整性检查 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理让优先级意图可检查、case 语句的完整性声明，含代码示例与常见陷阱。">
+      <meta itemprop="description" content="讲清 unique、unique0、priority 加在 if 和 case 上的分支完整性语义，再给出译码器、中断仲裁与状态机示例，最后说明重叠条件、default 掩盖和工具支持等异常情况。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -292,18 +293,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>800</span>
+      <span>2.1k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>3 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理让优先级意图可检查、case 语句的完整性声明，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 unique、unique0、priority 加在 if 和 case 上的分支完整性语义，再给出译码器、中断仲裁与状态机示例，最后说明重叠条件、default 掩盖和工具支持等异常情况。</div>
         </div>
       </header>
 
@@ -311,61 +312,131 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖让优先级意图可检查、case 语句的完整性声明。</p>
+<p><code>unique</code> 与 <code>priority</code> 是加在 <code>if</code> 或 <code>case</code> 前的意图声明：这组分支是互斥的，还是有优先级的，是否允许一个都不命中。它们不改变分支本身的执行规则，而是让工具在“条件重叠、分支遗漏、出现 X&#x2F;Z”时给出检查结果。</p>
+<p>这类关键字最容易被当成“写了就更安全”。实际上，<code>unique</code> 不会自动补 <code>else</code>，<code>priority</code> 也不会自动产生优先级；用错反而会把锁存器或遗漏分支藏起来。</p>
 <span id="more"></span>
 
-<h2 id="1-让优先级意图可检查"><a href="#1-让优先级意图可检查" class="headerlink" title="1. 让优先级意图可检查"></a>1. 让优先级意图可检查</h2><p><code>unique</code> 与 <code>priority</code> 是加在 <code>if...else</code> 前的约束关键字，用来向工具和后续读者表达设计意图：分支是否互斥、是否存在优先级。</p>
-<h3 id="unique-if"><a href="#unique-if" class="headerlink" title="unique if"></a>unique if</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">unique</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b00</span>)      y = a;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b01</span>)        y = b;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b10</span>)        y = c;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p><code>unique</code> 表示条件互斥且完备：任意时刻恰好一个分支为真。若多个条件同时成立或都不成立，支持该检查的工具会报告警告或错误。上例缺少 <code>sel == 2&#39;b11</code> 的处理，仿真时 <code>y</code> 会保持前值，容易综合出锁存器。</p>
-<h3 id="priority-if"><a href="#priority-if" class="headerlink" title="priority if"></a>priority if</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">priority</span> <span class="keyword">if</span> (irq3)      irq = <span class="number">3</span>;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (irq2)          irq = <span class="number">2</span>;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (irq1)          irq = <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">else</span>                    irq = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p><code>priority</code> 表示分支按书写顺序具有优先级，允许多个条件同时成立，但靠前的分支优先。它适合中断仲裁、异常嵌套等场景。</p>
-<h3 id="对比"><a href="#对比" class="headerlink" title="对比"></a>对比</h3><table>
+<h2 id="1-语法与用法"><a href="#1-语法与用法" class="headerlink" title="1. 语法与用法"></a>1. 语法与用法</h2><h3 id="1-1-四种修饰"><a href="#1-1-四种修饰" class="headerlink" title="1.1 四种修饰"></a>1.1 四种修饰</h3><table>
 <thead>
 <tr>
-<th>关键字</th>
-<th>分支互斥</th>
-<th>分支完备</th>
-<th>工具可检查</th>
+<th>写法</th>
+<th>分支要求</th>
+<th>多个条件同时成立</th>
+<th>没有分支命中</th>
 </tr>
 </thead>
 <tbody><tr>
-<td><code>unique</code></td>
-<td>必须</td>
-<td>必须</td>
-<td>重叠&#x2F;遗漏均可报</td>
+<td><code>unique if</code></td>
+<td>恰好一个分支</td>
+<td>报违规</td>
+<td>报违规</td>
 </tr>
 <tr>
-<td><code>priority</code></td>
-<td>可不互斥</td>
-<td>不强制</td>
-<td>可报优先级缺失</td>
+<td><code>unique0 if</code></td>
+<td>至多一个分支</td>
+<td>报违规</td>
+<td>允许</td>
+</tr>
+<tr>
+<td><code>priority if</code></td>
+<td>至少一个分支</td>
+<td>允许，按书写顺序取第一个</td>
+<td>报违规</td>
+</tr>
+<tr>
+<td>普通 <code>if</code></td>
+<td>无</td>
+<td>按书写顺序取第一个</td>
+<td>允许</td>
 </tr>
 </tbody></table>
-<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>把 <code>unique</code> 当作“自动生成 else”：它只表达意图，不能替代默认分支。</li>
-<li>在验证代码中过度使用：工具支持不一致，可能只是装饰。</li>
-<li>忽略锁存器风险：unique if 缺少完备分支仍可能综合出锁存器。</li>
+<p><code>case</code> 版本同理：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>匹配要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>unique case</code></td>
+<td>恰好一个 item 匹配</td>
+</tr>
+<tr>
+<td><code>unique0 case</code></td>
+<td>至多一个 item 匹配</td>
+</tr>
+<tr>
+<td><code>priority case</code></td>
+<td>至少一个 item 匹配</td>
+</tr>
+<tr>
+<td>普通 <code>case</code></td>
+<td>无要求，第一个匹配项生效</td>
+</tr>
+</tbody></table>
+<p><code>else</code> 和 <code>default</code> 也算一个分支。加上它们可以兜底，避免无分支命中；但也会让 <code>unique</code> 不再暴露“条件遗漏”，只暴露“多个分支重叠”。</p>
+<p><code>unique0</code> 在较老的工具中可能不支持，使用前先确认工具版本。</p>
+<h3 id="1-2-unique-if"><a href="#1-2-unique-if" class="headerlink" title="1.2 unique if"></a>1.2 unique if</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">unique</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b00</span>)      y = a;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b01</span>)        y = b;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b10</span>)        y = c;</span><br><span class="line">    <span class="keyword">else</span>                          y = d;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>unique</code> 表示四个分支互斥，并且任意 <code>sel</code> 取值都恰好命中一个。若两个条件同时成立，支持检查的工具会报告违规。</p>
+<p>最后的 <code>else</code> 很重要：没有它，<code>sel == 2&#39;b11</code> 时没有任何分支，<code>y</code> 会保持旧值，组合逻辑可能推断出锁存器，<code>unique</code> 也会报告“无分支命中”。</p>
+<h3 id="1-3-priority-if"><a href="#1-3-priority-if" class="headerlink" title="1.3 priority if"></a>1.3 priority if</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">priority</span> <span class="keyword">if</span> (irq3)      irq = <span class="number">3</span>;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (irq2)          irq = <span class="number">2</span>;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">if</span> (irq1)          irq = <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">else</span>                    irq = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>priority</code> 表示至少有一个条件成立，并允许条件重叠。多个中断同时有效时，靠前的分支胜出。它适合中断仲裁、异常嵌套等“有优先级”的场景。</p>
+<p>注意：优先级来自 <code>if...else</code> 的书写顺序，不是 <code>priority</code> 关键字创造的。关键字只是告诉工具“这里确实需要优先级，并且至少要命中一个”。</p>
+<h3 id="1-4-unique-case"><a href="#1-4-unique-case" class="headerlink" title="1.4 unique case"></a>1.4 unique case</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;IDLE, READ, WRITE, DONE&#125; state_t;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">unique</span> <span class="keyword">case</span> (state)</span><br><span class="line">        IDLE:  next = READ;</span><br><span class="line">        READ:  next = WRITE;</span><br><span class="line">        WRITE: next = DONE;</span><br><span class="line">        DONE:  next = IDLE;</span><br><span class="line">    <span class="keyword">endcase</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>四个枚举值都覆盖了，<code>unique case</code> 可以检查“恰好一个分支匹配”。如果以后新增枚举成员却忘记加分支，检查工具会报告遗漏。</p>
+<h3 id="1-5-priority-case"><a href="#1-5-priority-case" class="headerlink" title="1.5 priority case"></a>1.5 priority case</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">priority</span> <span class="keyword">casez</span> (req)</span><br><span class="line">        <span class="number">4&#x27;b1</span>??? : grant = <span class="number">4&#x27;b1000</span>;</span><br><span class="line">        <span class="number">4&#x27;b01</span>?? : grant = <span class="number">4&#x27;b0100</span>;</span><br><span class="line">        <span class="number">4&#x27;b001</span>? : grant = <span class="number">4&#x27;b0010</span>;</span><br><span class="line">        <span class="number">4&#x27;b0001</span> : grant = <span class="number">4&#x27;b0001</span>;</span><br><span class="line">        <span class="keyword">default</span> : grant = <span class="number">4&#x27;b0000</span>;</span><br><span class="line">    <span class="keyword">endcase</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>这是典型的固定优先级仲裁：高位先判，第一个匹配的 <code>casez</code> 分支胜出。<code>priority</code> 检查至少有一个分支命中；<code>default</code> 保证 <code>req == 0</code> 时也有合法输出。</p>
+<h3 id="1-6-unique0-case"><a href="#1-6-unique0-case" class="headerlink" title="1.6 unique0 case"></a>1.6 unique0 case</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">unique0</span> <span class="keyword">case</span> (op)</span><br><span class="line">        <span class="number">2&#x27;b00</span>: y = a + b;</span><br><span class="line">        <span class="number">2&#x27;b01</span>: y = a - b;</span><br><span class="line">        <span class="keyword">default</span>: y = &#x27;<span class="number">0</span>;</span><br><span class="line">    <span class="keyword">endcase</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>unique0</code> 只要求“至多一个匹配”，允许一个都不匹配。它适合“某些编码不关心，但绝不允许两个同时匹配”的稀疏译码。</p>
+<h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-完整的-2-选-1-译码器"><a href="#2-1-完整的-2-选-1-译码器" class="headerlink" title="2.1 完整的 2 选 1 译码器"></a>2.1 完整的 2 选 1 译码器</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> decoder2 (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] sel,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] a, b, c, d,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] y</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">unique</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b00</span>)      y = a;</span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b01</span>)        y = b;</span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b10</span>)        y = c;</span><br><span class="line">        <span class="keyword">else</span>                          y = d;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>四个分支互斥且完备，<code>unique</code> 的检查与设计意图一致。若把最后一个 <code>else</code> 改成 <code>else if (sel == 2&#39;b11)</code>，<code>unique</code> 会检查遗漏，综合工具也可能推断出锁存器。</p>
+<h3 id="2-2-中断优先级"><a href="#2-2-中断优先级" class="headerlink" title="2.2 中断优先级"></a>2.2 中断优先级</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> irq_priority (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] irq,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] id,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span>       valid</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">priority</span> <span class="keyword">if</span> (irq[<span class="number">3</span>])      <span class="keyword">begin</span> id = <span class="number">2&#x27;d3</span>; valid = <span class="number">1&#x27;b1</span>; <span class="keyword">end</span></span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span> (irq[<span class="number">2</span>])          <span class="keyword">begin</span> id = <span class="number">2&#x27;d2</span>; valid = <span class="number">1&#x27;b1</span>; <span class="keyword">end</span></span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span> (irq[<span class="number">1</span>])          <span class="keyword">begin</span> id = <span class="number">2&#x27;d1</span>; valid = <span class="number">1&#x27;b1</span>; <span class="keyword">end</span></span><br><span class="line">        <span class="keyword">else</span> <span class="keyword">if</span> (irq[<span class="number">0</span>])          <span class="keyword">begin</span> id = <span class="number">2&#x27;d0</span>; valid = <span class="number">1&#x27;b1</span>; <span class="keyword">end</span></span><br><span class="line">        <span class="keyword">else</span>                      <span class="keyword">begin</span> id = <span class="number">2&#x27;d0</span>; valid = <span class="number">1&#x27;b0</span>; <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p><code>irq[3]</code> 优先级最高。多个中断同时有效是合法场景，<code>priority</code> 不会误报；但若所有中断都为 0，最后的 <code>else</code> 保证至少有一个分支执行。</p>
+<h3 id="2-3-状态机"><a href="#2-3-状态机" class="headerlink" title="2.3 状态机"></a>2.3 状态机</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> fsm (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>       clk,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>       rst_n,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>       start,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>       done,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] state</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;IDLE, BUSY, FINISH, ERROR&#125; state_t;</span><br><span class="line">    state_t cur, nxt;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">        nxt = cur;                    <span class="comment">// 默认保持，避免锁存器</span></span><br><span class="line">        <span class="keyword">unique</span> <span class="keyword">case</span> (cur)</span><br><span class="line">            IDLE:   <span class="keyword">if</span> (start) nxt = BUSY;</span><br><span class="line">            BUSY:   <span class="keyword">if</span> (done)  nxt = FINISH;</span><br><span class="line">            FINISH:            nxt = IDLE;</span><br><span class="line">            ERROR:             nxt = IDLE;</span><br><span class="line">        <span class="keyword">endcase</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk <span class="keyword">or</span> <span class="keyword">negedge</span> rst_n) <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">if</span> (!rst_n) cur &lt;= IDLE;</span><br><span class="line">        <span class="keyword">else</span>        cur &lt;= nxt;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">assign</span> state = cur;</span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>这里先给 <code>nxt</code> 默认值，再写 <code>unique case</code>。即使某个分支没有赋值，也不会推断出锁存器；<code>unique</code> 仍然负责检查枚举分支是否完整。</p>
+<h3 id="2-4-固定优先级仲裁"><a href="#2-4-固定优先级仲裁" class="headerlink" title="2.4 固定优先级仲裁"></a>2.4 固定优先级仲裁</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> arbiter (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] req,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] grant</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">priority</span> <span class="keyword">casez</span> (req)</span><br><span class="line">            <span class="number">4&#x27;b1</span>??? : grant = <span class="number">4&#x27;b1000</span>;</span><br><span class="line">            <span class="number">4&#x27;b01</span>?? : grant = <span class="number">4&#x27;b0100</span>;</span><br><span class="line">            <span class="number">4&#x27;b001</span>? : grant = <span class="number">4&#x27;b0010</span>;</span><br><span class="line">            <span class="number">4&#x27;b0001</span> : grant = <span class="number">4&#x27;b0001</span>;</span><br><span class="line">            <span class="keyword">default</span> : grant = <span class="number">4&#x27;b0000</span>;</span><br><span class="line">        <span class="keyword">endcase</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p><code>casez</code> 的 <code>?</code> 表示该位不关心。由于分支按书写顺序匹配，高位优先；<code>priority</code> 只检查至少一个分支命中，不改变“第一个匹配胜出”的规则。</p>
+<h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-把-unique-当成自动-else"><a href="#3-1-把-unique-当成自动-else" class="headerlink" title="3.1 把 unique 当成自动 else"></a>3.1 把 unique 当成自动 else</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b00</span>) y = a;</span><br><span class="line"><span class="keyword">else</span> <span class="keyword">if</span> (sel == <span class="number">2&#x27;b01</span>)   y = b;</span><br><span class="line"><span class="comment">// 没有处理 sel == 2&#x27;b10 / 2&#x27;b11</span></span><br></pre></td></tr></table></figure>
+
+<p><code>unique</code> 只报告遗漏，不会给 <code>y</code> 赋默认值。仿真中 <code>y</code> 可能保持前值，综合时可能推断锁存器。补全 <code>else</code> 或先给默认值。</p>
+<h3 id="3-2-条件重叠"><a href="#3-2-条件重叠" class="headerlink" title="3.2 条件重叠"></a>3.2 条件重叠</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">if</span> (a[<span class="number">0</span>]) y = <span class="number">1</span>;</span><br><span class="line"><span class="keyword">else</span> <span class="keyword">if</span> (a[<span class="number">1</span>])   y = <span class="number">2</span>;</span><br></pre></td></tr></table></figure>
+
+<p>当 <code>a[0]</code> 和 <code>a[1]</code> 同时为 1 时，两个条件都成立，<code>unique</code> 会报违规。若这是合法场景，应改用 <code>priority if</code> 或普通 <code>if</code>，明确“第一个胜出”。</p>
+<h3 id="3-3-priority-被误解为“自动加优先级”"><a href="#3-3-priority-被误解为“自动加优先级”" class="headerlink" title="3.3 priority 被误解为“自动加优先级”"></a>3.3 priority 被误解为“自动加优先级”</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">priority</span> <span class="keyword">if</span> (a) y = <span class="number">1</span>;</span><br><span class="line"><span class="keyword">else</span> <span class="keyword">if</span> (b)     y = <span class="number">2</span>;</span><br></pre></td></tr></table></figure>
+
+<p>优先级来自书写顺序，普通 <code>if...else</code> 本来就是第一个为真的分支胜出。<code>priority</code> 的作用是检查“至少有一个条件为真”，不是把条件重新排序。</p>
+<h3 id="3-4-unique-case-加-default-后不再检查新增枚举"><a href="#3-4-unique-case-加-default-后不再检查新增枚举" class="headerlink" title="3.4 unique case 加 default 后不再检查新增枚举"></a>3.4 unique case 加 default 后不再检查新增枚举</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">case</span> (state)</span><br><span class="line">    IDLE: ...</span><br><span class="line">    READ: ...</span><br><span class="line">    <span class="keyword">default</span>: next = IDLE;   <span class="comment">// 新增枚举成员也会落到 default</span></span><br><span class="line"><span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
+
+<p><code>default</code> 会让“遗漏分支”变成合法命中，<code>unique</code> 不再报告。若希望新增枚举时强制检查，去掉 <code>default</code>，让 <code>unique</code> 暴露遗漏；非法编码的恢复可以放在单独的 <code>if</code> 或综合约束里处理。</p>
+<h3 id="3-5-casez-的-与-x-z-混用"><a href="#3-5-casez-的-与-x-z-混用" class="headerlink" title="3.5 casez 的 ? 与 x&#x2F;z 混用"></a>3.5 casez 的 ? 与 x&#x2F;z 混用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">casez</span> (sel)</span><br><span class="line">    <span class="number">2&#x27;b1</span>? : ...</span><br><span class="line">    <span class="number">2</span>&#x27;b?<span class="number">1</span> : ...</span><br><span class="line"><span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
+
+<p>两个模式可能同时匹配 <code>2&#39;b11</code>。普通 <code>casez</code> 取第一个；<code>unique casez</code> 会报重叠。<code>casex</code> 把 <code>x</code>&#x2F;<code>z</code> 也当不关心，仿真与综合更容易出现歧义，除非有明确理由，否则优先用 <code>casez</code>。</p>
+<h3 id="3-6-在-always-comb-中漏-default"><a href="#3-6-在-always-comb-中漏-default" class="headerlink" title="3.6 在 always_comb 中漏 default"></a>3.6 在 always_comb 中漏 default</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">unique</span> <span class="keyword">case</span> (sel)</span><br><span class="line">        <span class="number">2&#x27;b00</span>: y = a;</span><br><span class="line">        <span class="number">2&#x27;b01</span>: y = b;</span><br><span class="line">    <span class="keyword">endcase</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>sel</code> 为其他值时没有赋值，组合逻辑推断锁存器。<code>unique</code> 的违规报告不能替代默认赋值。</p>
+<h3 id="3-7-依赖仿真器执行-unique-检查"><a href="#3-7-依赖仿真器执行-unique-检查" class="headerlink" title="3.7 依赖仿真器执行 unique 检查"></a>3.7 依赖仿真器执行 unique 检查</h3><p><code>unique</code>&#x2F;<code>priority</code> 的违规检查是否在仿真中报错，取决于工具和编译选项。不能把“仿真没报错”当成“分支一定完整”。综合工具的检查、lint 和形式验证要一起用。</p>
+<h3 id="3-8-在条件里写有副作用的表达式"><a href="#3-8-在条件里写有副作用的表达式" class="headerlink" title="3.8 在条件里写有副作用的表达式"></a>3.8 在条件里写有副作用的表达式</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">if</span> (next_valid()) y = <span class="number">1</span>;</span><br><span class="line"><span class="keyword">else</span> <span class="keyword">if</span> (next_valid()) y = <span class="number">2</span>;</span><br></pre></td></tr></table></figure>
+
+<p>条件函数如果有副作用，多次求值或工具优化后的求值次数可能不同，行为难以预测。<code>unique</code>&#x2F;<code>priority</code> 的条件应只做纯组合判断。</p>
+<h3 id="3-9-unique0-的兼容性"><a href="#3-9-unique0-的兼容性" class="headerlink" title="3.9 unique0 的兼容性"></a>3.9 unique0 的兼容性</h3><p><code>unique0</code> 是较新的关键字，老版本工具可能不支持。若项目需要兼容旧工具，用普通 <code>case</code> 加显式检查，或确认工具版本后再用。</p>
+<h3 id="3-10-把-unique-用在验证代码的过程判断上"><a href="#3-10-把-unique-用在验证代码的过程判断上" class="headerlink" title="3.10 把 unique 用在验证代码的过程判断上"></a>3.10 把 unique 用在验证代码的过程判断上</h3><p>验证代码中的 <code>if</code> 通常不需要 <code>unique</code>。工具对验证代码的检查支持不一致，写了也可能只是装饰。<code>unique</code>&#x2F;<code>priority</code> 主要用在 RTL 的组合译码、状态机和仲裁逻辑中。</p>
+<h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>选择关键字前先回答三个问题：</p>
+<ol>
+<li>这些条件是否互斥？互斥用 <code>unique</code>。</li>
+<li>是否允许一个都不命中？允许用 <code>unique0</code>，不允许用 <code>unique</code>。</li>
+<li>是否存在优先级？存在用 <code>priority</code>，并接受“第一个为真&#x2F;第一个匹配”的规则。</li>
 </ol>
-<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>unique&#x2F;priority 的核心价值是把隐含假设变成显式声明。写之前先问：这些条件是否互斥？是否有优先级？答清楚再选关键字。</p>
-<h2 id="2-case-语句的完整性声明"><a href="#2-case-语句的完整性声明" class="headerlink" title="2. case 语句的完整性声明"></a>2. case 语句的完整性声明</h2><p><code>case</code> 语句同样可以加 <code>unique</code> &#x2F; <code>priority</code> 修饰，用来声明分支互斥性或优先级。与 if-else 相比，case 更常用于译码器和状态机。</p>
-<h3 id="unique-case"><a href="#unique-case" class="headerlink" title="unique case"></a>unique case</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;IDLE, READ, WRITE, DONE&#125; state_t;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">unique</span> <span class="keyword">case</span> (state)</span><br><span class="line">        IDLE:  next = READ;</span><br><span class="line">        READ:  next = WRITE;</span><br><span class="line">        WRITE: next = DONE;</span><br><span class="line">        DONE:  next = IDLE;</span><br><span class="line">    <span class="keyword">endcase</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>枚举已覆盖全部取值，因此 <code>unique case</code> 可以省略 default。若后续新增枚举成员却忘记增加分支，检查工具会报错。</p>
-<h3 id="priority-case"><a href="#priority-case" class="headerlink" title="priority case"></a>priority case</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">priority</span> <span class="keyword">casez</span> (req)</span><br><span class="line">        <span class="number">4&#x27;b1</span>??? : grant = <span class="number">4&#x27;b1000</span>;</span><br><span class="line">        <span class="number">4&#x27;b01</span>?? : grant = <span class="number">4&#x27;b0100</span>;</span><br><span class="line">        <span class="number">4&#x27;b001</span>? : grant = <span class="number">4&#x27;b0010</span>;</span><br><span class="line">        <span class="number">4&#x27;b0001</span> : grant = <span class="number">4&#x27;b0001</span>;</span><br><span class="line">        <span class="keyword">default</span> : grant = <span class="number">4&#x27;b0000</span>;</span><br><span class="line">    <span class="keyword">endcase</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p><code>priority casez</code> 表达“高位优先仲裁”：多个 req 同时有效时，靠前的分支胜出。</p>
-<h3 id="默认值策略"><a href="#默认值策略" class="headerlink" title="默认值策略"></a>默认值策略</h3><p>即使写了 <code>unique</code>，也建议保留 <code>default</code> 分支处理非法编码：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">case</span> (state)</span><br><span class="line">    IDLE: ...;</span><br><span class="line">    ...</span><br><span class="line">    <span class="keyword">default</span>: next = IDLE;   <span class="comment">// 非法状态恢复</span></span><br><span class="line"><span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
-
-<p>这样既保留唯一性检查，又避免状态机跑飞。</p>
-<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>用 <code>unique case</code> 替代穷举：关键字不生成分支，只检查分支。</li>
-<li>casez 中 <code>?</code> 与 <code>x</code> 混用导致匹配歧义。</li>
-<li>把 priority case 当成无优先级的并行译码。</li>
-</ol>
-<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>unique 用于“恰好一个分支”，priority 用于“按顺序取第一个”。casez&#x2F;casex 处理无关位，default 处理非法态，三者组合才能写出健壮的译码逻辑。</p>
+<p>关键字只表达意图，不生成逻辑。默认赋值、<code>else</code>&#x2F;<code>default</code> 和 <code>casez</code> 的匹配规则仍然要自己写对。</p>
 
     </div>
 
@@ -401,6 +472,7 @@
               <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
               <a href="/tags/unique/" rel="tag"># unique</a>
               <a href="/tags/priority/" rel="tag"># priority</a>
+              <a href="/tags/unique0/" rel="tag"># unique0</a>
               <a href="/tags/unique-case/" rel="tag"># unique case</a>
               <a href="/tags/priority-case/" rel="tag"># priority case</a>
           </div>
@@ -448,13 +520,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

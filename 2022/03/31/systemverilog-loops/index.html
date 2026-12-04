@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理过程循环与硬件循环的区别、最可靠的两种用法、按数组维度自动遍历等内容，含代码示例与常见陷阱。">
+    <meta name="description" content="讲清 for、foreach、while、do-while、repeat、forever 的语法与可综合边界，再给出 RTL 展开、数组遍历、超时等待、突发激励和时钟生成示例，最后列出死循环、变量上界与 break&#x2F;continue 等异常情况。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog 循环：for、foreach、while、repeat 与跳转">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/03/31/systemverilog-loops/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理过程循环与硬件循环的区别、最可靠的两种用法、按数组维度自动遍历等内容，含代码示例与常见陷阱。">
+<meta property="og:description" content="讲清 for、foreach、while、do-while、repeat、forever 的语法与可综合边界，再给出 RTL 展开、数组遍历、超时等待、突发激励和时钟生成示例，最后列出死循环、变量上界与 break&#x2F;continue 等异常情况。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-03-31T08:00:00.000Z">
 <meta property="article:modified_time" content="2022-03-31T08:00:00.000Z">
@@ -38,7 +38,6 @@
 <meta property="article:tag" content="repeat">
 <meta property="article:tag" content="while">
 <meta property="article:tag" content="循环">
-<meta property="article:tag" content="时钟">
 <meta name="twitter:card" content="summary">
 
 
@@ -177,7 +176,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%BF%87%E7%A8%8B%E5%BE%AA%E7%8E%AF%E4%B8%8E%E7%A1%AC%E4%BB%B6%E5%BE%AA%E7%8E%AF%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="nav-text">1. 过程循环与硬件循环的区别</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%9C%80%E5%8F%AF%E9%9D%A0%E7%9A%84%E4%B8%A4%E7%A7%8D%E7%94%A8%E6%B3%95"><span class="nav-text">2. 最可靠的两种用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#RTL-%E4%B8%AD%E7%9A%84%E5%9B%BA%E5%AE%9A%E8%BE%B9%E7%95%8C%E5%BE%AA%E7%8E%AF"><span class="nav-text">RTL 中的固定边界循环</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%AA%8C%E8%AF%81%E4%B8%AD%E7%9A%84%E9%81%8D%E5%8E%86"><span class="nav-text">验证中的遍历</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E9%94%99%E8%AF%AF"><span class="nav-text">常见错误</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E6%8C%89%E6%95%B0%E7%BB%84%E7%BB%B4%E5%BA%A6%E8%87%AA%E5%8A%A8%E9%81%8D%E5%8E%86"><span class="nav-text">3. 按数组维度自动遍历</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E5%BD%A2%E5%BC%8F"><span class="nav-text">基本形式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84"><span class="nav-text">多维数组</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%83%A8%E5%88%86%E7%BB%B4%E5%BA%A6%E9%81%8D%E5%8E%86"><span class="nav-text">部分维度遍历</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E6%9D%A1%E4%BB%B6%E9%A9%B1%E5%8A%A8%E7%9A%84%E5%BE%AA%E7%8E%AF"><span class="nav-text">4. 条件驱动的循环</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#while"><span class="nav-text">while</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#do-while"><span class="nav-text">do-while</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-2"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E6%8C%89%E6%AC%A1%E6%95%B0%E9%87%8D%E5%A4%8D%E6%BF%80%E5%8A%B1"><span class="nav-text">5. 按次数重复激励</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E7%94%A8%E6%B3%95"><span class="nav-text">基本用法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B8%E5%9E%8B%E5%9C%BA%E6%99%AF"><span class="nav-text">典型场景</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-2"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-3"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E6%97%A0%E9%99%90%E5%BE%AA%E7%8E%AF%E4%B8%8E%E6%97%B6%E9%92%9F%E7%94%9F%E6%88%90"><span class="nav-text">6. 无限循环与时钟生成</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%97%B6%E9%92%9F%E7%94%9F%E6%88%90"><span class="nav-text">时钟生成</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%80%E5%87%BA%E6%97%A0%E9%99%90%E5%BE%AA%E7%8E%AF"><span class="nav-text">退出无限循环</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-3"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-4"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E6%94%B9%E5%8F%98%E5%BE%AA%E7%8E%AF%E8%8A%82%E5%A5%8F"><span class="nav-text">7. 改变循环节奏</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E7%94%A8%E6%B3%95-1"><span class="nav-text">基本用法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B7%B3%E5%87%BA%E5%91%BD%E5%90%8D%E5%9D%97"><span class="nav-text">跳出命名块</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%AA%8C%E8%AF%81%E4%B8%AD%E7%9A%84-retry"><span class="nav-text">验证中的 retry</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-4"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-5"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%94%A8%E6%B3%95"><span class="nav-text">1. 语法与用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-for"><span class="nav-text">1.1 for</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-foreach"><span class="nav-text">1.2 foreach</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-while-%E4%B8%8E-do-while"><span class="nav-text">1.3 while 与 do-while</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-repeat"><span class="nav-text">1.4 repeat</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-forever"><span class="nav-text">1.5 forever</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-break%E3%80%81continue-%E4%B8%8E-disable"><span class="nav-text">1.6 break、continue 与 disable</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-7-%E5%8F%AF%E7%BB%BC%E5%90%88%E8%BE%B9%E7%95%8C"><span class="nav-text">1.7 可综合边界</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%A4%BA%E4%BE%8B"><span class="nav-text">2. 示例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-RTL%EF%BC%9A%E7%BB%84%E5%90%88%E9%80%BB%E8%BE%91%E5%B1%95%E5%BC%80"><span class="nav-text">2.1 RTL：组合逻辑展开</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-RTL%EF%BC%9Agenerate-for"><span class="nav-text">2.2 RTL：generate for</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-TB%EF%BC%9A%E6%8C%89%E6%97%B6%E9%92%9F%E9%A9%B1%E5%8A%A8%E4%BA%8B%E5%8A%A1"><span class="nav-text">2.3 TB：按时钟驱动事务</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-foreach%EF%BC%9A%E4%BA%8C%E7%BB%B4%E6%95%B0%E7%BB%84%E5%88%9D%E5%A7%8B%E5%8C%96"><span class="nav-text">2.4 foreach：二维数组初始化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-while%EF%BC%9A%E5%B8%A6%E8%B6%85%E6%97%B6%E7%9A%84%E7%AD%89%E5%BE%85"><span class="nav-text">2.5 while：带超时的等待</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-repeat%EF%BC%9A%E5%9B%BA%E5%AE%9A%E9%95%BF%E5%BA%A6%E7%AA%81%E5%8F%91"><span class="nav-text">2.6 repeat：固定长度突发</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-7-forever%EF%BC%9A%E6%97%B6%E9%92%9F%E7%94%9F%E6%88%90"><span class="nav-text">2.7 forever：时钟生成</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-8-break-continue%EF%BC%9A%E5%B8%A6%E9%87%8D%E8%AF%95%E7%9A%84%E5%8F%91%E9%80%81"><span class="nav-text">2.8 break&#x2F;continue：带重试的发送</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="nav-text">3. 异常情况</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-RTL-%E4%B8%AD%E7%94%A8%E5%8F%98%E9%87%8F%E4%BD%9C%E4%B8%BA%E5%BE%AA%E7%8E%AF%E4%B8%8A%E7%95%8C"><span class="nav-text">3.1 RTL 中用变量作为循环上界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E5%9C%A8-RTL-%E5%BE%AA%E7%8E%AF%E4%BD%93%E9%87%8C%E5%86%99%E5%BB%B6%E6%97%B6%E6%88%96%E4%BA%8B%E4%BB%B6%E6%8E%A7%E5%88%B6"><span class="nav-text">3.2 在 RTL 循环体里写延时或事件控制</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E5%9C%A8%E5%BE%AA%E7%8E%AF%E4%BD%93%E4%B8%AD%E4%BF%AE%E6%94%B9%E5%BE%AA%E7%8E%AF%E5%8F%98%E9%87%8F"><span class="nav-text">3.3 在循环体中修改循环变量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-while-%E6%B2%A1%E6%9C%89%E6%8E%A8%E8%BF%9B%E6%97%B6%E9%97%B4"><span class="nav-text">3.4 while 没有推进时间</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-while-%E6%9D%A1%E4%BB%B6%E4%BE%9D%E8%B5%96-X"><span class="nav-text">3.5 while 条件依赖 X</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-repeat-%E6%AC%A1%E6%95%B0%E4%B8%BA-0-%E6%88%96%E8%B4%9F%E6%95%B0"><span class="nav-text">3.6 repeat 次数为 0 或负数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-%E4%BB%A5%E4%B8%BA-repeat-%E4%BC%9A%E9%87%8D%E6%96%B0%E6%B1%82%E5%80%BC%E6%AC%A1%E6%95%B0"><span class="nav-text">3.7 以为 repeat 会重新求值次数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-8-break-%E5%8F%AA%E8%B7%B3%E5%87%BA%E6%9C%80%E8%BF%91%E4%B8%80%E5%B1%82"><span class="nav-text">3.8 break 只跳出最近一层</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-9-continue-%E8%B7%B3%E8%BF%87%E4%BA%86%E6%97%B6%E9%92%9F%E6%8E%A8%E8%BF%9B"><span class="nav-text">3.9 continue 跳过了时钟推进</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-10-foreach-%E4%B8%AD%E4%BF%AE%E6%94%B9%E6%95%B0%E7%BB%84%E5%B0%BA%E5%AF%B8"><span class="nav-text">3.10 foreach 中修改数组尺寸</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-11-%E5%85%B3%E8%81%94%E6%95%B0%E7%BB%84-foreach-%E7%9A%84%E9%A1%BA%E5%BA%8F"><span class="nav-text">3.11 关联数组 foreach 的顺序</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-12-%E5%9C%A8%E5%BE%AA%E7%8E%AF%E9%87%8C-fork%E2%80%A6join-none-%E6%8D%95%E8%8E%B7%E7%B4%A2%E5%BC%95"><span class="nav-text">3.12 在循环里 fork…join_none 捕获索引</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-13-disable-%E7%9A%84%E4%BD%9C%E7%94%A8%E5%9F%9F"><span class="nav-text">3.13 disable 的作用域</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-14-%E5%BE%AA%E7%8E%AF%E5%8F%98%E9%87%8F%E6%BA%A2%E5%87%BA"><span class="nav-text">3.14 循环变量溢出</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-15-%E5%9C%A8-RTL-%E4%B8%AD%E4%BD%BF%E7%94%A8-break-continue"><span class="nav-text">3.15 在 RTL 中使用 break&#x2F;continue</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B0%8F%E7%BB%93"><span class="nav-text">4. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -203,7 +202,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -256,7 +255,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog 循环：for、foreach、while、repeat 与跳转 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理过程循环与硬件循环的区别、最可靠的两种用法、按数组维度自动遍历等内容，含代码示例与常见陷阱。">
+      <meta itemprop="description" content="讲清 for、foreach、while、do-while、repeat、forever 的语法与可综合边界，再给出 RTL 展开、数组遍历、超时等待、突发激励和时钟生成示例，最后列出死循环、变量上界与 break&#x2F;continue 等异常情况。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -297,18 +296,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>2.1k</span>
+      <span>2.4k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>8 分钟</span>
+      <span>9 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理过程循环与硬件循环的区别、最可靠的两种用法、按数组维度自动遍历等内容，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 for、foreach、while、do-while、repeat、forever 的语法与可综合边界，再给出 RTL 展开、数组遍历、超时等待、突发激励和时钟生成示例，最后列出死循环、变量上界与 break/continue 等异常情况。</div>
         </div>
       </header>
 
@@ -316,141 +315,179 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖过程循环与硬件循环的区别、最可靠的两种用法、按数组维度自动遍历、条件驱动的循环、按次数重复激励、无限循环与时钟生成、改变循环节奏。</p>
+<p>循环在 RTL 和 testbench 里是两种东西：RTL 中的循环描述并行硬件，边界必须是编译期常数；验证中的循环只是软件控制流，可以带延时、事件和任意退出条件。把两者混在一起，轻则综合报错，重则仿真通过、硬件行为完全不同。</p>
+<p>本文先讲各类循环的语法和适用边界，再给 RTL 与 TB 的例子，最后集中列出死循环、变量上界、循环变量捕获等异常。</p>
 <span id="more"></span>
 
-<h2 id="1-过程循环与硬件循环的区别"><a href="#1-过程循环与硬件循环的区别" class="headerlink" title="1. 过程循环与硬件循环的区别"></a>1. 过程循环与硬件循环的区别</h2><p>SystemVerilog 的循环语句在 RTL 与 testbench 中有完全不同的含义：RTL 中的循环会被综合为硬件结构，验证中的循环只是软件控制流。理解这一点是避免“仿真通过但综合结果异常”的关键。</p>
-<table>
+<h2 id="1-语法与用法"><a href="#1-语法与用法" class="headerlink" title="1. 语法与用法"></a>1. 语法与用法</h2><h3 id="1-1-for"><a href="#1-1-for" class="headerlink" title="1.1 for"></a>1.1 for</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    y[i] = a[i] ^ b[i];</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>初始化、条件、步进三部分都可省略，但省略条件会变成无限循环。</li>
+<li><code>int i</code> 在循环头声明时，作用域仅限循环体。</li>
+<li>RTL 中循环边界应是编译期常数，综合工具才能展开。</li>
+<li>验证中可以使用变量上界，也可以包含 <code>@</code>、<code>#</code> 等时序控制。</li>
+</ul>
+<h3 id="1-2-foreach"><a href="#1-2-foreach" class="headerlink" title="1.2 foreach"></a>1.2 foreach</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] mem[<span class="number">0</span>:<span class="number">255</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">foreach</span> (mem[i])</span><br><span class="line">    mem[i] = i;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>索引变量隐式声明，作用域仅限循环体。</li>
+<li>遍历范围来自数组声明，不需要手写上界。</li>
+<li>多维数组用 <code>foreach (grid[i,j])</code>，索引顺序与声明顺序一致。</li>
+<li>可以固定某一维，只遍历其他维：<code>foreach (matrix[2,j])</code>。</li>
+</ul>
+<p><code>foreach</code> 适合定长数组和动态数组。关联数组也能遍历，但顺序不稳定。</p>
+<h3 id="1-3-while-与-do-while"><a href="#1-3-while-与-do-while" class="headerlink" title="1.3 while 与 do-while"></a>1.3 while 与 do-while</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (!done) <span class="keyword">begin</span></span><br><span class="line">    @(<span class="keyword">posedge</span> clk);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>while</code> 先判断条件，条件为假时一次也不执行。</li>
+<li><code>do...while</code> 先执行一次，再判断条件。</li>
+<li>循环体必须能让条件最终变为假，否则仿真挂死。</li>
+<li>等待类循环应配合超时计数或看门狗。</li>
+</ul>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> i = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">do</span> <span class="keyword">begin</span></span><br><span class="line">    drive(i);</span><br><span class="line">    i++;</span><br><span class="line"><span class="keyword">end</span> <span class="keyword">while</span> (i &lt; <span class="number">4</span>);</span><br></pre></td></tr></table></figure>
+
+<h3 id="1-4-repeat"><a href="#1-4-repeat" class="headerlink" title="1.4 repeat"></a>1.4 repeat</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">repeat</span> (<span class="number">4</span>) @(<span class="keyword">posedge</span> clk);</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>执行固定次数，次数在进入循环时求值一次。</li>
+<li>次数为 0 时一次也不执行。</li>
+<li>循环体里修改次数变量不会改变循环次数。</li>
+<li>适合“等待固定周期”“发送固定数量事务”。</li>
+</ul>
+<h3 id="1-5-forever"><a href="#1-5-forever" class="headerlink" title="1.5 forever"></a>1.5 forever</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    clk = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">forever</span> #<span class="number">5</span> clk = ~clk;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>forever</code> 永不自然结束，只用于 testbench 的时钟、后台监控和持续激励。RTL 中不能使用 <code>forever</code> 描述可综合逻辑。</p>
+<p>退出 <code>forever</code> 通常用命名块加 <code>disable</code>：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span> : clk_gen</span><br><span class="line">    clk = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">        #<span class="number">5</span> clk = ~clk;</span><br><span class="line">        <span class="keyword">if</span> (stop_clk) <span class="keyword">disable</span> clk_gen;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>更直观的写法是用 <code>while (!stop_clk)</code> 替代 <code>forever</code>。</p>
+<h3 id="1-6-break、continue-与-disable"><a href="#1-6-break、continue-与-disable" class="headerlink" title="1.6 break、continue 与 disable"></a>1.6 break、continue 与 disable</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (invalid(i)) <span class="keyword">continue</span>;</span><br><span class="line">    drive(i);</span><br><span class="line">    <span class="keyword">if</span> (abort) <span class="keyword">break</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>continue</code>：跳过本次迭代剩余语句，进入下一轮。</li>
+<li><code>break</code>：退出最近的一层循环。</li>
+<li><code>disable &lt;label&gt;</code>：退出命名块，可跳出多层循环。</li>
+</ul>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span> : outer</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++)</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">int</span> j = <span class="number">0</span>; j &lt; <span class="number">10</span>; j++) <span class="keyword">begin</span></span><br><span class="line">            <span class="keyword">if</span> (error) <span class="keyword">disable</span> outer;</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>break</code> 只作用于最近一层循环，不能直接跳出嵌套的外层循环。</p>
+<h3 id="1-7-可综合边界"><a href="#1-7-可综合边界" class="headerlink" title="1.7 可综合边界"></a>1.7 可综合边界</h3><table>
 <thead>
 <tr>
 <th>循环</th>
-<th>典型场景</th>
-<th>是否可综合</th>
+<th>RTL 可综合性</th>
+<th>说明</th>
 </tr>
 </thead>
 <tbody><tr>
 <td><code>for</code></td>
-<td>固定次数展开</td>
-<td>循环边界为常数时可</td>
-</tr>
-<tr>
-<td><code>repeat</code></td>
-<td>仿真中重复固定次数</td>
-<td>否（少数工具支持）</td>
-</tr>
-<tr>
-<td><code>while</code></td>
-<td>条件循环</td>
-<td>否</td>
-</tr>
-<tr>
-<td><code>forever</code></td>
-<td>时钟生成、永久激励</td>
-<td>否</td>
+<td>常数边界时可</td>
+<td>展开为并行硬件</td>
 </tr>
 <tr>
 <td><code>foreach</code></td>
-<td>遍历数组</td>
-<td>视实现而定</td>
+<td>部分工具支持</td>
+<td>定长数组可尝试，优先 <code>for</code></td>
+</tr>
+<tr>
+<td><code>while</code></td>
+<td>一般不可</td>
+<td>不要用于 RTL</td>
+</tr>
+<tr>
+<td><code>do-while</code></td>
+<td>一般不可</td>
+<td>不要用于 RTL</td>
+</tr>
+<tr>
+<td><code>repeat</code></td>
+<td>少数工具支持</td>
+<td>RTL 用常数 <code>for</code></td>
+</tr>
+<tr>
+<td><code>forever</code></td>
+<td>不可</td>
+<td>只用于 TB</td>
+</tr>
+<tr>
+<td><code>break/continue</code></td>
+<td>一般不可</td>
+<td>只用于 TB</td>
 </tr>
 </tbody></table>
-<p>RTL 中应尽量使用常数边界的 <code>for</code> 循环描述并行结构；验证中则可以使用任意软件循环。混淆二者会导致不可综合的 RTL，或让本应并行的逻辑被综合成串行状态机。</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 可综合：固定边界，综合为 4 个加法器</span></span><br><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++)</span><br><span class="line">    <span class="keyword">assign</span> sum[i] = a[i] + b[i];</span><br><span class="line"></span><br><span class="line"><span class="comment">// 验证：无限生成时钟</span></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">forever</span> #<span class="number">5</span> clk = ~clk;</span><br></pre></td></tr></table></figure>
+<h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-RTL：组合逻辑展开"><a href="#2-1-RTL：组合逻辑展开" class="headerlink" title="2.1 RTL：组合逻辑展开"></a>2.1 RTL：组合逻辑展开</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> xor4 (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>] a,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>] b,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>] y</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++)</span><br><span class="line">            y[i] = a[i] ^ b[i];</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
-<h2 id="2-最可靠的两种用法"><a href="#2-最可靠的两种用法" class="headerlink" title="2. 最可靠的两种用法"></a>2. 最可靠的两种用法</h2><p><code>for</code> 是 SystemVerilog 中最常用的循环。它在 RTL 中承担“结构化复制硬件”的职责，在验证中承担“遍历事务集合”的职责。</p>
-<h3 id="RTL-中的固定边界循环"><a href="#RTL-中的固定边界循环" class="headerlink" title="RTL 中的固定边界循环"></a>RTL 中的固定边界循环</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>] a, b, y;</span><br><span class="line"></span><br><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++)</span><br><span class="line">        y[i] = a[i] ^ b[i];</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<p>边界是常数 4，综合工具会展开成 4 组异或门。循环变量 <code>i</code> 不会变成硬件寄存器。</p>
+<h3 id="2-2-RTL：generate-for"><a href="#2-2-RTL：generate-for" class="headerlink" title="2.2 RTL：generate for"></a>2.2 RTL：generate for</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> xor4_gen (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>] a,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>] b,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>] y</span><br><span class="line">);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">generate</span></span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">genvar</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++) <span class="keyword">begin</span> : g_xor</span><br><span class="line">            <span class="keyword">assign</span> y[i] = a[i] ^ b[i];</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">endgenerate</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
-<p>循环边界必须是编译期常数，综合工具才能展开。变量 <code>i</code> 在循环头中声明，作用域仅限循环体，避免与其他块中的 <code>i</code> 冲突。</p>
-<h3 id="验证中的遍历"><a href="#验证中的遍历" class="headerlink" title="验证中的遍历"></a>验证中的遍历</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) <span class="keyword">begin</span></span><br><span class="line">        drive_transaction(i);</span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<p>需要例化子模块或生成层次时用 <code>generate for</code>。纯组合赋值用 <code>always_comb</code> 里的 <code>for</code> 也可以。</p>
+<h3 id="2-3-TB：按时钟驱动事务"><a href="#2-3-TB：按时钟驱动事务" class="headerlink" title="2.3 TB：按时钟驱动事务"></a>2.3 TB：按时钟驱动事务</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) <span class="keyword">begin</span></span><br><span class="line">        drive_transaction(i);</span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p>验证用 for 循环可以包含延时和事件控制，完全按软件顺序执行。</p>
-<h3 id="常见错误"><a href="#常见错误" class="headerlink" title="常见错误"></a>常见错误</h3><ul>
-<li>用变量作为循环上界并期望综合：多数工具会报错或生成不可预测结构。</li>
-<li>在循环体中修改循环变量：展开语义混乱。</li>
-<li>把验证用 for 循环直接搬进 RTL：延时语句不可综合。</li>
+<p>验证循环可以包含事件控制。每发送一个事务等待一个时钟沿，循环节奏由协议决定。</p>
+<h3 id="2-4-foreach：二维数组初始化"><a href="#2-4-foreach：二维数组初始化" class="headerlink" title="2.4 foreach：二维数组初始化"></a>2.4 foreach：二维数组初始化</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] grid[<span class="number">4</span>][<span class="number">8</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">foreach</span> (grid[i, j])</span><br><span class="line">        grid[i][j] = i * <span class="number">8</span> + j;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>i</code> 对应第一维，<code>j</code> 对应第二维。数组声明改变时，循环范围自动跟随。</p>
+<h3 id="2-5-while：带超时的等待"><a href="#2-5-while：带超时的等待" class="headerlink" title="2.5 while：带超时的等待"></a>2.5 while：带超时的等待</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">task</span> <span class="keyword">automatic</span> wait_done(<span class="keyword">input</span> <span class="keyword">int</span> max_cycles, <span class="keyword">output</span> <span class="keyword">bit</span> ok);</span><br><span class="line">    <span class="keyword">int</span> timeout = <span class="number">0</span>;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">while</span> (!done &amp;&amp; timeout &lt; max_cycles) <span class="keyword">begin</span></span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        timeout++;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line">    ok = done;</span><br><span class="line">    <span class="keyword">if</span> (!ok)</span><br><span class="line">        <span class="built_in">$error</span>(<span class="string">&quot;wait_done timeout after %0d cycles&quot;</span>, max_cycles);</span><br><span class="line"><span class="keyword">endtask</span></span><br></pre></td></tr></table></figure>
+
+<p>等待循环必须有退出路径：要么 <code>done</code> 变真，要么超时。只写 <code>while (!done)</code> 会在 DUT 卡死时把仿真一起挂死。</p>
+<h3 id="2-6-repeat：固定长度突发"><a href="#2-6-repeat：固定长度突发" class="headerlink" title="2.6 repeat：固定长度突发"></a>2.6 repeat：固定长度突发</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">task</span> <span class="keyword">automatic</span> burst(<span class="keyword">input</span> <span class="keyword">int</span> len);</span><br><span class="line">    <span class="keyword">repeat</span> (len) <span class="keyword">begin</span></span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        drive_data();</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endtask</span></span><br></pre></td></tr></table></figure>
+
+<p><code>len</code> 在进入 <code>repeat</code> 时求值一次。循环体里再修改 <code>len</code> 不会改变次数。</p>
+<h3 id="2-7-forever：时钟生成"><a href="#2-7-forever：时钟生成" class="headerlink" title="2.7 forever：时钟生成"></a>2.7 forever：时钟生成</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> tb_top;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">logic</span> clk;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        clk = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">forever</span> #<span class="number">5</span> clk = ~clk;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>周期为 10 个时间单位，占空比 50%。时钟初值必须显式赋值，否则第一个半周期可能是 X。</p>
+<h3 id="2-8-break-continue：带重试的发送"><a href="#2-8-break-continue：带重试的发送" class="headerlink" title="2.8 break&#x2F;continue：带重试的发送"></a>2.8 break&#x2F;continue：带重试的发送</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">repeat</span> (<span class="number">3</span>) <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">if</span> (send_packet())</span><br><span class="line">            <span class="keyword">break</span>;          <span class="comment">// 成功即停止重试</span></span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            <span class="keyword">continue</span>;       <span class="comment">// 失败则进入下一轮</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>repeat (3)</code> 天然限制重试次数，<code>break</code> 表达“成功即停”。比手写计数器更简洁。</p>
+<h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-RTL-中用变量作为循环上界"><a href="#3-1-RTL-中用变量作为循环上界" class="headerlink" title="3.1 RTL 中用变量作为循环上界"></a>3.1 RTL 中用变量作为循环上界</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; n; i++)   <span class="comment">// n 是运行时变量</span></span><br><span class="line">    y[i] = a[i];</span><br></pre></td></tr></table></figure>
+
+<p>综合工具无法确定要展开多少份硬件，通常会报错或生成不可预测的结构。RTL 循环上界必须是 <code>parameter</code>、<code>localparam</code> 或常数。</p>
+<h3 id="3-2-在-RTL-循环体里写延时或事件控制"><a href="#3-2-在-RTL-循环体里写延时或事件控制" class="headerlink" title="3.2 在 RTL 循环体里写延时或事件控制"></a>3.2 在 RTL 循环体里写延时或事件控制</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    #<span class="number">1</span> y[i] = a[i];           <span class="comment">// 不可综合</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>RTL 循环描述的是空间展开，不是时间顺序。需要时序行为时，用时钟和寄存器，而不是在循环里加延时。</p>
+<h3 id="3-3-在循环体中修改循环变量"><a href="#3-3-在循环体中修改循环变量" class="headerlink" title="3.3 在循环体中修改循环变量"></a>3.3 在循环体中修改循环变量</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    i += <span class="number">2</span>;                   <span class="comment">// 展开和仿真语义都容易混乱</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>RTL 中修改循环变量会破坏展开规则；TB 中也会让循环次数难以预测。需要跳过元素时用 <code>continue</code>。</p>
+<h3 id="3-4-while-没有推进时间"><a href="#3-4-while-没有推进时间" class="headerlink" title="3.4 while 没有推进时间"></a>3.4 while 没有推进时间</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (!done) <span class="keyword">begin</span></span><br><span class="line">    <span class="comment">// 没有任何 @ 或 #</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>条件不变、时间不推进，仿真会停在同一个时间步，形成零延时死循环。等待类循环必须包含事件控制或延时。</p>
+<h3 id="3-5-while-条件依赖-X"><a href="#3-5-while-条件依赖-X" class="headerlink" title="3.5 while 条件依赖 X"></a>3.5 while 条件依赖 X</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (ready !== <span class="number">1&#x27;b1</span>) <span class="keyword">begin</span></span><br><span class="line">    @(<span class="keyword">posedge</span> clk);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>用 <code>!==</code>&#x2F;<code>===</code> 明确处理 X&#x2F;Z；普通 <code>!ready</code> 在 <code>ready</code> 为 X 时可能按假处理，导致循环提前退出或行为与预期不符。</p>
+<h3 id="3-6-repeat-次数为-0-或负数"><a href="#3-6-repeat-次数为-0-或负数" class="headerlink" title="3.6 repeat 次数为 0 或负数"></a>3.6 repeat 次数为 0 或负数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">repeat</span> (<span class="number">0</span>) drive();       <span class="comment">// 一次也不执行</span></span><br><span class="line"><span class="keyword">repeat</span> (-<span class="number">1</span>) drive();      <span class="comment">// 不要依赖工具行为</span></span><br></pre></td></tr></table></figure>
+
+<p>次数为 0 是合法的“空循环”；负数没有实际意义，使用前先检查。</p>
+<h3 id="3-7-以为-repeat-会重新求值次数"><a href="#3-7-以为-repeat-会重新求值次数" class="headerlink" title="3.7 以为 repeat 会重新求值次数"></a>3.7 以为 repeat 会重新求值次数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> n = <span class="number">3</span>;</span><br><span class="line"><span class="keyword">repeat</span> (n) <span class="keyword">begin</span></span><br><span class="line">    n++;                  <span class="comment">// 不会让循环变长</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>repeat</code> 在进入时只读一次 <code>n</code>。需要动态次数时用 <code>while</code> 或 <code>for</code>。</p>
+<h3 id="3-8-break-只跳出最近一层"><a href="#3-8-break-只跳出最近一层" class="headerlink" title="3.8 break 只跳出最近一层"></a>3.8 break 只跳出最近一层</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++)</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">int</span> j = <span class="number">0</span>; j &lt; <span class="number">4</span>; j++)</span><br><span class="line">        <span class="keyword">if</span> (error) <span class="keyword">break</span>;   <span class="comment">// 只跳出 j 循环</span></span><br></pre></td></tr></table></figure>
+
+<p>要跳出多层，用命名块加 <code>disable</code>，或把内层循环封装成任务并用 <code>return</code>。</p>
+<h3 id="3-9-continue-跳过了时钟推进"><a href="#3-9-continue-跳过了时钟推进" class="headerlink" title="3.9 continue 跳过了时钟推进"></a>3.9 continue 跳过了时钟推进</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (skip(i)) <span class="keyword">continue</span>;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk);       <span class="comment">// 被跳过的迭代不推进时间</span></span><br><span class="line">    drive(i);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>continue</code> 会跳过循环体剩余部分。如果时钟推进在 <code>continue</code> 之后，某些迭代可能在同一时间步连续执行，导致激励挤在一起。</p>
+<h3 id="3-10-foreach-中修改数组尺寸"><a href="#3-10-foreach-中修改数组尺寸" class="headerlink" title="3.10 foreach 中修改数组尺寸"></a>3.10 foreach 中修改数组尺寸</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$];</span><br><span class="line"></span><br><span class="line"><span class="keyword">foreach</span> (q[i]) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (bad(q[i]))</span><br><span class="line">        q<span class="variable">.delete</span>(i);      <span class="comment">// 遍历范围被修改</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>遍历时增删元素会让索引范围变化，行为难以预测。先收集要删除的索引，循环结束后统一处理。</p>
+<h3 id="3-11-关联数组-foreach-的顺序"><a href="#3-11-关联数组-foreach-的顺序" class="headerlink" title="3.11 关联数组 foreach 的顺序"></a>3.11 关联数组 foreach 的顺序</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">foreach</span> (score[name])</span><br><span class="line">    compare_in_order(name);</span><br></pre></td></tr></table></figure>
+
+<p>关联数组遍历顺序由工具决定，不保证插入顺序或排序。需要顺序时先对键排序。</p>
+<h3 id="3-12-在循环里-fork…join-none-捕获索引"><a href="#3-12-在循环里-fork…join-none-捕获索引" class="headerlink" title="3.12 在循环里 fork…join_none 捕获索引"></a>3.12 在循环里 fork…join_none 捕获索引</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">fork</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;i=%0d&quot;</span>, i);   <span class="comment">// 可能全部打印 4</span></span><br><span class="line">    <span class="keyword">join_none</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>join_none</code> 立即返回，子线程真正执行时循环已经结束。把索引复制到 automatic 变量，或通过任务参数传入。详见动态线程一文。</p>
+<h3 id="3-13-disable-的作用域"><a href="#3-13-disable-的作用域" class="headerlink" title="3.13 disable 的作用域"></a>3.13 disable 的作用域</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span> : blk</span><br><span class="line">    <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">        #<span class="number">5</span> clk = ~clk;</span><br><span class="line">        <span class="keyword">if</span> (stop) <span class="keyword">disable</span> blk;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>disable</code> 终止命名块及其内部所有活动进程。命名块外的代码不受影响。不要用 <code>disable</code> 跳出一个已经结束的块。</p>
+<h3 id="3-14-循环变量溢出"><a href="#3-14-循环变量溢出" class="headerlink" title="3.14 循环变量溢出"></a>3.14 循环变量溢出</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">byte</span> i = <span class="number">0</span>; i &lt; <span class="number">200</span>; i++)</span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+
+<p><code>byte</code> 是有符号 8 位，最大 127，<code>i</code> 会溢出成负数，循环可能永不结束。循环变量用 <code>int</code>，并注意有符号&#x2F;无符号比较。</p>
+<h3 id="3-15-在-RTL-中使用-break-continue"><a href="#3-15-在-RTL-中使用-break-continue" class="headerlink" title="3.15 在 RTL 中使用 break&#x2F;continue"></a>3.15 在 RTL 中使用 break&#x2F;continue</h3><p><code>break</code>、<code>continue</code>、<code>return</code> 在 RTL 过程中通常不可综合。RTL 用常数边界的 <code>for</code> 和条件赋值表达并行结构，不要用软件式跳转。</p>
+<h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>循环可以按“空间还是时间”分类：</p>
+<ul>
+<li><strong>RTL 循环</strong>：描述并行硬件，边界固定，不能带时序控制。</li>
+<li><strong>TB 循环</strong>：描述软件控制流，可以有延时、事件和任意退出条件。</li>
 </ul>
-<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>for 循环的底线是：RTL 中边界固定、无时序控制；验证中可以任意。把二者写在同一份代码里几乎是必然出错的起点。</p>
-<h2 id="3-按数组维度自动遍历"><a href="#3-按数组维度自动遍历" class="headerlink" title="3. 按数组维度自动遍历"></a>3. 按数组维度自动遍历</h2><p><code>foreach</code> 专门为数组遍历设计。它不需要手写索引上界，直接使用数组各维度的声明范围，因此配置变化时代码无需修改。</p>
-<h3 id="基本形式"><a href="#基本形式" class="headerlink" title="基本形式"></a>基本形式</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] mem [<span class="number">0</span>:<span class="number">255</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">foreach</span> (mem[i])</span><br><span class="line">        mem[i] = i;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>索引变量 <code>i</code> 隐式声明，作用域仅限循环体，取值范围由数组声明自动推导。</p>
-<h3 id="多维数组"><a href="#多维数组" class="headerlink" title="多维数组"></a>多维数组</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] grid [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">foreach</span> (grid[i,j])</span><br><span class="line">        grid[i][j] = i * <span class="number">8</span> + j;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>索引顺序与声明顺序一致：<code>i</code> 对应第一维，<code>j</code> 对应第二维。</p>
-<h3 id="部分维度遍历"><a href="#部分维度遍历" class="headerlink" title="部分维度遍历"></a>部分维度遍历</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] matrix [<span class="number">4</span>][<span class="number">8</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">foreach</span> (matrix[<span class="number">2</span>,j])     <span class="comment">// 固定第一维，仅遍历第二维</span></span><br><span class="line">        matrix[<span class="number">2</span>][j] = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>固定某一维时，该维必须写常量索引，不能写变量。</p>
-<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>对关联数组使用 foreach：遍历顺序不稳定，不应依赖。</li>
-<li>在循环体内修改正在遍历的数组尺寸：可能导致未定义行为。</li>
-<li>把 foreach 当作 RTL 硬件结构：它主要用于验证，综合支持有限。</li>
-</ol>
-<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>foreach 的价值是“让数组声明成为唯一的尺寸来源”。凡是遍历定长数组的验证代码，都应优先使用 foreach 而不是手写 for 边界。</p>
-<h2 id="4-条件驱动的循环"><a href="#4-条件驱动的循环" class="headerlink" title="4. 条件驱动的循环"></a>4. 条件驱动的循环</h2><p><code>while</code> 在每次迭代前检查条件，<code>do...while</code> 至少执行一次后再检查。二者都属于验证侧控制流，RTL 中应避免依赖它们描述硬件。</p>
-<h3 id="while"><a href="#while" class="headerlink" title="while"></a>while</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">while</span> (!reset_done)</span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;reset released&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>条件为假则循环立即结束；若条件永远为真，仿真会挂起。因此等待类循环应配合超时保护：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> timeout = <span class="number">0</span>;</span><br><span class="line"><span class="keyword">while</span> (!done &amp;&amp; timeout &lt; <span class="number">1000</span>) <span class="keyword">begin</span></span><br><span class="line">    @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    timeout++;</span><br><span class="line"><span class="keyword">end</span></span><br><span class="line"><span class="keyword">if</span> (timeout == <span class="number">1000</span>) `uvm_error(<span class="string">&quot;TB&quot;</span>, <span class="string">&quot;wait done timeout&quot;</span>)</span><br></pre></td></tr></table></figure>
-
-<h3 id="do-while"><a href="#do-while" class="headerlink" title="do-while"></a>do-while</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">int</span> i = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">do</span> <span class="keyword">begin</span></span><br><span class="line">        drive(i);</span><br><span class="line">        i++;</span><br><span class="line">    <span class="keyword">end</span> <span class="keyword">while</span> (i &lt; <span class="number">4</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>即使初始条件为假，循环体也会执行一次，适合“至少发送一次”的协议激励。</p>
-<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>循环条件依赖未被事件唤醒的信号：仿真死锁。</li>
-<li>在 while 中忘记推进时间：零延时死循环。</li>
-<li>把 while 用于 RTL 可变次数展开：不可综合。</li>
-</ol>
-<h3 id="小结-2"><a href="#小结-2" class="headerlink" title="小结"></a>小结</h3><p>while 系循环的关键不是语法，而是“谁让条件最终变为假”。写等待循环时先想清楚退出路径，再决定是否加超时保护。</p>
-<h2 id="5-按次数重复激励"><a href="#5-按次数重复激励" class="headerlink" title="5. 按次数重复激励"></a>5. 按次数重复激励</h2><p><code>repeat</code> 执行固定次数的循环，次数表达式在进入循环时求值一次，之后不再改变。它适合产生确定长度的脉冲串或等待固定周期数。</p>
-<h3 id="基本用法"><a href="#基本用法" class="headerlink" title="基本用法"></a>基本用法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">repeat</span> (<span class="number">4</span>) @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;4 clocks elapsed&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>次数表达式可以是变量，但只在循环开始时读取一次：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> n = <span class="number">3</span>;</span><br><span class="line"><span class="keyword">repeat</span> (n) <span class="keyword">begin</span></span><br><span class="line">    drive();</span><br><span class="line">    n++;                 <span class="comment">// 不会让循环变长</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="典型场景"><a href="#典型场景" class="headerlink" title="典型场景"></a>典型场景</h3><ul>
-<li>等待固定数量的时钟周期。</li>
-<li>产生固定个数的突发事务。</li>
-<li>在协议中重复发送同一控制字。</li>
-</ul>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">task</span> <span class="keyword">automatic</span> burst(<span class="keyword">input</span> <span class="keyword">int</span> len);</span><br><span class="line">    <span class="keyword">repeat</span> (len) <span class="keyword">begin</span></span><br><span class="line">        @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        drive_data();</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endtask</span></span><br></pre></td></tr></table></figure>
-
-<h3 id="常见误区-2"><a href="#常见误区-2" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>次数为 0 或负数：0 次循环直接跳过，负数按工具定义处理，应避免。</li>
-<li>期望次数随循环体变化：不会生效。</li>
-<li>在 RTL 中依赖 repeat 展开：综合支持有限，改用常数边界 for。</li>
-</ol>
-<h3 id="小结-3"><a href="#小结-3" class="headerlink" title="小结"></a>小结</h3><p>repeat 是“次数固定、语义最简单”的验证循环。需要条件控制用 while，需要无限运行用 forever。</p>
-<h2 id="6-无限循环与时钟生成"><a href="#6-无限循环与时钟生成" class="headerlink" title="6. 无限循环与时钟生成"></a>6. 无限循环与时钟生成</h2><p><code>forever</code> 是无限循环，只有验证环境会用到。最常见的用途是生成时钟和持续运行的激励流。</p>
-<h3 id="时钟生成"><a href="#时钟生成" class="headerlink" title="时钟生成"></a>时钟生成</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">bit</span> clk;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    clk = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">forever</span> #<span class="number">5</span> clk = ~clk;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>这段过程块会在仿真期间一直运行，直到仿真结束。时钟周期由延时值决定，占空比默认为 50%。</p>
-<h3 id="退出无限循环"><a href="#退出无限循环" class="headerlink" title="退出无限循环"></a>退出无限循环</h3><p><code>forever</code> 本身没有退出条件，通常用命名块加 <code>disable</code>：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span> : clk_gen</span><br><span class="line">    clk = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">forever</span> <span class="keyword">begin</span></span><br><span class="line">        #<span class="number">5</span> clk = ~clk;</span><br><span class="line">        <span class="keyword">if</span> (stop_clk) <span class="keyword">disable</span> clk_gen;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>另一种做法是用 <code>while (!stop_clk)</code> 替代 forever，语义更直观。</p>
-<h3 id="常见误区-3"><a href="#常见误区-3" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>在 RTL 中使用 forever：不可综合。</li>
-<li>多个 forever 块生成同一时钟：竞争导致 X。</li>
-<li>忘记初始值：clk 默认为 X，前半个周期波形不可用。</li>
-</ol>
-<h3 id="小结-4"><a href="#小结-4" class="headerlink" title="小结"></a>小结</h3><p>forever 只做一件事：让过程块永不自然结束。把它用在 testbench 的时钟与后台激励上，不要用在任何期望综合为硬件的代码里。</p>
-<h2 id="7-改变循环节奏"><a href="#7-改变循环节奏" class="headerlink" title="7. 改变循环节奏"></a>7. 改变循环节奏</h2><p><code>break</code> 提前结束所在循环，<code>continue</code> 跳过本次迭代直接进入下一轮。它们让循环激励可以表达“失败重试”和“跳过无效事务”等逻辑。</p>
-<h3 id="基本用法-1"><a href="#基本用法-1" class="headerlink" title="基本用法"></a>基本用法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (invalid(i)) <span class="keyword">continue</span>;</span><br><span class="line">    drive(i);</span><br><span class="line">    <span class="keyword">if</span> (abort) <span class="keyword">break</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p><code>continue</code> 不执行循环体剩余语句；<code>break</code> 直接退出整个循环。二者只作用于最近的一层循环。</p>
-<h3 id="跳出命名块"><a href="#跳出命名块" class="headerlink" title="跳出命名块"></a>跳出命名块</h3><p>若要跳出多层嵌套循环，可给块命名并用 <code>disable</code>：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span> : outer</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++)</span><br><span class="line">        <span class="keyword">for</span> (<span class="keyword">int</span> j = <span class="number">0</span>; j &lt; <span class="number">10</span>; j++) <span class="keyword">begin</span></span><br><span class="line">            <span class="keyword">if</span> (error) <span class="keyword">disable</span> outer;</span><br><span class="line">        <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p><code>disable</code> 是 Verilog 遗留机制，SystemVerilog 的 <code>break</code> 更清晰，但只能跳出一层。</p>
-<h3 id="验证中的-retry"><a href="#验证中的-retry" class="headerlink" title="验证中的 retry"></a>验证中的 retry</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">repeat</span> (<span class="number">3</span>) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (send_packet()) <span class="keyword">break</span>;</span><br><span class="line">    <span class="keyword">else</span> <span class="keyword">continue</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
-
-<p>这种写法用 break 表达“成功即停”，用循环次数天然限制重试上限，比 while + 计数器更简洁。</p>
-<h3 id="常见误区-4"><a href="#常见误区-4" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>以为 break 能跳出嵌套的外层循环：只跳最近一层。</li>
-<li>在 RTL 中使用：不可综合。</li>
-<li>continue 跳过本应执行的时钟推进：导致仿真死锁。</li>
-</ol>
-<h3 id="小结-5"><a href="#小结-5" class="headerlink" title="小结"></a>小结</h3><p>break&#x2F;continue 是验证控制流工具。把它们和超时、重试上限一起使用，可以让激励更简洁，但不要因此牺牲退出条件的清晰性。</p>
+<p>写循环前先确定三件事：循环次数由谁决定、谁让条件变为假、退出时是否需要清理。把这三点写清楚，死循环和综合错误都会少很多。</p>
 
     </div>
 
@@ -490,7 +527,6 @@
               <a href="/tags/while/" rel="tag"># while</a>
               <a href="/tags/repeat/" rel="tag"># repeat</a>
               <a href="/tags/forever/" rel="tag"># forever</a>
-              <a href="/tags/%E6%97%B6%E9%92%9F/" rel="tag"># 时钟</a>
               <a href="/tags/break/" rel="tag"># break</a>
               <a href="/tags/continue/" rel="tag"># continue</a>
           </div>
@@ -538,13 +574,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">

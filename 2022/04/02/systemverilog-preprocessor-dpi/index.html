@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="原创 SystemVerilog 主题讲解：系统梳理宏与条件编译、与 C 代码互操作，含代码示例与常见陷阱。">
+    <meta name="description" content="讲清 &#96;define、字符串化、token 拼接和条件编译的语法，以及 DPI import&#x2F;export、context&#x2F;pure 和类型映射，再给出宏封装、C 加法和回调示例，最后列出宏展开、类型不匹配与链接等异常情况。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="SystemVerilog 预处理与 DPI：宏、条件编译与 C 互操作">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-preprocessor-dpi/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="原创 SystemVerilog 主题讲解：系统梳理宏与条件编译、与 C 代码互操作，含代码示例与常见陷阱。">
+<meta property="og:description" content="讲清 &#96;define、字符串化、token 拼接和条件编译的语法，以及 DPI import&#x2F;export、context&#x2F;pure 和类型映射，再给出宏封装、C 加法和回调示例，最后列出宏展开、类型不匹配与链接等异常情况。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-04-01T21:10:00.000Z">
 <meta property="article:modified_time" content="2022-04-01T21:10:00.000Z">
@@ -172,7 +172,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E5%AE%8F%E4%B8%8E%E6%9D%A1%E4%BB%B6%E7%BC%96%E8%AF%91"><span class="nav-text">1. 宏与条件编译</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E5%AE%8F"><span class="nav-text">基本宏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%A6%E5%8F%82%E5%AE%8F"><span class="nav-text">带参宏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%8C%96%E4%B8%8E%E6%8B%BC%E6%8E%A5"><span class="nav-text">字符串化与拼接</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9D%A1%E4%BB%B6%E7%BC%96%E8%AF%91"><span class="nav-text">条件编译</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B7%A5%E7%A8%8B%E8%BE%B9%E7%95%8C"><span class="nav-text">工程边界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E4%B8%8E-C-%E4%BB%A3%E7%A0%81%E4%BA%92%E6%93%8D%E4%BD%9C"><span class="nav-text">2. 与 C 代码互操作</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#import%EF%BC%9ASV-%E8%B0%83%E7%94%A8-C"><span class="nav-text">import：SV 调用 C</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#export%EF%BC%9AC-%E8%B0%83%E7%94%A8-SV"><span class="nav-text">export：C 调用 SV</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B1%BB%E5%9E%8B%E6%98%A0%E5%B0%84"><span class="nav-text">类型映射</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8A%E4%B8%8B%E6%96%87%E5%87%BD%E6%95%B0"><span class="nav-text">上下文函数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B8%E5%9E%8B%E7%94%A8%E6%B3%95"><span class="nav-text">典型用法</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA-1"><span class="nav-text">常见误区</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E8%AF%AD%E6%B3%95%E4%B8%8E%E7%94%A8%E6%B3%95"><span class="nav-text">1. 语法与用法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%9F%BA%E6%9C%AC%E5%AE%8F"><span class="nav-text">1.1 基本宏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E5%B8%A6%E5%8F%82%E5%AE%8F"><span class="nav-text">1.2 带参宏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E5%AD%97%E7%AC%A6%E4%B8%B2%E5%8C%96%E4%B8%8E-token-%E6%8B%BC%E6%8E%A5"><span class="nav-text">1.3 字符串化与 token 拼接</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E9%A2%84%E5%AE%9A%E4%B9%89%E5%AE%8F%E4%B8%8E-include"><span class="nav-text">1.5 预定义宏与 include</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-DPI-import%EF%BC%9ASV-%E8%B0%83%E7%94%A8-C"><span class="nav-text">1.6 DPI import：SV 调用 C</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-7-context-%E4%B8%8E-pure"><span class="nav-text">1.7 context 与 pure</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-8-DPI-export%EF%BC%9AC-%E8%B0%83%E7%94%A8-SV"><span class="nav-text">1.8 DPI export：C 调用 SV</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-9-%E7%B1%BB%E5%9E%8B%E6%98%A0%E5%B0%84"><span class="nav-text">1.9 类型映射</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%A4%BA%E4%BE%8B"><span class="nav-text">2. 示例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E5%AE%89%E5%85%A8%E7%9A%84%E6%A3%80%E6%9F%A5%E5%AE%8F"><span class="nav-text">2.1 安全的检查宏</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E6%9D%A1%E4%BB%B6%E7%BC%96%E8%AF%91%E9%9A%94%E7%A6%BB%E4%BB%BF%E7%9C%9F%E4%BB%A3%E7%A0%81"><span class="nav-text">2.2 条件编译隔离仿真代码</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-DPI-%E5%8A%A0%E6%B3%95%E4%B8%8E%E5%AD%97%E7%AC%A6%E4%B8%B2"><span class="nav-text">2.3 DPI 加法与字符串</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-context-%E5%9B%9E%E8%B0%83-SV"><span class="nav-text">2.4 context 回调 SV</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-open-array"><span class="nav-text">2.5 open array</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-C-%E4%BB%A3%E7%A0%81%E7%9A%84%E9%93%BE%E6%8E%A5"><span class="nav-text">2.6 C++ 代码的链接</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%BC%82%E5%B8%B8%E6%83%85%E5%86%B5"><span class="nav-text">3. 异常情况</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E5%AE%8F%E5%8F%82%E6%95%B0%E6%B2%A1%E6%9C%89%E6%8B%AC%E5%8F%B7"><span class="nav-text">3.1 宏参数没有括号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E5%AE%8F%E5%8F%82%E6%95%B0%E6%9C%89%E5%89%AF%E4%BD%9C%E7%94%A8"><span class="nav-text">3.2 宏参数有副作用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-3-%E7%BB%AD%E8%A1%8C%E7%AC%A6%E5%90%8E%E5%A4%9A%E4%BA%86%E7%A9%BA%E6%A0%BC"><span class="nav-text">3.3 续行符后多了空格</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-4-%E5%AE%8F%E5%90%8D%E4%B8%8E%E5%8F%98%E9%87%8F%E5%90%8D%E5%86%B2%E7%AA%81"><span class="nav-text">3.4 宏名与变量名冲突</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-5-%E7%94%A8%E5%AE%8F%E5%AE%9A%E4%B9%89%E7%B1%BB%E5%9E%8B"><span class="nav-text">3.5 用宏定义类型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-6-ifdef-%E5%B5%8C%E5%A5%97%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="nav-text">3.6 ifdef 嵌套不匹配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-7-include-guard-%E7%BC%BA%E5%A4%B1"><span class="nav-text">3.7 include guard 缺失</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-8-DPI-%E5%8F%82%E6%95%B0%E7%B1%BB%E5%9E%8B%E4%B8%8D%E5%8C%B9%E9%85%8D"><span class="nav-text">3.8 DPI 参数类型不匹配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-9-4-%E6%80%81%E4%B8%8E-2-%E6%80%81%E6%B7%B7%E7%94%A8"><span class="nav-text">3.9 4 态与 2 态混用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-10-string-%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="nav-text">3.10 string 生命周期</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-11-context-%E6%BB%A5%E7%94%A8"><span class="nav-text">3.11 context 滥用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-12-%E6%B2%A1%E6%9C%89-context-%E5%8D%B4%E5%9B%9E%E8%B0%83-SV"><span class="nav-text">3.12 没有 context 却回调 SV</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-13-C-name-mangling"><span class="nav-text">3.13 C++ name mangling</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-14-open-array-%E8%B6%8A%E7%95%8C"><span class="nav-text">3.14 open array 越界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-15-packed-%E5%90%91%E9%87%8F%E6%8C%89%E9%94%99%E7%B1%BB%E5%9E%8B%E8%A7%A3%E9%87%8A"><span class="nav-text">3.15 packed 向量按错类型解释</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-16-export-%E5%87%BD%E6%95%B0%E5%90%8D%E5%86%B2%E7%AA%81"><span class="nav-text">3.16 export 函数名冲突</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-17-%E5%BF%98%E8%AE%B0%E9%93%BE%E6%8E%A5%E5%85%B1%E4%BA%AB%E5%BA%93"><span class="nav-text">3.17 忘记链接共享库</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-18-DPI-%E4%B8%8D%E5%8F%AF%E7%BB%BC%E5%90%88"><span class="nav-text">3.18 DPI 不可综合</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%B0%8F%E7%BB%93"><span class="nav-text">4. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -198,7 +198,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">148</span>
+        <span class="site-state-item-count">151</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -251,7 +251,7 @@
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
       <meta itemprop="name" content="SystemVerilog 预处理与 DPI：宏、条件编译与 C 互操作 | NEMO">
-      <meta itemprop="description" content="原创 SystemVerilog 主题讲解：系统梳理宏与条件编译、与 C 代码互操作，含代码示例与常见陷阱。">
+      <meta itemprop="description" content="讲清 &#96;define、字符串化、token 拼接和条件编译的语法，以及 DPI import&#x2F;export、context&#x2F;pure 和类型映射，再给出宏封装、C 加法和回调示例，最后列出宏展开、类型不匹配与链接等异常情况。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
@@ -292,18 +292,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>673</span>
+      <span>2.5k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>2 分钟</span>
+      <span>9 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理宏与条件编译、与 C 代码互操作，含代码示例与常见陷阱。</div>
+            <div class="post-description">讲清 `define、字符串化、token 拼接和条件编译的语法，以及 DPI import/export、context/pure 和类型映射，再给出宏封装、C 加法和回调示例，最后列出宏展开、类型不匹配与链接等异常情况。</div>
         </div>
       </header>
 
@@ -311,61 +311,95 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖宏与条件编译、与 C 代码互操作。</p>
+<p>预处理器在编译前做文本替换，DPI 在仿真时连接 SystemVerilog 与 C。两者都能显著减少重复或复用外部代码，也都容易把错误推迟到很难定位的阶段：宏展开后看不出原貌，DPI 参数类型对不上时可能直接破坏栈。</p>
+<p>本文先讲宏和 DPI 的语法，再给几个可落地的例子，最后集中列出展开、类型、生命周期和链接方面的异常。</p>
 <span id="more"></span>
 
-<h2 id="1-宏与条件编译"><a href="#1-宏与条件编译" class="headerlink" title="1. 宏与条件编译"></a>1. 宏与条件编译</h2><p>预处理器在编译前展开文本。宏能减少重复，但滥用会把代码变成难以调试的“字符串拼接现场”。</p>
-<h3 id="基本宏"><a href="#基本宏" class="headerlink" title="基本宏"></a>基本宏</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> DATA_W 64</span></span><br><span class="line"><span class="meta">`<span class="keyword">define</span> MAX_LEN 16</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">logic</span> [`DATA_W-<span class="number">1</span>:<span class="number">0</span>] data;</span><br></pre></td></tr></table></figure>
+<h2 id="1-语法与用法"><a href="#1-语法与用法" class="headerlink" title="1. 语法与用法"></a>1. 语法与用法</h2><h3 id="1-1-基本宏"><a href="#1-1-基本宏" class="headerlink" title="1.1 基本宏"></a>1.1 基本宏</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> DATA_W 64</span></span><br><span class="line"><span class="meta">`<span class="keyword">define</span> MAX_LEN 16</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">logic</span> [`DATA_W-<span class="number">1</span>:<span class="number">0</span>] data;</span><br></pre></td></tr></table></figure>
 
-<h3 id="带参宏"><a href="#带参宏" class="headerlink" title="带参宏"></a>带参宏</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> CHECK(cond, msg) \</span></span><br><span class="line">    <span class="keyword">if</span> (!(cond)) <span class="built_in">$error</span>(<span class="string">&quot;[%0t] %s&quot;</span>, <span class="built_in">$time</span>, msg)</span><br><span class="line"></span><br><span class="line">`CHECK(addr[<span class="number">1</span>:<span class="number">0</span>] == <span class="number">0</span>, <span class="string">&quot;addr not aligned&quot;</span>)</span><br></pre></td></tr></table></figure>
+<p>宏从 <code>`define</code> 开始，到行尾结束。使用时加反引号：<code>`DATA_W</code>。宏不是变量，也不是参数，它在编译前被替换成文本。</p>
+<h3 id="1-2-带参宏"><a href="#1-2-带参宏" class="headerlink" title="1.2 带参宏"></a>1.2 带参宏</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> CHECK(cond, msg) \</span></span><br><span class="line">    <span class="keyword">do</span> <span class="keyword">begin</span> \</span><br><span class="line">        <span class="keyword">if</span> (!(cond)) <span class="built_in">$error</span>(<span class="string">&quot;[%0t] %s&quot;</span>, <span class="built_in">$time</span>, msg); \</span><br><span class="line">    <span class="keyword">end</span> <span class="keyword">while</span> (<span class="number">0</span>)</span><br></pre></td></tr></table></figure>
 
-<p>换行用 <code>\</code> 续行，宏体建议整体加括号避免优先级问题。</p>
-<h3 id="字符串化与拼接"><a href="#字符串化与拼接" class="headerlink" title="字符串化与拼接"></a>字符串化与拼接</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> STR(x) `&quot;x`&quot;</span></span><br><span class="line"><span class="meta">`<span class="keyword">define</span> CAT(a, b) a``b</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">$display</span>(`STR(hello));       <span class="comment">// &quot;hello&quot;</span></span><br><span class="line"><span class="keyword">wire</span> `CAT(data, _valid);     <span class="comment">// data_valid</span></span><br></pre></td></tr></table></figure>
+<p>调用：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">`CHECK(addr[<span class="number">1</span>:<span class="number">0</span>] == <span class="number">0</span>, <span class="string">&quot;addr not aligned&quot;</span>);</span><br></pre></td></tr></table></figure>
 
-<h3 id="条件编译"><a href="#条件编译" class="headerlink" title="条件编译"></a>条件编译</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">ifdef</span> SIMULATION</span></span><br><span class="line">    <span class="keyword">initial</span> <span class="built_in">$display</span>(<span class="string">&quot;sim mode&quot;</span>);</span><br><span class="line"><span class="meta">`<span class="keyword">else</span></span></span><br><span class="line">    <span class="comment">// 综合分支</span></span><br><span class="line"><span class="meta">`<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line"><span class="meta">`<span class="keyword">ifndef</span> WIDTH</span></span><br><span class="line">    <span class="meta">`<span class="keyword">define</span> WIDTH 32</span></span><br><span class="line"><span class="meta">`<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+<p>要点：</p>
+<ul>
+<li>换行用 <code>\</code> 续行，反斜杠后不要有空格。</li>
+<li>宏体整体加 <code>do...while (0)</code>，可以像普通语句一样带分号使用。</li>
+<li>参数在宏体中多次出现时，最好先赋给局部变量，避免副作用被求值多次。</li>
+<li>宏体中的运算符加括号，防止展开后优先级变化。</li>
+</ul>
+<h3 id="1-3-字符串化与-token-拼接"><a href="#1-3-字符串化与-token-拼接" class="headerlink" title="1.3 字符串化与 token 拼接"></a>1.3 字符串化与 token 拼接</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> STR(x) `&quot;x`&quot;</span></span><br><span class="line"><span class="meta">`<span class="keyword">define</span> CAT(a, b) a``b</span></span><br><span class="line"></span><br><span class="line"><span class="built_in">$display</span>(`STR(hello));       <span class="comment">// 打印 &quot;hello&quot;</span></span><br><span class="line"><span class="keyword">wire</span> `CAT(data, _valid);     <span class="comment">// 展开为 data_valid</span></span><br></pre></td></tr></table></figure>
 
-<h3 id="工程边界"><a href="#工程边界" class="headerlink" title="工程边界"></a>工程边界</h3><table>
+<ul>
+<li><code>`&quot;</code> 把参数变成字符串字面量。</li>
+<li><figure class="highlight plaintext"><figcaption><span>``` 把两个 token 粘在一起。</span></figcaption><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">- 这两个操作符只在宏展开时有效，不能当普通运算符使用。</span><br><span class="line"></span><br><span class="line">### 1.4 条件编译</span><br><span class="line"></span><br><span class="line">```verilog</span><br><span class="line">`ifdef SIMULATION</span><br><span class="line">    initial $display(&quot;sim mode&quot;);</span><br><span class="line">`else</span><br><span class="line">    // 综合分支</span><br><span class="line">`endif</span><br><span class="line"></span><br><span class="line">`ifndef WIDTH</span><br><span class="line">    `define WIDTH 32</span><br><span class="line">`endif</span><br></pre></td></tr></table></figure></li>
+</ul>
+<p>常用形式：</p>
+<table>
 <thead>
 <tr>
-<th>适合用宏</th>
-<th>不适合用宏</th>
+<th>指令</th>
+<th>作用</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>编译开关、日志封装</td>
-<td>复杂业务逻辑</td>
+<td><code>`ifdef NAME</code></td>
+<td>定义了 NAME 时编译</td>
 </tr>
 <tr>
-<td>跨文件常量</td>
-<td>类型定义（用 typedef）</td>
+<td><code>`ifndef NAME</code></td>
+<td>未定义 NAME 时编译</td>
 </tr>
 <tr>
-<td>调试打印</td>
-<td>可综合的时序逻辑</td>
+<td><code>`elsif NAME</code></td>
+<td>否则如果</td>
+</tr>
+<tr>
+<td><code>`else</code></td>
+<td>否则</td>
+</tr>
+<tr>
+<td><code>`endif</code></td>
+<td>结束</td>
+</tr>
+<tr>
+<td><code>`undef NAME</code></td>
+<td>取消定义</td>
 </tr>
 </tbody></table>
-<h3 id="常见误区"><a href="#常见误区" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>宏名与变量名冲突：预处理器直接替换。</li>
-<li>宏体不加括号：展开后优先级错误。</li>
-<li>用宏定义类型：应使用 <code>typedef</code>，可获得类型检查。</li>
-</ol>
-<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>宏是“文本替换”，不是语言特性。用于开关和简单封装，复杂逻辑交给 function、typedef 和 package。</p>
-<h2 id="2-与-C-代码互操作"><a href="#2-与-C-代码互操作" class="headerlink" title="2. 与 C 代码互操作"></a>2. 与 C 代码互操作</h2><p>DPI（Direct Programming Interface）让 SystemVerilog 直接调用 C 函数，反之亦然。它常用于复用成熟算法、接入外部模型或做高性能参考计算。</p>
-<h3 id="import：SV-调用-C"><a href="#import：SV-调用-C" class="headerlink" title="import：SV 调用 C"></a>import：SV 调用 C</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> <span class="keyword">int</span> c_add(<span class="keyword">input</span> <span class="keyword">int</span> a, <span class="keyword">input</span> <span class="keyword">int</span> b);</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">int</span> sum = c_add(<span class="number">3</span>, <span class="number">4</span>);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;sum=%0d&quot;</span>, sum);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<p>条件编译可以嵌套，但每层都要有对应的 <code>`endif</code>。文件头常用的 include guard 就是 <code>ifndef</code> 的典型用法。</p>
+<h3 id="1-5-预定义宏与-include"><a href="#1-5-预定义宏与-include" class="headerlink" title="1.5 预定义宏与 include"></a>1.5 预定义宏与 include</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">$display</span>(<span class="string">&quot;file=%s line=%0d&quot;</span>, <span class="variable constant_">`__FILE__</span>, <span class="variable constant_">`__LINE__</span>);</span><br><span class="line"><span class="meta">`<span class="keyword">include</span> &quot;bus_defs.svh&quot;</span></span><br></pre></td></tr></table></figure>
 
-<p>C 侧实现：</p>
+<p><code>`__FILE__</code> 和 <code>`__LINE__</code> 由工具预定义，适合日志和断言定位。<code>include</code> 是文本插入，不是 package；被包含文件中的宏和声明会进入当前编译单元。</p>
+<h3 id="1-6-DPI-import：SV-调用-C"><a href="#1-6-DPI-import：SV-调用-C" class="headerlink" title="1.6 DPI import：SV 调用 C"></a>1.6 DPI import：SV 调用 C</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> <span class="keyword">int</span> c_add(<span class="keyword">input</span> <span class="keyword">int</span> a, <span class="keyword">input</span> <span class="keyword">int</span> b);</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">int</span> sum = c_add(<span class="number">3</span>, <span class="number">4</span>);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;sum = %0d&quot;</span>, sum);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>C 侧：</p>
 <figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> <span class="title function_">c_add</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> a + b;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
-<h3 id="export：C-调用-SV"><a href="#export：C-调用-SV" class="headerlink" title="export：C 调用 SV"></a>export：C 调用 SV</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> sv_callback;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="keyword">void</span> sv_callback(<span class="keyword">int</span> id);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;callback id=%0d&quot;</span>, id);</span><br><span class="line"><span class="keyword">endfunction</span></span><br></pre></td></tr></table></figure>
+<p><code>import &quot;DPI-C&quot;</code> 告诉仿真器：这个 SV 函数由 C 实现。C 函数名默认与 SV 函数名相同，也可以用 <code>c_identifier =</code> 指定：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> c_add_impl = <span class="keyword">function</span> <span class="keyword">int</span> add(<span class="keyword">input</span> <span class="keyword">int</span> a, <span class="keyword">input</span> <span class="keyword">int</span> b);</span><br></pre></td></tr></table></figure>
 
-<p>C 侧声明后即可回调：</p>
+<h3 id="1-7-context-与-pure"><a href="#1-7-context-与-pure" class="headerlink" title="1.7 context 与 pure"></a>1.7 context 与 pure</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">context</span> <span class="keyword">function</span> <span class="keyword">void</span> c_log(<span class="keyword">input</span> <span class="keyword">string</span> msg);</span><br><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">pure</span> <span class="keyword">function</span> <span class="keyword">int</span> c_add(<span class="keyword">input</span> <span class="keyword">int</span> a, <span class="keyword">input</span> <span class="keyword">int</span> b);</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>context</code>：允许 C 函数回调 SV 任务&#x2F;函数、访问 SV 层次和全局状态。开销比普通 import 大。</li>
+<li><code>pure</code>：承诺函数没有副作用，只依赖输入参数，仿真器可以优化调用。</li>
+<li>普通 import：不能回调 SV，适合纯计算。</li>
+</ul>
+<p>只在确实需要回调时加 <code>context</code>。高频调用的小函数加 <code>context</code> 会明显拖慢仿真。</p>
+<h3 id="1-8-DPI-export：C-调用-SV"><a href="#1-8-DPI-export：C-调用-SV" class="headerlink" title="1.8 DPI export：C 调用 SV"></a>1.8 DPI export：C 调用 SV</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">export</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> sv_callback;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="keyword">void</span> sv_callback(<span class="keyword">int</span> id);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;callback id = %0d&quot;</span>, id);</span><br><span class="line"><span class="keyword">endfunction</span></span><br></pre></td></tr></table></figure>
+
+<p>C 侧声明：</p>
 <figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">extern</span> <span class="type">void</span> <span class="title function_">sv_callback</span><span class="params">(<span class="type">int</span> id)</span>;</span><br></pre></td></tr></table></figure>
 
-<h3 id="类型映射"><a href="#类型映射" class="headerlink" title="类型映射"></a>类型映射</h3><table>
+<p><code>export</code> 把 SV 函数暴露给 C。C 侧按声明调用，函数名和参数类型必须一致。</p>
+<h3 id="1-9-类型映射"><a href="#1-9-类型映射" class="headerlink" title="1.9 类型映射"></a>1.9 类型映射</h3><table>
 <thead>
 <tr>
 <th>SV 类型</th>
-<th>C 类型</th>
+<th>C 类型（简化）</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -373,36 +407,126 @@
 <td><code>int</code></td>
 </tr>
 <tr>
-<td><code>bit [31:0]</code></td>
-<td><code>unsigned int</code></td>
+<td><code>shortint</code></td>
+<td><code>short</code></td>
+</tr>
+<tr>
+<td><code>longint</code></td>
+<td><code>long long</code></td>
+</tr>
+<tr>
+<td><code>bit</code></td>
+<td><code>svBit</code> &#x2F; <code>unsigned char</code></td>
+</tr>
+<tr>
+<td><code>logic</code></td>
+<td><code>svLogic</code></td>
 </tr>
 <tr>
 <td><code>real</code></td>
 <td><code>double</code></td>
 </tr>
 <tr>
-<td><code>string</code></td>
-<td><code>const char*</code></td>
+<td><code>shortreal</code></td>
+<td><code>float</code></td>
 </tr>
 <tr>
-<td><code>open_array</code></td>
-<td>指针 + 长度</td>
+<td><code>string</code>（input）</td>
+<td><code>const char *</code></td>
+</tr>
+<tr>
+<td><code>chandle</code></td>
+<td><code>void *</code></td>
+</tr>
+<tr>
+<td>packed 向量</td>
+<td><code>svBitVecVal</code> &#x2F; <code>svLogicVecVal</code> 数组</td>
+</tr>
+<tr>
+<td>open array</td>
+<td><code>svOpenArrayHandle</code></td>
 </tr>
 </tbody></table>
-<h3 id="上下文函数"><a href="#上下文函数" class="headerlink" title="上下文函数"></a>上下文函数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">context</span> <span class="keyword">function</span> <span class="keyword">void</span> c_log(<span class="keyword">input</span> <span class="keyword">string</span> msg);</span><br></pre></td></tr></table></figure>
+<p><code>bit [31:0]</code> 在 32 位以内通常可以落到 <code>svBitVecVal</code>，更宽的向量要用数组。不要把所有 packed 向量都当成 <code>unsigned int</code>。</p>
+<h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-安全的检查宏"><a href="#2-1-安全的检查宏" class="headerlink" title="2.1 安全的检查宏"></a>2.1 安全的检查宏</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> CHECK_ALIGN(addr, msg) \</span></span><br><span class="line">    <span class="keyword">do</span> <span class="keyword">begin</span> \</span><br><span class="line">        <span class="keyword">if</span> ((addr) % <span class="number">4</span> != <span class="number">0</span>) \</span><br><span class="line">            <span class="built_in">$error</span>(<span class="string">&quot;[%0t] %s: addr=%0h&quot;</span>, <span class="built_in">$time</span>, msg, addr); \</span><br><span class="line">    <span class="keyword">end</span> <span class="keyword">while</span> (<span class="number">0</span>)</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    `CHECK_ALIGN(<span class="number">32&#x27;h1002</span>, <span class="string">&quot;unaligned access&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p><code>context</code> 允许 C 函数回调 SV 任务（如 <code>$display</code>），代价是性能略低。纯计算函数不要加 context。</p>
-<h3 id="典型用法"><a href="#典型用法" class="headerlink" title="典型用法"></a>典型用法</h3><ul>
-<li>参考模型：C 实现金模型，SV 侧调用比对。</li>
-<li>加解密、压缩等成熟库复用。</li>
-<li>与外部仿真器&#x2F;协处理器通信。</li>
-</ul>
-<h3 id="常见误区-1"><a href="#常见误区-1" class="headerlink" title="常见误区"></a>常见误区</h3><ol>
-<li>参数类型不匹配：栈损坏或结果错误。</li>
-<li>对高频函数加 context：仿真显著变慢。</li>
-<li>C 侧持有 SV 字符串指针超期使用：悬空引用。</li>
+<p><code>do...while (0)</code> 让宏在 <code>if/else</code> 中也能安全使用：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (enable) <span class="keyword">begin</span></span><br><span class="line">    `CHECK_ALIGN(addr, <span class="string">&quot;bad addr&quot;</span>);</span><br><span class="line"><span class="keyword">end</span> <span class="keyword">else</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;disabled&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>如果宏体只是 <code>if (...) $error(...)</code>，展开后 <code>else</code> 会绑定到宏内部的 <code>if</code>，产生悬空 else。即使使用 <code>do...while (0)</code>，调用处的分号也应保留。</p>
+<h3 id="2-2-条件编译隔离仿真代码"><a href="#2-2-条件编译隔离仿真代码" class="headerlink" title="2.2 条件编译隔离仿真代码"></a>2.2 条件编译隔离仿真代码</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> top;</span><br><span class="line"><span class="meta">`<span class="keyword">ifdef</span> SIMULATION</span></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;simulation build&quot;</span>);</span><br><span class="line">        <span class="built_in">$dumpfile</span>(<span class="string">&quot;wave.vcd&quot;</span>);</span><br><span class="line">        <span class="built_in">$dumpvars</span>(<span class="number">0</span>, top);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="meta">`<span class="keyword">else</span></span></span><br><span class="line">    <span class="comment">// 综合时不需要仿真初始化</span></span><br><span class="line"><span class="meta">`<span class="keyword">endif</span></span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>仿真专用代码放在 <code>ifdef</code> 中，综合工具不会看到 <code>$dumpfile</code>、<code>$display</code> 等不可综合任务。</p>
+<h3 id="2-3-DPI-加法与字符串"><a href="#2-3-DPI-加法与字符串" class="headerlink" title="2.3 DPI 加法与字符串"></a>2.3 DPI 加法与字符串</h3><p>SV 侧：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> <span class="keyword">int</span> c_add(<span class="keyword">input</span> <span class="keyword">int</span> a, <span class="keyword">input</span> <span class="keyword">int</span> b);</span><br><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> <span class="keyword">void</span> c_print(<span class="keyword">input</span> <span class="keyword">string</span> msg);</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;3 + 4 = %0d&quot;</span>, c_add(<span class="number">3</span>, <span class="number">4</span>));</span><br><span class="line">    c_print(<span class="string">&quot;hello from SV&quot;</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>C 侧：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&lt;stdio.h&gt;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">c_add</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span> &#123;</span><br><span class="line">    <span class="keyword">return</span> a + b;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">c_print</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *msg)</span> &#123;</span><br><span class="line">    <span class="built_in">printf</span>(<span class="string">&quot;%s\n&quot;</span>, msg);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>string</code> 作为 input 传入 C 时是 <code>const char *</code>，C 函数不应保存这个指针并在之后使用，除非明确知道 SV 侧字符串的生命周期。</p>
+<h3 id="2-4-context-回调-SV"><a href="#2-4-context-回调-SV" class="headerlink" title="2.4 context 回调 SV"></a>2.4 context 回调 SV</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">context</span> <span class="keyword">function</span> <span class="keyword">void</span> c_trigger(<span class="keyword">input</span> <span class="keyword">int</span> id);</span><br><span class="line"></span><br><span class="line"><span class="keyword">export</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> sv_notify;</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> <span class="keyword">void</span> sv_notify(<span class="keyword">int</span> id);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;[%0t] notify id=%0d&quot;</span>, <span class="built_in">$time</span>, id);</span><br><span class="line"><span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> c_trigger(<span class="number">7</span>);</span><br></pre></td></tr></table></figure>
+
+<p>C 侧：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">extern</span> <span class="type">void</span> <span class="title function_">sv_notify</span><span class="params">(<span class="type">int</span> id)</span>;</span><br><span class="line"></span><br><span class="line"><span class="type">void</span> <span class="title function_">c_trigger</span><span class="params">(<span class="type">int</span> id)</span> &#123;</span><br><span class="line">    <span class="comment">// 做一些 C 侧计算</span></span><br><span class="line">    sv_notify(id);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>c_trigger</code> 声明为 <code>context</code>，才能在 C 中回调 <code>sv_notify</code>。没有 <code>context</code> 的 import 函数不允许直接调用 SV 任务&#x2F;函数。</p>
+<h3 id="2-5-open-array"><a href="#2-5-open-array" class="headerlink" title="2.5 open array"></a>2.5 open array</h3><p>SV 侧：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> <span class="keyword">int</span> c_sum(<span class="keyword">input</span> <span class="keyword">int</span> values[]);</span><br><span class="line"></span><br><span class="line"><span class="keyword">int</span> a[<span class="number">4</span>] = &#x27;&#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>&#125;;</span><br><span class="line"><span class="keyword">int</span> s = c_sum(a);</span><br></pre></td></tr></table></figure>
+
+<p>C 侧通过 <code>svOpenArrayHandle</code> 访问：</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;svdpi.h&quot;</span></span></span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">c_sum</span><span class="params">(<span class="type">const</span> svOpenArrayHandle h)</span> &#123;</span><br><span class="line">    <span class="type">int</span> n = svSize(h, <span class="number">1</span>);</span><br><span class="line">    <span class="type">int</span> *p = (<span class="type">int</span> *)svGetArrayPtr(h);</span><br><span class="line">    <span class="type">int</span> sum = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">for</span> (<span class="type">int</span> i = <span class="number">0</span>; i &lt; n; i++)</span><br><span class="line">        sum += p[i];</span><br><span class="line">    <span class="keyword">return</span> sum;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>open array 不是简单的“指针 + 长度”两个参数，而是通过 <code>svOpenArrayHandle</code> 和 <code>svSize</code>&#x2F;<code>svGetArrayPtr</code> 访问。多维数组还要处理各维范围。</p>
+<h3 id="2-6-C-代码的链接"><a href="#2-6-C-代码的链接" class="headerlink" title="2.6 C++ 代码的链接"></a>2.6 C++ 代码的链接</h3><p>C++ 实现需要 <code>extern &quot;C&quot;</code>，避免 name mangling：</p>
+<figure class="highlight cpp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">extern</span> <span class="string">&quot;C&quot;</span> <span class="function"><span class="type">int</span> <span class="title">c_add</span><span class="params">(<span class="type">int</span> a, <span class="type">int</span> b)</span> </span>&#123;</span><br><span class="line">    <span class="keyword">return</span> a + b;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>否则 SV 侧按 C 符号查找，链接时找不到函数。</p>
+<h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-宏参数没有括号"><a href="#3-1-宏参数没有括号" class="headerlink" title="3.1 宏参数没有括号"></a>3.1 宏参数没有括号</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> SQUARE(x) x * x</span></span><br><span class="line"><span class="keyword">int</span> y = `SQUARE(a + <span class="number">1</span>);   <span class="comment">// 展开为 a + 1 * a + 1</span></span><br></pre></td></tr></table></figure>
+
+<p>宏参数和整个宏体都要加括号：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> SQUARE(x) ((x) * (x))</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="3-2-宏参数有副作用"><a href="#3-2-宏参数有副作用" class="headerlink" title="3.2 宏参数有副作用"></a>3.2 宏参数有副作用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> MAX(a, b) ((a) &gt; (b) ? (a) : (b))</span></span><br><span class="line"><span class="keyword">int</span> m = `MAX(i++, j++);</span><br></pre></td></tr></table></figure>
+
+<p><code>i++</code> 或 <code>j++</code> 可能被求值两次。带副作用的参数先赋给局部变量，或改用 function。</p>
+<h3 id="3-3-续行符后多了空格"><a href="#3-3-续行符后多了空格" class="headerlink" title="3.3 续行符后多了空格"></a>3.3 续行符后多了空格</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> FOO(a) \</span></span><br><span class="line">    a + <span class="number">1</span>     <span class="comment">// 反斜杠后有空格，续行失败</span></span><br></pre></td></tr></table></figure>
+
+<p>反斜杠必须是行尾最后一个字符。编辑器显示不可见空格时，宏展开会莫名其妙地截断。</p>
+<h3 id="3-4-宏名与变量名冲突"><a href="#3-4-宏名与变量名冲突" class="headerlink" title="3.4 宏名与变量名冲突"></a>3.4 宏名与变量名冲突</h3><p>预处理器直接替换 token，宏名会污染所有同名标识符。宏名用大写前缀，例如 <code>TB_CHECK</code>、<code>AXI_ASSERT</code>，减少冲突。</p>
+<h3 id="3-5-用宏定义类型"><a href="#3-5-用宏定义类型" class="headerlink" title="3.5 用宏定义类型"></a>3.5 用宏定义类型</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> WORD logic [31:0]   </span><span class="comment">// 不推荐</span></span><br></pre></td></tr></table></figure>
+
+<p>宏没有类型检查，也不能参与 package 作用域。类型定义用 <code>typedef</code>，需要跨文件共享时放 package。</p>
+<h3 id="3-6-ifdef-嵌套不匹配"><a href="#3-6-ifdef-嵌套不匹配" class="headerlink" title="3.6 ifdef 嵌套不匹配"></a>3.6 <code>ifdef</code> 嵌套不匹配</h3><p>每个 <code>`ifdef</code> 都要有 <code>`endif</code>。嵌套层次多时容易漏掉，编译器报“unexpected <code>endif</code>”或“missing <code>endif</code>”。大段条件编译应拆分文件，减少嵌套。</p>
+<h3 id="3-7-include-guard-缺失"><a href="#3-7-include-guard-缺失" class="headerlink" title="3.7 include guard 缺失"></a>3.7 include guard 缺失</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">ifndef</span> BUS_DEFS_SVH</span></span><br><span class="line"><span class="meta">`<span class="keyword">define</span> BUS_DEFS_SVH</span></span><br><span class="line"><span class="comment">// 内容</span></span><br><span class="line"><span class="meta">`<span class="keyword">endif</span></span></span><br></pre></td></tr></table></figure>
+
+<p>被多次 include 的文件没有 guard，会重复定义 typedef、宏或类。所有 <code>.svh</code> 文件都应加 guard。</p>
+<h3 id="3-8-DPI-参数类型不匹配"><a href="#3-8-DPI-参数类型不匹配" class="headerlink" title="3.8 DPI 参数类型不匹配"></a>3.8 DPI 参数类型不匹配</h3><p>SV 侧 <code>int</code> 对应 C 的 <code>int</code>，<code>longint</code> 对应 <code>long long</code>。把 <code>longint</code> 声明成 <code>int</code>，高位会被截断；把 <code>real</code> 声明成 <code>float</code>，精度会丢失。类型映射必须逐项核对。</p>
+<h3 id="3-9-4-态与-2-态混用"><a href="#3-9-4-态与-2-态混用" class="headerlink" title="3.9 4 态与 2 态混用"></a>3.9 4 态与 2 态混用</h3><p><code>logic</code> 可能携带 X&#x2F;Z，映射到 C 的 <code>svLogic</code> 时需要按 4 态处理；<code>bit</code> 只有 0&#x2F;1。把 <code>logic</code> 当 <code>int</code> 传给 C，X&#x2F;Z 的编码会不符合预期。</p>
+<h3 id="3-10-string-生命周期"><a href="#3-10-string-生命周期" class="headerlink" title="3.10 string 生命周期"></a>3.10 string 生命周期</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">void</span> <span class="title function_">save_msg</span><span class="params">(<span class="type">const</span> <span class="type">char</span> *msg)</span> &#123;</span><br><span class="line">    saved = msg;      <span class="comment">// 危险：msg 可能在调用返回后失效</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>C 侧如果要在调用返回后继续使用字符串，必须自己拷贝。SV 字符串的内存在仿真器管理下，不能假设长期有效。</p>
+<h3 id="3-11-context-滥用"><a href="#3-11-context-滥用" class="headerlink" title="3.11 context 滥用"></a>3.11 context 滥用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">context</span> <span class="keyword">function</span> <span class="keyword">int</span> c_add(<span class="keyword">input</span> <span class="keyword">int</span> a, <span class="keyword">input</span> <span class="keyword">int</span> b);</span><br></pre></td></tr></table></figure>
+
+<p>纯加法不需要 <code>context</code>。加了 <code>context</code> 后，每次调用都有额外的上下文切换开销，高频调用会显著拖慢仿真。</p>
+<h3 id="3-12-没有-context-却回调-SV"><a href="#3-12-没有-context-却回调-SV" class="headerlink" title="3.12 没有 context 却回调 SV"></a>3.12 没有 context 却回调 SV</h3><p>C 函数调用 <code>sv_notify</code>，但 import 声明没有 <code>context</code>，行为未定义或直接报错。需要回调 SV 的 DPI 函数必须加 <code>context</code>。</p>
+<h3 id="3-13-C-name-mangling"><a href="#3-13-C-name-mangling" class="headerlink" title="3.13 C++ name mangling"></a>3.13 C++ name mangling</h3><p>C++ 文件没有 <code>extern &quot;C&quot;</code>，导出的符号名被改编，SV 侧链接找不到。C++ 实现 DPI 函数时，声明和定义都要用 <code>extern &quot;C&quot;</code>。</p>
+<h3 id="3-14-open-array-越界"><a href="#3-14-open-array-越界" class="headerlink" title="3.14 open array 越界"></a>3.14 open array 越界</h3><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="type">int</span> n = svSize(h, <span class="number">1</span>);</span><br><span class="line"><span class="type">int</span> *p = (<span class="type">int</span> *)svGetArrayPtr(h);</span><br><span class="line">p[n] = <span class="number">0</span>;             <span class="comment">// 越界</span></span><br></pre></td></tr></table></figure>
+
+<p><code>svSize</code> 返回当前维度大小，索引范围是 0 到 n-1。多维数组还要用 <code>svLow</code>&#x2F;<code>svHigh</code> 查询上下界。</p>
+<h3 id="3-15-packed-向量按错类型解释"><a href="#3-15-packed-向量按错类型解释" class="headerlink" title="3.15 packed 向量按错类型解释"></a>3.15 packed 向量按错类型解释</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> <span class="keyword">void</span> c_take(<span class="keyword">input</span> <span class="keyword">bit</span> [<span class="number">63</span>:<span class="number">0</span>] data);</span><br></pre></td></tr></table></figure>
+
+<p>C 侧如果声明成 <code>unsigned int</code>，只拿到低 32 位。宽向量应使用 <code>svBitVecVal</code> 数组，并按 <code>svSize</code>&#x2F;字长处理。</p>
+<h3 id="3-16-export-函数名冲突"><a href="#3-16-export-函数名冲突" class="headerlink" title="3.16 export 函数名冲突"></a>3.16 export 函数名冲突</h3><p>多个 SV 函数 export 成同名 C 符号，或与 C 库中的符号重名，链接时会冲突。export 名称应带模块前缀，保持全局唯一。</p>
+<h3 id="3-17-忘记链接共享库"><a href="#3-17-忘记链接共享库" class="headerlink" title="3.17 忘记链接共享库"></a>3.17 忘记链接共享库</h3><p>DPI 代码需要编译成共享库，并在仿真时通过 <code>-sv_lib</code> 等选项加载。只编译 SV 不链接 C，会报“undefined symbol”。具体选项随仿真器不同。</p>
+<h3 id="3-18-DPI-不可综合"><a href="#3-18-DPI-不可综合" class="headerlink" title="3.18 DPI 不可综合"></a>3.18 DPI 不可综合</h3><p><code>import &quot;DPI-C&quot;</code>、<code>export &quot;DPI-C&quot;</code> 只用于仿真。RTL 综合时不能依赖 C 函数，参考模型和算法复用应放在验证侧。</p>
+<h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>宏和 DPI 都可以按“边界”理解：</p>
+<ol>
+<li><strong>宏</strong>：编译前文本替换，适合开关、日志封装和简单常量；类型、复杂逻辑交给 <code>typedef</code>、function、package。</li>
+<li><strong>DPI import</strong>：SV 调 C；纯计算用普通 import，需要回调才加 <code>context</code>。</li>
+<li><strong>DPI export</strong>：C 调 SV；函数名和参数类型必须严格一致。</li>
+<li><strong>类型映射</strong>：位宽、符号性、4 态&#x2F;2 态、字符串生命周期逐项核对。</li>
 </ol>
-<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>DPI 是“SV 与 C 的桥”。纯计算用普通 import，需要回调才加 context，类型映射必须严格对齐。</p>
+<p>宏展开后要能读懂，DPI 调用前要能对上类型。两者都不难写，难的是出错时定位；把边界收窄，问题就不会扩散到整个平台。</p>
 
     </div>
 
@@ -485,13 +609,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">244k</span>
+    <span title="站点总字数">263k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:46</span>
+    <span title="站点阅读时长">15:56</span>
   </span>
 </div>
 <div class="busuanzi-count">
