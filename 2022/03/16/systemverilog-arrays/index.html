@@ -19,12 +19,12 @@
 
 <script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-    <meta name="description" content="系统讲解 packed 与 unpacked 数组的声明位置、位布局、切片、整体赋值、多维数组与 $size&#x2F;$left&#x2F;$high 等查询函数。">
+    <meta name="description" content="系统讲解 packed&#x2F;unpacked 数组的声明与位布局、多维数组、$size&#x2F;$left&#x2F;$bits 查询函数，以及 find、sort、unique、sum 等内建方法。">
 <meta property="og:type" content="article">
-<meta property="og:title" content="SystemVerilog 数组：packed、unpacked 与多维布局">
+<meta property="og:title" content="SystemVerilog 数组：声明、位布局、查询函数与内建方法">
 <meta property="og:url" content="https://hyw-zero.github.io/2022/03/16/systemverilog-arrays/index.html">
 <meta property="og:site_name" content="NEMO">
-<meta property="og:description" content="系统讲解 packed 与 unpacked 数组的声明位置、位布局、切片、整体赋值、多维数组与 $size&#x2F;$left&#x2F;$high 等查询函数。">
+<meta property="og:description" content="系统讲解 packed&#x2F;unpacked 数组的声明与位布局、多维数组、$size&#x2F;$left&#x2F;$bits 查询函数，以及 find、sort、unique、sum 等内建方法。">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2022-03-16T09:00:00.000Z">
 <meta property="article:modified_time" content="2022-03-16T09:00:00.000Z">
@@ -33,16 +33,17 @@
 <meta property="article:tag" content="packed array">
 <meta property="article:tag" content="unpacked array">
 <meta property="article:tag" content="数组">
+<meta property="article:tag" content="数组方法">
 <meta name="twitter:card" content="summary">
 
 
 <link rel="canonical" href="https://hyw-zero.github.io/2022/03/16/systemverilog-arrays/">
 
 
-<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/03/16/systemverilog-arrays/","path":"2022/03/16/systemverilog-arrays/","title":"SystemVerilog 数组：packed、unpacked 与多维布局"}</script>
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/03/16/systemverilog-arrays/","path":"2022/03/16/systemverilog-arrays/","title":"SystemVerilog 数组：声明、位布局、查询函数与内建方法"}</script>
 
 <script class="next-config" data-name="calendar" type="application/json">""</script>
-<title>SystemVerilog 数组：packed、unpacked 与多维布局 | NEMO</title>
+<title>SystemVerilog 数组：声明、位布局、查询函数与内建方法 | NEMO</title>
   
 
 
@@ -171,7 +172,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B8%A4%E7%A7%8D%E7%BB%B4%E5%BA%A6%E4%BD%8D%E7%BD%AE"><span class="nav-text">1. 两种维度位置</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-packed-%E6%95%B0%E7%BB%84%E7%9A%84%E4%BD%8D%E5%B8%83%E5%B1%80"><span class="nav-text">2. packed 数组的位布局</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-unpacked-%E6%95%B0%E7%BB%84"><span class="nav-text">3. unpacked 数组</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84"><span class="nav-text">4. 多维数组</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E8%B5%8B%E5%80%BC"><span class="nav-text">5. 初始化与赋值</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E6%95%B0%E7%BB%84%E6%9F%A5%E8%AF%A2%E5%87%BD%E6%95%B0"><span class="nav-text">6. 数组查询函数</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E6%95%B0%E7%BB%84%E4%B8%8E-foreach"><span class="nav-text">7. 数组与 foreach</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-packed-%E6%95%B0%E7%BB%84%E5%81%9A%E7%AB%AF%E5%8F%A3"><span class="nav-text">8. packed 数组做端口</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">9. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-%E5%B0%8F%E7%BB%93"><span class="nav-text">10. 小结</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%B8%A4%E7%A7%8D%E7%BB%B4%E5%BA%A6%E4%BD%8D%E7%BD%AE"><span class="nav-text">1. 两种维度位置</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-packed-%E6%95%B0%E7%BB%84%E7%9A%84%E4%BD%8D%E5%B8%83%E5%B1%80"><span class="nav-text">2. packed 数组的位布局</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-unpacked-%E6%95%B0%E7%BB%84"><span class="nav-text">3. unpacked 数组</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E5%A4%9A%E7%BB%B4%E6%95%B0%E7%BB%84"><span class="nav-text">4. 多维数组</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E5%88%9D%E5%A7%8B%E5%8C%96%E4%B8%8E%E8%B5%8B%E5%80%BC"><span class="nav-text">5. 初始化与赋值</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E6%95%B0%E7%BB%84%E6%9F%A5%E8%AF%A2%E5%87%BD%E6%95%B0"><span class="nav-text">6. 数组查询函数</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-foreach-%E9%81%8D%E5%8E%86"><span class="nav-text">7. foreach 遍历</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-packed-%E6%95%B0%E7%BB%84%E5%81%9A%E7%AB%AF%E5%8F%A3"><span class="nav-text">8. packed 数组做端口</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-%E5%86%85%E5%BB%BA%E6%96%B9%E6%B3%95%EF%BC%9A%E5%AE%9A%E4%BD%8D"><span class="nav-text">9. 内建方法：定位</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-with-%E5%AD%90%E5%8F%A5"><span class="nav-text">10. with 子句</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#11-%E6%8E%92%E5%BA%8F%E4%B8%8E%E9%87%8D%E6%8E%92"><span class="nav-text">11. 排序与重排</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#12-%E5%8E%BB%E9%87%8D"><span class="nav-text">12. 去重</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#13-%E5%BD%92%E7%BA%A6%E6%96%B9%E6%B3%95"><span class="nav-text">13. 归约方法</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#14-%E5%AE%9E%E6%88%98%EF%BC%9Ascoreboard-%E6%9F%A5%E6%89%BE"><span class="nav-text">14. 实战：scoreboard 查找</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#15-%E6%80%A7%E8%83%BD%E4%B8%8E%E9%80%82%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="nav-text">15. 性能与适用边界</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#16-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">16. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#17-%E5%B0%8F%E7%BB%93"><span class="nav-text">17. 小结</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -186,7 +187,7 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">74</span>
+          <span class="site-state-item-count">71</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
@@ -197,7 +198,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">188</span>
+        <span class="site-state-item-count">187</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -249,12 +250,12 @@
     </span>
 
     <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
-      <meta itemprop="name" content="SystemVerilog 数组：packed、unpacked 与多维布局 | NEMO">
-      <meta itemprop="description" content="系统讲解 packed 与 unpacked 数组的声明位置、位布局、切片、整体赋值、多维数组与 $size&#x2F;$left&#x2F;$high 等查询函数。">
+      <meta itemprop="name" content="SystemVerilog 数组：声明、位布局、查询函数与内建方法 | NEMO">
+      <meta itemprop="description" content="系统讲解 packed&#x2F;unpacked 数组的声明与位布局、多维数组、$size&#x2F;$left&#x2F;$bits 查询函数，以及 find、sort、unique、sum 等内建方法。">
     </span>
       <header class="post-header">
         <h1 class="post-title" itemprop="name headline">
-          SystemVerilog 数组：packed、unpacked 与多维布局
+          SystemVerilog 数组：声明、位布局、查询函数与内建方法
         </h1>
 
         <div class="post-meta-container">
@@ -291,18 +292,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1k</span>
+      <span>1.8k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>4 分钟</span>
+      <span>7 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">系统讲解 packed 与 unpacked 数组的声明位置、位布局、切片、整体赋值、多维数组与 $size/$left/$high 等查询函数。</div>
+            <div class="post-description">系统讲解 packed/unpacked 数组的声明与位布局、多维数组、$size/$left/$bits 查询函数，以及 find、sort、unique、sum 等内建方法。</div>
         </div>
       </header>
 
@@ -310,7 +311,7 @@
     
     
     <div class="post-body" itemprop="articleBody">
-<p>SystemVerilog 的数组按维度位置分成两类：写在变量名左边的 packed 维度，和写在右边的 unpacked 维度。两者的存储方式、赋值规则和可操作性完全不同。本文从声明形式讲到多维布局与查询函数。</p>
+<p>SystemVerilog 的数组有两个容易混淆的维度：写在变量名左边的 packed 维度，和写在右边的 unpacked 维度。两者的存储、赋值和可操作方法完全不同。本文把声明、布局、查询函数和数组方法放在一篇里讲清。</p>
 <span id="more"></span>
 
 <h2 id="1-两种维度位置"><a href="#1-两种维度位置" class="headerlink" title="1. 两种维度位置"></a>1. 两种维度位置</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>]       packed_a;      <span class="comment">// packed：8 位向量</span></span><br><span class="line"><span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>]       mem [<span class="number">0</span>:<span class="number">255</span>];   <span class="comment">// unpacked：256 个 8 位元素</span></span><br><span class="line"><span class="keyword">bit</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>]  word;          <span class="comment">// 两个 packed 维度：32 位</span></span><br><span class="line"><span class="keyword">int</span>             grid [<span class="number">2</span>][<span class="number">3</span>];   <span class="comment">// 两个 unpacked 维度</span></span><br></pre></td></tr></table></figure>
@@ -424,7 +425,7 @@
 </tbody></table>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[<span class="number">1</span>:<span class="number">4</span>];</span><br><span class="line"><span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] b;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;size=%0d&quot;</span>, <span class="built_in">$size</span>(a));       <span class="comment">// 4</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;left=%0d right=%0d&quot;</span>, <span class="built_in">$left</span>(a,<span class="number">1</span>), <span class="built_in">$right</span>(a,<span class="number">1</span>)); <span class="comment">// 1 4</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;bits=%0d&quot;</span>, <span class="built_in">$bits</span>(b));       <span class="comment">// 8</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<h2 id="7-数组与-foreach"><a href="#7-数组与-foreach" class="headerlink" title="7. 数组与 foreach"></a>7. 数组与 foreach</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[<span class="number">4</span>] = &#x27;&#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">foreach</span> (a[i])</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;a[%0d]=%0d&quot;</span>, i, a[i]);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<h2 id="7-foreach-遍历"><a href="#7-foreach-遍历" class="headerlink" title="7. foreach 遍历"></a>7. foreach 遍历</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[<span class="number">4</span>] = &#x27;&#123;<span class="number">10</span>, <span class="number">20</span>, <span class="number">30</span>, <span class="number">40</span>&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">foreach</span> (a[i])</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;a[%0d]=%0d&quot;</span>, i, a[i]);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p><code>foreach</code> 会自动按声明的索引范围遍历，不需要手写边界：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> b[<span class="number">1</span>:<span class="number">3</span>];</span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">foreach</span> (b[i]) b[i] = i * <span class="number">2</span>;</span><br></pre></td></tr></table></figure>
@@ -432,14 +433,85 @@
 <h2 id="8-packed-数组做端口"><a href="#8-packed-数组做端口" class="headerlink" title="8. packed 数组做端口"></a>8. packed 数组做端口</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> fifo (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] din,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] dout</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] mem[<span class="number">0</span>:<span class="number">15</span>];</span><br><span class="line">    <span class="comment">// ...</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
 <p>端口上通常用 packed 数组表达位宽；内部存储用 unpacked 数组表达“多个元素”。把两者混为一谈，是数组相关 bug 的常见来源。</p>
-<h2 id="9-常见误区"><a href="#9-常见误区" class="headerlink" title="9. 常见误区"></a>9. 常见误区</h2><ol>
+<h2 id="9-内建方法：定位"><a href="#9-内建方法：定位" class="headerlink" title="9. 内建方法：定位"></a>9. 内建方法：定位</h2><p>unpacked 数组、动态数组、队列都支持一组内建方法。先看定位：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[<span class="number">6</span>] = &#x27;&#123;<span class="number">5</span>, <span class="number">1</span>, <span class="number">4</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>&#125;;</span><br><span class="line"><span class="keyword">int</span> found[$];</span><br><span class="line"><span class="keyword">int</span> idx[$];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    found = a<span class="variable">.find</span> <span class="keyword">with</span> (item &gt; <span class="number">2</span>);        <span class="comment">// &#123;5,4,3,4&#125;</span></span><br><span class="line">    idx   = a<span class="variable">.find_index</span> <span class="keyword">with</span> (item == <span class="number">4</span>); <span class="comment">// &#123;2,5&#125;</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>返回</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>find</code></td>
+<td>满足条件的元素队列</td>
+</tr>
+<tr>
+<td><code>find_index</code></td>
+<td>满足条件的索引队列</td>
+</tr>
+<tr>
+<td><code>find_first</code></td>
+<td>第一个满足条件的元素</td>
+</tr>
+<tr>
+<td><code>find_last</code></td>
+<td>最后一个满足条件的元素</td>
+</tr>
+<tr>
+<td><code>find_first_index</code></td>
+<td>第一个满足条件的索引</td>
+</tr>
+<tr>
+<td><code>find_last_index</code></td>
+<td>最后一个满足条件的索引</td>
+</tr>
+</tbody></table>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> first_big;</span><br><span class="line"><span class="keyword">int</span> last_big;</span><br><span class="line"><span class="keyword">int</span> first_idx;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    first_big = a<span class="variable">.find_first</span> <span class="keyword">with</span> (item &gt; <span class="number">3</span>);       <span class="comment">// 5</span></span><br><span class="line">    last_big  = a<span class="variable">.find_last</span> <span class="keyword">with</span> (item &gt; <span class="number">3</span>);        <span class="comment">// 4</span></span><br><span class="line">    first_idx = a<span class="variable">.find_first_index</span> <span class="keyword">with</span> (item &gt; <span class="number">3</span>); <span class="comment">// 0</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>没有匹配项时，<code>find*</code> 返回空队列，<code>find_first/find_last</code> 返回元素类型的默认值。使用前应判断结果是否为空。</p>
+<h2 id="10-with-子句"><a href="#10-with-子句" class="headerlink" title="10. with 子句"></a>10. with 子句</h2><p><code>with</code> 子句里用 <code>item</code> 代表当前元素：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[<span class="number">5</span>] = &#x27;&#123;<span class="number">10</span>, <span class="number">15</span>, <span class="number">20</span>, <span class="number">25</span>, <span class="number">30</span>&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">int</span> multiples[$];</span><br><span class="line">    multiples = a<span class="variable">.find</span> <span class="keyword">with</span> (item % <span class="number">10</span> == <span class="number">0</span>);   <span class="comment">// &#123;10,20,30&#125;</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>对 struct 数组可以按字段筛选：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> &#123; <span class="keyword">int</span> id; <span class="keyword">int</span> len; &#125; pkt_t;</span><br><span class="line">pkt_t pkts[<span class="number">4</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    pkt_t long_pkts[$];</span><br><span class="line">    long_pkts = pkts<span class="variable">.find</span> <span class="keyword">with</span> (item<span class="variable">.len</span> &gt; <span class="number">8</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="11-排序与重排"><a href="#11-排序与重排" class="headerlink" title="11. 排序与重排"></a>11. 排序与重排</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[<span class="number">5</span>] = &#x27;&#123;<span class="number">5</span>, <span class="number">1</span>, <span class="number">4</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    a<span class="variable">.sort</span>();        <span class="comment">// &#123;1,2,3,4,5&#125;</span></span><br><span class="line">    a<span class="variable">.rsort</span>();       <span class="comment">// &#123;5,4,3,2,1&#125;</span></span><br><span class="line">    a<span class="variable">.reverse</span>();     <span class="comment">// &#123;1,2,3,4,5&#125;</span></span><br><span class="line">    a<span class="variable">.shuffle</span>();     <span class="comment">// 随机顺序</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>带 <code>with</code> 的排序：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">pkt_t pkts[<span class="number">4</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    pkts<span class="variable">.sort</span> <span class="keyword">with</span> (item<span class="variable">.len</span>);          <span class="comment">// 按 len 升序</span></span><br><span class="line">    pkts<span class="variable">.rsort</span> <span class="keyword">with</span> (item<span class="variable">.id</span>);          <span class="comment">// 按 id 降序</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>sort/rsort/reverse/shuffle</code> 都会修改原数组，不返回新数组。</p>
+<h2 id="12-去重"><a href="#12-去重" class="headerlink" title="12. 去重"></a>12. 去重</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[<span class="number">6</span>] = &#x27;&#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">1</span>, <span class="number">3</span>, <span class="number">2</span>, <span class="number">4</span>&#125;;</span><br><span class="line"><span class="keyword">int</span> u[$];</span><br><span class="line"><span class="keyword">int</span> ui[$];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    u  = a<span class="variable">.unique</span>();          <span class="comment">// 唯一值</span></span><br><span class="line">    ui = a<span class="variable">.unique_index</span>();    <span class="comment">// 唯一值首次出现的索引</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>unique</code> 返回的是值队列，<code>unique_index</code> 返回索引队列。顺序由工具实现决定，不应依赖。</p>
+<h2 id="13-归约方法"><a href="#13-归约方法" class="headerlink" title="13. 归约方法"></a>13. 归约方法</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[<span class="number">5</span>] = &#x27;&#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span>&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;sum=%0d&quot;</span>,     a<span class="variable">.sum</span>());      <span class="comment">// 15</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;product=%0d&quot;</span>, a<span class="variable">.product</span>());  <span class="comment">// 120</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;min=%0d&quot;</span>,     a<span class="variable">.min</span>());      <span class="comment">// 1</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;max=%0d&quot;</span>,     a<span class="variable">.max</span>());      <span class="comment">// 5</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;and=%0d&quot;</span>,     a<span class="variable">.and</span>());      <span class="comment">// 按位与</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;or=%0d&quot;</span>,      a<span class="variable">.or</span>());       <span class="comment">// 按位或</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;xor=%0d&quot;</span>,     a<span class="variable">.xor</span>());      <span class="comment">// 按位异或</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>带 <code>with</code> 的归约：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">pkt_t pkts[<span class="number">4</span>];</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">int</span> total_len = pkts<span class="variable">.sum</span> <span class="keyword">with</span> (item<span class="variable">.len</span>);</span><br><span class="line">    <span class="keyword">int</span> max_len   = pkts<span class="variable">.max</span> <span class="keyword">with</span> (item<span class="variable">.len</span>);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p><code>sum</code> 对空数组返回 0，<code>product</code> 返回 1；<code>min/max</code> 对空数组的结果不应依赖，使用前先判断 <code>size()</code>。</p>
+<h2 id="14-实战：scoreboard-查找"><a href="#14-实战：scoreboard-查找" class="headerlink" title="14. 实战：scoreboard 查找"></a>14. 实战：scoreboard 查找</h2><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> scoreboard;</span><br><span class="line">    transaction expected[$];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> transaction find_by_id(<span class="keyword">int</span> id);</span><br><span class="line">        transaction match[$];</span><br><span class="line">        match = expected<span class="variable">.find</span> <span class="keyword">with</span> (item<span class="variable">.id</span> == id);</span><br><span class="line">        <span class="keyword">if</span> (match<span class="variable">.size</span>() == <span class="number">0</span>) <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">        <span class="keyword">return</span> match[<span class="number">0</span>];</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> remove_by_id(<span class="keyword">int</span> id);</span><br><span class="line">        <span class="keyword">int</span> idx[$];</span><br><span class="line">        idx = expected<span class="variable">.find_index</span> <span class="keyword">with</span> (item<span class="variable">.id</span> == id);</span><br><span class="line">        <span class="keyword">foreach</span> (idx[i])</span><br><span class="line">            expected<span class="variable">.delete</span>(idx[i] - i);   <span class="comment">// 删除后索引前移</span></span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>删除多个元素时，从后往前删或减去已删除数量，否则索引会错位。</p>
+<h2 id="15-性能与适用边界"><a href="#15-性能与适用边界" class="headerlink" title="15. 性能与适用边界"></a>15. 性能与适用边界</h2><ol>
+<li><code>find</code> 会遍历整个数组，复杂度 O(n)；大数组高频调用要考虑改用关联数组。</li>
+<li><code>sort</code> 是原地排序，复杂度通常 O(n log n)。</li>
+<li>关联数组的遍历顺序不确定，排序结果也不应依赖插入顺序。</li>
+<li>packed 数组不支持这些方法，需先转成 unpacked 数组。</li>
+</ol>
+<h2 id="16-常见误区"><a href="#16-常见误区" class="headerlink" title="16. 常见误区"></a>16. 常见误区</h2><ol>
 <li><strong>把 <code>int a[4]</code> 当 4 位向量</strong>：它是 4 个 32 位元素。</li>
 <li><strong>对 unpacked 数组做位选择</strong>：<code>a[7:0]</code> 非法，应逐元素操作。</li>
 <li><strong>混淆 packed 维度的顺序</strong>：最左边的维度是最高位段。</li>
-<li><strong>不同形状数组整体赋值</strong>：编译报错，需逐元素或使用循环。</li>
-<li><strong>用 <code>$size</code> 取 packed 位宽</strong>：<code>$size</code> 返回元素个数，位宽用 <code>$bits</code>。</li>
+<li><strong>用 <code>$size</code> 取 packed 位宽</strong>：位宽用 <code>$bits</code>。</li>
+<li><strong>对空结果直接取 <code>[0]</code></strong>：<code>find</code> 可能返回空队列。</li>
+<li><strong>认为 <code>find</code> 会修改原数组</strong>：它返回新队列。</li>
+<li><strong>在 <code>foreach</code> 中删除元素</strong>：索引错位，应先收集索引再倒序删除。</li>
+<li><strong>对 packed 数组调用 <code>sum()</code></strong>：方法只适用于 unpacked 数组。</li>
 </ol>
-<h2 id="10-小结"><a href="#10-小结" class="headerlink" title="10. 小结"></a>10. 小结</h2><p>数组的第一问是“维度写在哪”：左边是位向量，右边是元素集合。确定这一点后，切片、赋值、查询函数的用法都会变得清晰。</p>
+<h2 id="17-小结"><a href="#17-小结" class="headerlink" title="17. 小结"></a>17. 小结</h2><p>数组的第一问是“维度写在哪”：左边是位向量，右边是元素集合。确定这一点后，切片、赋值、查询函数和内建方法的用法都会变得清晰。方法按“定位、排序、去重、归约”四类记忆即可。</p>
 
     </div>
 
@@ -476,6 +548,7 @@
               <a href="/tags/%E6%95%B0%E7%BB%84/" rel="tag"># 数组</a>
               <a href="/tags/packed-array/" rel="tag"># packed array</a>
               <a href="/tags/unpacked-array/" rel="tag"># unpacked array</a>
+              <a href="/tags/%E6%95%B0%E7%BB%84%E6%96%B9%E6%B3%95/" rel="tag"># 数组方法</a>
           </div>
 
         
@@ -487,8 +560,8 @@
                 </a>
             </div>
             <div class="post-nav-item">
-                <a href="/2022/03/18/systemverilog-array-methods/" rel="next" title="SystemVerilog 数组方法：查找、排序、归约与定位">
-                  SystemVerilog 数组方法：查找、排序、归约与定位 <i class="fa fa-angle-right"></i>
+                <a href="/2022/03/24/systemverilog-queue/" rel="next" title="SystemVerilog queue：队列方法与 FIFO 建模">
+                  SystemVerilog queue：队列方法与 FIFO 建模 <i class="fa fa-angle-right"></i>
                 </a>
             </div>
           </div>
@@ -527,7 +600,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:49</span>
+    <span title="站点阅读时长">14:48</span>
   </span>
 </div>
 <div class="busuanzi-count">

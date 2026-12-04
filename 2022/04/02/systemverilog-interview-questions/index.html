@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/css/fontawesome-subset.css?v=e4300ea3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="原创 SystemVerilog 面试题合集：覆盖数据类型、数组、OOP、随机化与约束、功能覆盖率、SVA、接口、线程、验证平台与综合陷阱，共 60+ 问答。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SystemVerilog 面试题全集：数据类型、数组、OOP、随机化、覆盖率、断言、接口与验证平台">
+<meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-interview-questions/index.html">
+<meta property="og:site_name" content="NEMO">
+<meta property="og:description" content="原创 SystemVerilog 面试题合集：覆盖数据类型、数组、OOP、随机化与约束、功能覆盖率、SVA、接口、线程、验证平台与综合陷阱，共 60+ 问答。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2022-04-01T22:20:00.000Z">
+<meta property="article:modified_time" content="2022-04-01T22:20:00.000Z">
+<meta property="article:author" content="nemo">
+<meta property="article:tag" content="OOP">
+<meta property="article:tag" content="SVA">
+<meta property="article:tag" content="SystemVerilog">
+<meta property="article:tag" content="interface">
+<meta property="article:tag" content="testbench">
+<meta property="article:tag" content="数据类型">
+<meta property="article:tag" content="数组">
+<meta property="article:tag" content="线程">
+<meta property="article:tag" content="综合">
+<meta property="article:tag" content="覆盖率">
+<meta property="article:tag" content="随机化">
+<meta property="article:tag" content="面试">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://hyw-zero.github.io/2022/04/02/systemverilog-interview-questions/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/04/02/systemverilog-interview-questions/","path":"2022/04/02/systemverilog-interview-questions/","title":"SystemVerilog 面试题全集：数据类型、数组、OOP、随机化、覆盖率、断言、接口与验证平台"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>SystemVerilog 面试题全集：数据类型、数组、OOP、随机化、覆盖率、断言、接口与验证平台 | NEMO</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","display_overflow":"scroll","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+<link rel="preconnect" href="https://busuanzi.ibruce.info">
+<link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
+<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
+<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
+<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NEMO</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">keep  learning, be  curious !</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-pdf"><a href="/pdf/" rel="section"><i class="fa fa-book fa-fw"></i>图书</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B"><span class="nav-text">1. 数据类型</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9Alogic-%E5%92%8C-bit-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q1：logic 和 bit 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9Alogic-%E8%83%BD%E6%9B%BF%E4%BB%A3-wire-%E5%90%97%EF%BC%9F"><span class="nav-text">Q2：logic 能替代 wire 吗？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9Aint%E3%80%81integer%E3%80%81bit-31-0-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q3：int、integer、bit [31:0] 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9Apacked-%E4%B8%8E-unpacked-%E6%95%B0%E7%BB%84%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q4：packed 与 unpacked 数组的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9A%E5%9B%9B%E5%80%BC%E7%B1%BB%E5%9E%8B%E4%B8%AD-X-%E5%92%8C-Z-%E5%88%86%E5%88%AB%E8%A1%A8%E7%A4%BA%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q5：四值类型中 X 和 Z 分别表示什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9A%E4%BB%80%E4%B9%88%E6%98%AF%E4%BA%8C%E5%80%BC%E7%B1%BB%E5%9E%8B%E7%9A%84%E9%A3%8E%E9%99%A9%EF%BC%9F"><span class="nav-text">Q6：什么是二值类型的风险？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9Atypedef-%E7%9A%84%E4%BD%9C%E7%94%A8%EF%BC%9F"><span class="nav-text">Q7：typedef 的作用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9Aenum-%E7%9A%84%E5%BA%95%E5%B1%82%E7%B1%BB%E5%9E%8B%E5%A6%82%E4%BD%95%E6%8C%87%E5%AE%9A%EF%BC%9F"><span class="nav-text">Q8：enum 的底层类型如何指定？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9Astring-%E4%B8%8E-bit-%E5%90%91%E9%87%8F%E7%9A%84%E8%BD%AC%E6%8D%A2%EF%BC%9F"><span class="nav-text">Q9：string 与 bit 向量的转换？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E6%95%B0%E7%BB%84"><span class="nav-text">2. 数组</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9A%E5%9B%9B%E7%A7%8D%E6%95%B0%E7%BB%84%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q1：四种数组的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9A%E9%98%9F%E5%88%97%E4%B8%8E%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E6%80%8E%E4%B9%88%E9%80%89%EF%BC%9F"><span class="nav-text">Q2：队列与动态数组怎么选？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9A%E5%85%B3%E8%81%94%E6%95%B0%E7%BB%84%E9%80%82%E5%90%88%E4%BB%80%E4%B9%88%E5%9C%BA%E6%99%AF%EF%BC%9F"><span class="nav-text">Q3：关联数组适合什么场景？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9A%E5%A6%82%E4%BD%95%E9%81%8D%E5%8E%86%E6%95%B0%E7%BB%84%EF%BC%9F"><span class="nav-text">Q4：如何遍历数组？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9A%E6%95%B0%E7%BB%84%E6%8E%92%E5%BA%8F%E6%96%B9%E6%B3%95%EF%BC%9F"><span class="nav-text">Q5：数组排序方法？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9A%E5%A6%82%E4%BD%95%E6%9F%A5%E6%89%BE%E5%85%83%E7%B4%A0%EF%BC%9F"><span class="nav-text">Q6：如何查找元素？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9A%E5%A6%82%E4%BD%95%E6%B1%82%E5%92%8C-%E6%B1%82%E6%9C%80%E5%80%BC%EF%BC%9F"><span class="nav-text">Q7：如何求和&#x2F;求最值？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9A%E5%8A%A8%E6%80%81%E6%95%B0%E7%BB%84%E5%A6%82%E4%BD%95%E6%89%A9%E5%AE%B9%EF%BC%9F"><span class="nav-text">Q8：动态数组如何扩容？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9A%E9%98%9F%E5%88%97%E7%9A%84%E5%B8%B8%E7%94%A8%E6%93%8D%E4%BD%9C%EF%BC%9F"><span class="nav-text">Q9：队列的常用操作？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9A%E6%95%B0%E7%BB%84%E4%BD%9C%E4%B8%BA%E5%8F%82%E6%95%B0%E4%BC%A0%E9%80%92%E6%98%AF%E5%80%BC%E8%BF%98%E6%98%AF%E5%BC%95%E7%94%A8%EF%BC%9F"><span class="nav-text">Q10：数组作为参数传递是值还是引用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-1"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1"><span class="nav-text">3. 面向对象</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9Aclass-%E4%B8%8E-struct-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q1：class 与 struct 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9A%E5%8F%A5%E6%9F%84%E8%B5%8B%E5%80%BC%E5%8F%91%E7%94%9F%E4%BA%86%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q2：句柄赋值发生了什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9A%E5%A6%82%E4%BD%95%E7%9C%9F%E6%AD%A3%E5%A4%8D%E5%88%B6%E4%B8%80%E4%B8%AA%E5%AF%B9%E8%B1%A1%EF%BC%9F"><span class="nav-text">Q3：如何真正复制一个对象？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9A%E7%BB%A7%E6%89%BF%E4%B8%AD%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0%E6%80%8E%E4%B9%88%E8%B0%83%E7%94%A8%EF%BC%9F"><span class="nav-text">Q4：继承中构造函数怎么调用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9A%E5%A4%9A%E6%80%81%E7%9A%84%E5%89%8D%E6%8F%90%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q5：多态的前提是什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9A-cast-%E4%B8%8E%E9%9D%99%E6%80%81%E8%BD%AC%E6%8D%A2%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q6：$cast 与静态转换的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9A%E6%8A%BD%E8%B1%A1%E7%B1%BB%E4%B8%8E%E7%BA%AF%E8%99%9A%E6%96%B9%E6%B3%95%EF%BC%9F"><span class="nav-text">Q7：抽象类与纯虚方法？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9Astatic-%E6%88%90%E5%91%98%E5%B1%9E%E4%BA%8E%E8%B0%81%EF%BC%9F"><span class="nav-text">Q8：static 成员属于谁？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9Athis-%E4%B8%8E-super-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q9：this 与 super 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9A%E5%8F%82%E6%95%B0%E5%8C%96%E7%B1%BB%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8%EF%BC%9F"><span class="nav-text">Q10：参数化类有什么用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-2"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-%E9%9A%8F%E6%9C%BA%E5%8C%96%E4%B8%8E%E7%BA%A6%E6%9D%9F"><span class="nav-text">4. 随机化与约束</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9Arand-%E4%B8%8E-randc-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q1：rand 与 randc 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9Arandomize-%E8%BF%94%E5%9B%9E-0-%E6%84%8F%E5%91%B3%E7%9D%80%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q2：randomize() 返回 0 意味着什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9A%E5%A6%82%E4%BD%95%E8%B0%83%E8%AF%95%E7%BA%A6%E6%9D%9F%E5%A4%B1%E8%B4%A5%EF%BC%9F"><span class="nav-text">Q3：如何调试约束失败？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9Asoft-%E7%BA%A6%E6%9D%9F%E4%B8%8E%E7%A1%AC%E7%BA%A6%E6%9D%9F%E7%9A%84%E4%BC%98%E5%85%88%E7%BA%A7%EF%BC%9F"><span class="nav-text">Q4：soft 约束与硬约束的优先级？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9Asolve-before-%E7%9A%84%E4%BD%9C%E7%94%A8%EF%BC%9F"><span class="nav-text">Q5：solve before 的作用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9Apre-randomize-%E4%B8%8E-post-randomize-%E7%9A%84%E8%B0%83%E7%94%A8%E6%97%B6%E6%9C%BA%EF%BC%9F"><span class="nav-text">Q6：pre_randomize 与 post_randomize 的调用时机？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9Aconstraint-mode-%E4%B8%8E-rand-mode-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q7：constraint_mode 与 rand_mode 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9A%E5%A6%82%E4%BD%95%E5%9C%A8-randomize-%E6%97%B6%E4%B8%B4%E6%97%B6%E5%8A%A0%E7%BA%A6%E6%9D%9F%EF%BC%9F"><span class="nav-text">Q8：如何在 randomize 时临时加约束？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9Aunique-%E7%BA%A6%E6%9D%9F%E7%9A%84%E4%BB%A3%E4%BB%B7%EF%BC%9F"><span class="nav-text">Q9：unique 约束的代价？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9A%E5%A6%82%E4%BD%95%E4%BF%9D%E8%AF%81%E9%9A%8F%E6%9C%BA%E5%8F%AF%E5%A4%8D%E7%8E%B0%EF%BC%9F"><span class="nav-text">Q10：如何保证随机可复现？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-3"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E5%8A%9F%E8%83%BD%E8%A6%86%E7%9B%96%E7%8E%87"><span class="nav-text">5. 功能覆盖率</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9A%E5%8A%9F%E8%83%BD%E8%A6%86%E7%9B%96%E7%8E%87%E4%B8%8E%E4%BB%A3%E7%A0%81%E8%A6%86%E7%9B%96%E7%8E%87%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q1：功能覆盖率与代码覆盖率的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9Acovergroup-%E4%B8%8E-coverpoint-%E7%9A%84%E5%85%B3%E7%B3%BB%EF%BC%9F"><span class="nav-text">Q2：covergroup 与 coverpoint 的关系？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9Abins%E3%80%81illegal-bins%E3%80%81ignore-bins-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q3：bins、illegal_bins、ignore_bins 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9Atransition-bins-%E7%94%A8%E6%9D%A5%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q4：transition bins 用来做什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9Across-%E7%9A%84-bin-%E6%95%B0%E9%87%8F%E6%80%8E%E4%B9%88%E7%AE%97%EF%BC%9F"><span class="nav-text">Q5：cross 的 bin 数量怎么算？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9Aoption-per-instance-%E7%9A%84%E4%BD%9C%E7%94%A8%EF%BC%9F"><span class="nav-text">Q6：option.per_instance 的作用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9Aoption-at-least-%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q7：option.at_least 是什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9A%E8%A6%86%E7%9B%96%E7%8E%87%E5%A6%82%E4%BD%95%E5%90%88%E5%B9%B6%EF%BC%9F"><span class="nav-text">Q8：覆盖率如何合并？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9A%E8%A6%86%E7%9B%96%E7%8E%87-100-%E6%98%AF%E5%90%A6%E4%BB%A3%E8%A1%A8%E9%AA%8C%E8%AF%81%E5%AE%8C%E6%88%90%EF%BC%9F"><span class="nav-text">Q9：覆盖率 100% 是否代表验证完成？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9A%E5%A6%82%E4%BD%95%E5%A4%84%E7%90%86%E6%94%B6%E4%B8%8D%E9%BD%90%E7%9A%84-bin%EF%BC%9F"><span class="nav-text">Q10：如何处理收不齐的 bin？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-4"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E6%96%AD%E8%A8%80"><span class="nav-text">6. 断言</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9A%E7%AB%8B%E5%8D%B3%E6%96%AD%E8%A8%80%E4%B8%8E%E5%B9%B6%E5%8F%91%E6%96%AD%E8%A8%80%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q1：立即断言与并发断言的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9A-%E4%B8%8E-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q2：|-&gt; 与 |&#x3D;&gt; 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9Adisable-iff-%E7%9A%84%E4%BD%9C%E7%94%A8%EF%BC%9F"><span class="nav-text">Q3：disable iff 的作用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E8%83%BD%E7%94%A8-if-%E4%BB%A3%E6%9B%BF-disable-iff%EF%BC%9F"><span class="nav-text">Q4：为什么不能用 if 代替 disable iff？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9A-n-%E3%80%81-n-%E3%80%81-n-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q5：[*n]、[-&gt;n]、[&#x3D;n] 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9A%E8%95%B4%E5%90%AB%E5%89%8D%E6%8F%90%E4%B8%BA%E7%A9%BA%E4%BC%9A%E5%8F%91%E7%94%9F%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q6：蕴含前提为空会发生什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9A%E5%A6%82%E4%BD%95%E6%A3%80%E6%9F%A5%E2%80%9C%E8%AF%B7%E6%B1%82%E5%90%8E-1-3-%E6%8B%8D%E5%86%85%E5%93%8D%E5%BA%94%E2%80%9D%EF%BC%9F"><span class="nav-text">Q7：如何检查“请求后 1~3 拍内响应”？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9A%E6%96%AD%E8%A8%80%E5%A6%82%E4%BD%95%E7%BB%91%E5%AE%9A%E5%88%B0-RTL%EF%BC%9F"><span class="nav-text">Q8：断言如何绑定到 RTL？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9A%E5%A6%82%E4%BD%95%E8%B0%83%E8%AF%95%E6%96%AD%E8%A8%80%E5%A4%B1%E8%B4%A5%EF%BC%9F"><span class="nav-text">Q9：如何调试断言失败？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9A%E6%96%AD%E8%A8%80%E4%B8%8E-scoreboard-%E7%9A%84%E5%88%86%E5%B7%A5%EF%BC%9F"><span class="nav-text">Q10：断言与 scoreboard 的分工？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-5"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E6%8E%A5%E5%8F%A3%E4%B8%8E%E6%97%B6%E9%92%9F%E5%9D%97"><span class="nav-text">7. 接口与时钟块</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9Ainterface-%E8%A7%A3%E5%86%B3%E4%BA%86%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98%EF%BC%9F"><span class="nav-text">Q1：interface 解决了什么问题？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9Amodport-%E7%9A%84%E4%BD%9C%E7%94%A8%EF%BC%9F"><span class="nav-text">Q2：modport 的作用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9Aclocking-block-%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98%EF%BC%9F"><span class="nav-text">Q3：clocking block 解决什么问题？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9A-1step-%E4%B8%8E-0-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q4：#1step 与 #0 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88-class-%E9%87%8C%E8%A6%81%E7%94%A8-virtual-interface%EF%BC%9F"><span class="nav-text">Q5：为什么 class 里要用 virtual interface？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9Avirtual-interface-%E5%A6%82%E4%BD%95%E4%BC%A0%E9%80%92%EF%BC%9F"><span class="nav-text">Q6：virtual interface 如何传递？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9Ainterface-%E9%87%8C%E5%8F%AF%E4%BB%A5%E5%86%99-task-%E5%90%97%EF%BC%9F"><span class="nav-text">Q7：interface 里可以写 task 吗？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9Amodport-%E7%9A%84-import-%E6%9C%89%E4%BB%80%E4%B9%88%E7%94%A8%EF%BC%9F"><span class="nav-text">Q8：modport 的 import 有什么用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9A%E6%8E%A5%E5%8F%A3%E5%8F%82%E6%95%B0%E5%A6%82%E4%BD%95%E7%AE%A1%E7%90%86%EF%BC%9F"><span class="nav-text">Q9：接口参数如何管理？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9Ainterface-%E5%B8%B8%E8%A7%81%E9%99%B7%E9%98%B1%EF%BC%9F"><span class="nav-text">Q10：interface 常见陷阱？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-6"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E7%BA%BF%E7%A8%8B%E4%B8%8E%E8%BF%9B%E7%A8%8B%E9%97%B4%E9%80%9A%E4%BF%A1"><span class="nav-text">8. 线程与进程间通信</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9Afork%E2%80%A6join%E3%80%81join-any%E3%80%81join-none-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q1：fork…join、join_any、join_none 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9Ajoin-any-%E4%B9%8B%E5%90%8E%E9%80%9A%E5%B8%B8%E8%A6%81%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q2：join_any 之后通常要做什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9Await-fork-%E4%B8%8E-join-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q3：wait fork 与 join 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9Adisable-fork-%E7%9A%84%E4%BD%9C%E7%94%A8%E8%8C%83%E5%9B%B4%EF%BC%9F"><span class="nav-text">Q4：disable fork 的作用范围？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9A%E5%BE%AA%E7%8E%AF%E9%87%8C-fork%E2%80%A6join-none-%E7%9A%84%E7%BB%8F%E5%85%B8%E5%9D%91%EF%BC%9F"><span class="nav-text">Q5：循环里 fork…join_none 的经典坑？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9Aprocess-%E7%B1%BB%E8%83%BD%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q6：process 类能做什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9Aevent%E3%80%81semaphore%E3%80%81mailbox-%E7%9A%84%E5%88%86%E5%B7%A5%EF%BC%9F"><span class="nav-text">Q7：event、semaphore、mailbox 的分工？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9Amailbox-%E6%9C%89%E7%95%8C%E4%B8%8E%E6%97%A0%E7%95%8C%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q8：mailbox 有界与无界的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9A%E5%A6%82%E4%BD%95%E5%AE%9E%E7%8E%B0%E5%B8%A6%E8%B6%85%E6%97%B6%E7%9A%84%E7%AD%89%E5%BE%85%EF%BC%9F"><span class="nav-text">Q9：如何实现带超时的等待？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9A%E5%A6%82%E4%BD%95%E9%99%90%E5%88%B6%E5%B9%B6%E5%8F%91%E7%BA%BF%E7%A8%8B%E6%95%B0%EF%BC%9F"><span class="nav-text">Q10：如何限制并发线程数？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-7"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-%E9%AA%8C%E8%AF%81%E5%B9%B3%E5%8F%B0"><span class="nav-text">9. 验证平台</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9A%E4%B8%80%E4%B8%AA%E5%85%B8%E5%9E%8B-TB-%E7%94%B1%E5%93%AA%E4%BA%9B%E7%BB%84%E4%BB%B6%E7%BB%84%E6%88%90%EF%BC%9F"><span class="nav-text">Q1：一个典型 TB 由哪些组件组成？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9Agenerator-%E4%B8%8E-driver-%E7%9A%84%E8%81%8C%E8%B4%A3%E8%BE%B9%E7%95%8C%EF%BC%9F"><span class="nav-text">Q2：generator 与 driver 的职责边界？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9Amonitor-%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E5%8F%AA%E8%AF%BB%EF%BC%9F"><span class="nav-text">Q3：monitor 为什么必须只读？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9Ascoreboard-%E7%9A%84%E6%9C%9F%E6%9C%9B%E4%BB%8E%E5%93%AA%E6%9D%A5%EF%BC%9F"><span class="nav-text">Q4：scoreboard 的期望从哪来？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9A%E9%A1%BA%E5%BA%8F%E6%AF%94%E5%AF%B9%E4%B8%8E%E4%B9%B1%E5%BA%8F%E6%AF%94%E5%AF%B9%E6%80%8E%E4%B9%88%E9%80%89%EF%BC%9F"><span class="nav-text">Q5：顺序比对与乱序比对怎么选？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9A%E5%A6%82%E4%BD%95%E5%88%A4%E6%96%AD%E6%B5%8B%E8%AF%95%E7%BB%93%E6%9D%9F%EF%BC%9F"><span class="nav-text">Q6：如何判断测试结束？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9A%E8%87%AA%E6%A3%80%E6%9F%A5%E5%B9%B3%E5%8F%B0%E7%9A%84%E4%B8%89%E8%A6%81%E7%B4%A0%EF%BC%9F"><span class="nav-text">Q7：自检查平台的三要素？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9A%E8%A6%86%E7%9B%96%E7%8E%87%E5%9C%A8%E5%B9%B3%E5%8F%B0%E4%B8%AD%E7%9A%84%E4%BD%8D%E7%BD%AE%EF%BC%9F"><span class="nav-text">Q8：覆盖率在平台中的位置？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9Atest-%E5%B1%82%E5%BA%94%E8%AF%A5%E5%81%9A%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="nav-text">Q9：test 层应该做什么？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9A%E5%A6%82%E4%BD%95%E4%BF%9D%E8%AF%81-TB-%E5%8F%AF%E5%A4%8D%E7%94%A8%EF%BC%9F"><span class="nav-text">Q10：如何保证 TB 可复用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-8"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-%E7%BB%BC%E5%90%88%E4%B8%8E%E9%99%B7%E9%98%B1"><span class="nav-text">10. 综合与陷阱</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#Q1%EF%BC%9A%E5%93%AA%E4%BA%9B-SystemVerilog-%E7%89%B9%E6%80%A7%E4%B8%8D%E5%8F%AF%E7%BB%BC%E5%90%88%EF%BC%9F"><span class="nav-text">Q1：哪些 SystemVerilog 特性不可综合？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q2%EF%BC%9A%E9%98%BB%E5%A1%9E%E8%B5%8B%E5%80%BC%E4%B8%8E%E9%9D%9E%E9%98%BB%E5%A1%9E%E8%B5%8B%E5%80%BC%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q2：阻塞赋值与非阻塞赋值的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q3%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E6%97%B6%E5%BA%8F%E9%80%BB%E8%BE%91%E5%BF%85%E9%A1%BB%E7%94%A8%E9%9D%9E%E9%98%BB%E5%A1%9E%EF%BC%9F"><span class="nav-text">Q3：为什么时序逻辑必须用非阻塞？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q4%EF%BC%9A%E7%BB%84%E5%90%88%E9%80%BB%E8%BE%91%E4%B8%AD%E6%BC%8F%E5%86%99-else-%E4%BC%9A%E6%80%8E%E6%A0%B7%EF%BC%9F"><span class="nav-text">Q4：组合逻辑中漏写 else 会怎样？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q5%EF%BC%9Aalways-comb-%E4%B8%8E-always-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q5：always_comb 与 always @(*) 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q6%EF%BC%9Aalways-ff-%E7%9A%84%E7%BA%A6%E6%9D%9F%EF%BC%9F"><span class="nav-text">Q6：always_ff 的约束？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q7%EF%BC%9A%E4%BB%80%E4%B9%88%E6%98%AF%E7%AB%9E%E4%BA%89%EF%BC%9F%E5%A6%82%E4%BD%95%E9%81%BF%E5%85%8D%EF%BC%9F"><span class="nav-text">Q7：什么是竞争？如何避免？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q8%EF%BC%9Acase-%E4%B8%8E-casez-casex-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q8：case 与 casez&#x2F;casex 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q9%EF%BC%9Aunique-priority-%E7%9A%84%E4%BD%9C%E7%94%A8%EF%BC%9F"><span class="nav-text">Q9：unique&#x2F;priority 的作用？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q10%EF%BC%9A-display-%E4%B8%8E-write-%E7%9A%84%E5%8C%BA%E5%88%AB%EF%BC%9F"><span class="nav-text">Q10：$display 与 $write 的区别？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Q11%EF%BC%9A%E5%A6%82%E4%BD%95%E6%A3%80%E6%9F%A5%E6%9C%AA%E5%88%9D%E5%A7%8B%E5%8C%96%E4%BF%A1%E5%8F%B7%EF%BC%9F"><span class="nav-text">Q11：如何检查未初始化信号？</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-9"><span class="nav-text">小结</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93-10"><span class="nav-text">小结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="nemo"
+      src="/uploads/avatar.jpg">
+  <p class="site-author-name" itemprop="name">nemo</p>
+  <div class="site-description" itemprop="description">NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">71</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">187</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hyw-zero" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hyw-zero" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hyw33666@gmail.com" title="E-Mail → mailto:hyw33666@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-interview-questions/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/avatar.jpg">
+      <meta itemprop="name" content="nemo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NEMO">
+      <meta itemprop="description" content="NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="SystemVerilog 面试题全集：数据类型、数组、OOP、随机化、覆盖率、断言、接口与验证平台 | NEMO">
+      <meta itemprop="description" content="原创 SystemVerilog 面试题合集：覆盖数据类型、数组、OOP、随机化与约束、功能覆盖率、SVA、接口、线程、验证平台与综合陷阱，共 60+ 问答。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          SystemVerilog 面试题全集：数据类型、数组、OOP、随机化、覆盖率、断言、接口与验证平台
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-04-01 22:20:00" itemprop="dateCreated datePublished" datetime="2022-04-01T22:20:00Z">2022-04-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/SystemVerilog/" itemprop="url" rel="index"><span itemprop="name">SystemVerilog</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>4.7k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>17 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">原创 SystemVerilog 面试题合集：覆盖数据类型、数组、OOP、随机化与约束、功能覆盖率、SVA、接口、线程、验证平台与综合陷阱，共 60+ 问答。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<p>把 SystemVerilog 验证岗的高频面试题按主题整理成一篇，便于系统复习与面试前速查。每题先给结论，再补使用场景与代码示例。</p>
+<span id="more"></span>
+
+<h2 id="1-数据类型"><a href="#1-数据类型" class="headerlink" title="1. 数据类型"></a>1. 数据类型</h2><p>数据类型是面试的第一道门槛。下面这些问题几乎每场验证岗都会遇到，答法强调“区别 + 使用场景”。</p>
+<h3 id="Q1：logic-和-bit-的区别？"><a href="#Q1：logic-和-bit-的区别？" class="headerlink" title="Q1：logic 和 bit 的区别？"></a>Q1：logic 和 bit 的区别？</h3><p><code>logic</code> 是四值（0&#x2F;1&#x2F;X&#x2F;Z），<code>bit</code> 是二值（0&#x2F;1）。<code>logic</code> 可替代大多数 <code>reg</code>&#x2F;<code>wire</code>，但只能有一个驱动源；多驱动场景仍需 <code>wire</code>。</p>
+<h3 id="Q2：logic-能替代-wire-吗？"><a href="#Q2：logic-能替代-wire-吗？" class="headerlink" title="Q2：logic 能替代 wire 吗？"></a>Q2：logic 能替代 wire 吗？</h3><p>单驱动时可以；多驱动（如总线、三态）必须用 <code>wire</code>，因为 <code>logic</code> 不允许多驱动。</p>
+<h3 id="Q3：int、integer、bit-31-0-的区别？"><a href="#Q3：int、integer、bit-31-0-的区别？" class="headerlink" title="Q3：int、integer、bit [31:0] 的区别？"></a>Q3：int、integer、bit [31:0] 的区别？</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>位宽</th>
+<th>符号</th>
+<th>值域</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>int</code></td>
+<td>32</td>
+<td>有符号</td>
+<td>二值</td>
+</tr>
+<tr>
+<td><code>integer</code></td>
+<td>32</td>
+<td>有符号</td>
+<td>四值</td>
+</tr>
+<tr>
+<td><code>bit [31:0]</code></td>
+<td>32</td>
+<td>无符号</td>
+<td>二值</td>
+</tr>
+</tbody></table>
+<p><code>integer</code> 是四值且有符号，常用于循环变量和仿真模型。</p>
+<h3 id="Q4：packed-与-unpacked-数组的区别？"><a href="#Q4：packed-与-unpacked-数组的区别？" class="headerlink" title="Q4：packed 与 unpacked 数组的区别？"></a>Q4：packed 与 unpacked 数组的区别？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] packed_arr [<span class="number">4</span>];   <span class="comment">// 4 个 8bit 元素，元素是 packed</span></span><br><span class="line"><span class="keyword">bit</span> unpacked_arr [<span class="number">4</span>];       <span class="comment">// 4 个 1bit 元素</span></span><br></pre></td></tr></table></figure>
+
+<p>packed 维度在变量名左侧，按位连续存储，可整体赋值和切片；unpacked 维度在右侧，元素独立。</p>
+<h3 id="Q5：四值类型中-X-和-Z-分别表示什么？"><a href="#Q5：四值类型中-X-和-Z-分别表示什么？" class="headerlink" title="Q5：四值类型中 X 和 Z 分别表示什么？"></a>Q5：四值类型中 X 和 Z 分别表示什么？</h3><ul>
+<li><code>X</code>：未知或冲突（多驱动、未初始化）。</li>
+<li><code>Z</code>：高阻，常用于三态总线。</li>
+</ul>
+<h3 id="Q6：什么是二值类型的风险？"><a href="#Q6：什么是二值类型的风险？" class="headerlink" title="Q6：什么是二值类型的风险？"></a>Q6：什么是二值类型的风险？</h3><p>二值类型无法表达 X&#x2F;Z。若用于 TB 建模 RTL 未初始化状态，可能把“未知”误判为 0，掩盖复位问题。</p>
+<h3 id="Q7：typedef-的作用？"><a href="#Q7：typedef-的作用？" class="headerlink" title="Q7：typedef 的作用？"></a>Q7：typedef 的作用？</h3><p>为类型起别名，提高可读性并集中修改：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] addr_t;</span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> &#123;IDLE, BUSY&#125; state_t;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q8：enum-的底层类型如何指定？"><a href="#Q8：enum-的底层类型如何指定？" class="headerlink" title="Q8：enum 的底层类型如何指定？"></a>Q8：enum 的底层类型如何指定？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;IDLE, BUSY, DONE&#125; state_t;</span><br></pre></td></tr></table></figure>
+
+<p>不指定时由工具推断，显式指定位宽更利于综合与波形查看。</p>
+<h3 id="Q9：string-与-bit-向量的转换？"><a href="#Q9：string-与-bit-向量的转换？" class="headerlink" title="Q9：string 与 bit 向量的转换？"></a>Q9：string 与 bit 向量的转换？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">string</span> s = <span class="string">&quot;ABC&quot;</span>;</span><br><span class="line"><span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] b = s[<span class="number">0</span>];        <span class="comment">// 字符编码</span></span><br></pre></td></tr></table></figure>
+
+<p>字符串按字节索引，注意编码与位宽。</p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>数据类型题的答法是“值域 + 位宽 + 符号 + 是否可综合”。先给结论，再补使用场景。</p>
+<h2 id="2-数组"><a href="#2-数组" class="headerlink" title="2. 数组"></a>2. 数组</h2><p>数组题的核心是“四种数组的存储与操作方法”。面试官通常用一个具体场景让你选型。</p>
+<h3 id="Q1：四种数组的区别？"><a href="#Q1：四种数组的区别？" class="headerlink" title="Q1：四种数组的区别？"></a>Q1：四种数组的区别？</h3><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>声明</th>
+<th>长度</th>
+<th>索引</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>定长</td>
+<td><code>int a[4]</code></td>
+<td>编译期固定</td>
+<td>连续整数</td>
+</tr>
+<tr>
+<td>动态</td>
+<td><code>int a[]</code></td>
+<td>运行期 <code>new[]</code></td>
+<td>连续整数</td>
+</tr>
+<tr>
+<td>关联</td>
+<td><code>int a[int]</code></td>
+<td>动态</td>
+<td>任意键</td>
+</tr>
+<tr>
+<td>队列</td>
+<td><code>int a[$]</code></td>
+<td>动态</td>
+<td>连续，两端操作</td>
+</tr>
+</tbody></table>
+<h3 id="Q2：队列与动态数组怎么选？"><a href="#Q2：队列与动态数组怎么选？" class="headerlink" title="Q2：队列与动态数组怎么选？"></a>Q2：队列与动态数组怎么选？</h3><p>需要频繁在头部&#x2F;尾部增删用队列（<code>push_front/pop_back</code> 等 O(1)）；需要随机访问且长度固定后不再变化用动态数组。</p>
+<h3 id="Q3：关联数组适合什么场景？"><a href="#Q3：关联数组适合什么场景？" class="headerlink" title="Q3：关联数组适合什么场景？"></a>Q3：关联数组适合什么场景？</h3><p>稀疏索引，例如按事务 ID 存期望值：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">transaction exp[<span class="keyword">int</span>];</span><br><span class="line">exp[tr<span class="variable">.id</span>] = tr;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q4：如何遍历数组？"><a href="#Q4：如何遍历数组？" class="headerlink" title="Q4：如何遍历数组？"></a>Q4：如何遍历数组？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">foreach</span> (a[i]) <span class="built_in">$display</span>(<span class="string">&quot;%0d&quot;</span>, a[i]);</span><br></pre></td></tr></table></figure>
+
+<p>对关联数组，<code>foreach</code> 按键遍历；也可用 <code>first/next</code>。</p>
+<h3 id="Q5：数组排序方法？"><a href="#Q5：数组排序方法？" class="headerlink" title="Q5：数组排序方法？"></a>Q5：数组排序方法？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">a<span class="variable">.sort</span>();          <span class="comment">// 升序</span></span><br><span class="line">a<span class="variable">.rsort</span>();         <span class="comment">// 降序</span></span><br><span class="line">a<span class="variable">.reverse</span>();       <span class="comment">// 反转</span></span><br><span class="line">a<span class="variable">.shuffle</span>();       <span class="comment">// 随机打乱</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="Q6：如何查找元素？"><a href="#Q6：如何查找元素？" class="headerlink" title="Q6：如何查找元素？"></a>Q6：如何查找元素？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (a<span class="variable">.find</span>(x) <span class="keyword">with</span> (x &gt; <span class="number">10</span>)) ...</span><br><span class="line"><span class="keyword">int</span> idx = a<span class="variable">.find_index</span>(x) <span class="keyword">with</span> (x == <span class="number">5</span>);</span><br></pre></td></tr></table></figure>
+
+<p><code>find</code> 返回队列，<code>find_index</code> 返回索引队列。</p>
+<h3 id="Q7：如何求和-求最值？"><a href="#Q7：如何求和-求最值？" class="headerlink" title="Q7：如何求和&#x2F;求最值？"></a>Q7：如何求和&#x2F;求最值？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> s = a<span class="variable">.sum</span>();</span><br><span class="line"><span class="keyword">int</span> m = a<span class="variable">.min</span>();</span><br><span class="line"><span class="keyword">int</span> M = a<span class="variable">.max</span>();</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q8：动态数组如何扩容？"><a href="#Q8：动态数组如何扩容？" class="headerlink" title="Q8：动态数组如何扩容？"></a>Q8：动态数组如何扩容？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a = <span class="keyword">new</span>[<span class="number">16</span>](a);    <span class="comment">// 保留原内容并扩到 16</span></span><br></pre></td></tr></table></figure>
+
+<p>直接 <code>new[16]</code> 会清零，带括号参数才保留旧值。</p>
+<h3 id="Q9：队列的常用操作？"><a href="#Q9：队列的常用操作？" class="headerlink" title="Q9：队列的常用操作？"></a>Q9：队列的常用操作？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">q<span class="variable">.push_back</span>(x);</span><br><span class="line">q<span class="variable">.push_front</span>(x);</span><br><span class="line">x = q<span class="variable">.pop_front</span>();</span><br><span class="line">x = q<span class="variable">.pop_back</span>();</span><br><span class="line">q<span class="variable">.insert</span>(<span class="number">2</span>, x);</span><br><span class="line">q<span class="variable">.delete</span>(<span class="number">1</span>);</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q10：数组作为参数传递是值还是引用？"><a href="#Q10：数组作为参数传递是值还是引用？" class="headerlink" title="Q10：数组作为参数传递是值还是引用？"></a>Q10：数组作为参数传递是值还是引用？</h3><p>默认按值拷贝；用 <code>ref</code> 可传引用避免大数组拷贝：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="keyword">void</span> modify(<span class="keyword">ref</span> <span class="keyword">int</span> a[]);</span><br></pre></td></tr></table></figure>
+
+<h3 id="小结-1"><a href="#小结-1" class="headerlink" title="小结"></a>小结</h3><p>数组题答“声明形式 + 长度语义 + 操作复杂度”。选型问题先问“索引是否连续、长度是否固定”。</p>
+<h2 id="3-面向对象"><a href="#3-面向对象" class="headerlink" title="3. 面向对象"></a>3. 面向对象</h2><p>OOP 题几乎必问“句柄与对象的区别”和“多态如何实现”。答清楚这两点，基本盘就稳了。</p>
+<h3 id="Q1：class-与-struct-的区别？"><a href="#Q1：class-与-struct-的区别？" class="headerlink" title="Q1：class 与 struct 的区别？"></a>Q1：class 与 struct 的区别？</h3><p>class 是引用类型，支持继承、多态，存储在堆上；struct 是值类型，赋值即拷贝，packed struct 可综合。</p>
+<h3 id="Q2：句柄赋值发生了什么？"><a href="#Q2：句柄赋值发生了什么？" class="headerlink" title="Q2：句柄赋值发生了什么？"></a>Q2：句柄赋值发生了什么？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">b = a;    <span class="comment">// b 与 a 指向同一对象</span></span><br></pre></td></tr></table></figure>
+
+<p>复制的是句柄，不是对象内容。修改 <code>b</code> 的字段，<code>a</code> 也能看到。</p>
+<h3 id="Q3：如何真正复制一个对象？"><a href="#Q3：如何真正复制一个对象？" class="headerlink" title="Q3：如何真正复制一个对象？"></a>Q3：如何真正复制一个对象？</h3><p>浅拷贝逐字段赋值；若字段含句柄，需要深拷贝递归复制。也可实现 <code>copy()</code> &#x2F; <code>clone()</code> 方法。</p>
+<h3 id="Q4：继承中构造函数怎么调用？"><a href="#Q4：继承中构造函数怎么调用？" class="headerlink" title="Q4：继承中构造函数怎么调用？"></a>Q4：继承中构造函数怎么调用？</h3><p>派生类 <code>new()</code> 必须先调用 <code>super.new(...)</code>；不写时工具隐式调用父类无参构造。</p>
+<h3 id="Q5：多态的前提是什么？"><a href="#Q5：多态的前提是什么？" class="headerlink" title="Q5：多态的前提是什么？"></a>Q5：多态的前提是什么？</h3><p>基类方法声明为 <code>virtual</code>，且通过基类句柄调用：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">base b = derived_obj;</span><br><span class="line">b<span class="variable">.print</span>();      <span class="comment">// 调用 derived 的实现</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="Q6：-cast-与静态转换的区别？"><a href="#Q6：-cast-与静态转换的区别？" class="headerlink" title="Q6：$cast 与静态转换的区别？"></a>Q6：$cast 与静态转换的区别？</h3><p><code>$cast</code> 在运行时检查类型兼容性，失败返回 0；<code>type&#39;(expr)</code> 是编译期强制转换，不做运行时检查。</p>
+<h3 id="Q7：抽象类与纯虚方法？"><a href="#Q7：抽象类与纯虚方法？" class="headerlink" title="Q7：抽象类与纯虚方法？"></a>Q7：抽象类与纯虚方法？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">virtual</span> <span class="keyword">class</span> base;</span><br><span class="line">    <span class="keyword">pure</span> <span class="keyword">virtual</span> <span class="keyword">function</span> <span class="keyword">void</span> run();</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>含纯虚方法的类是抽象类，不能实例化，派生类必须实现全部纯虚方法。</p>
+<h3 id="Q8：static-成员属于谁？"><a href="#Q8：static-成员属于谁？" class="headerlink" title="Q8：static 成员属于谁？"></a>Q8：static 成员属于谁？</h3><p>属于类，所有对象共享一份。通过 <code>class::member</code> 访问，静态方法中不能使用 <code>this</code>。</p>
+<h3 id="Q9：this-与-super-的区别？"><a href="#Q9：this-与-super-的区别？" class="headerlink" title="Q9：this 与 super 的区别？"></a>Q9：this 与 super 的区别？</h3><p><code>this</code> 指当前对象，<code>super</code> 指父类部分。覆盖方法时用 <code>super.method()</code> 复用父类实现，用 <code>this</code> 会造成递归。</p>
+<h3 id="Q10：参数化类有什么用？"><a href="#Q10：参数化类有什么用？" class="headerlink" title="Q10：参数化类有什么用？"></a>Q10：参数化类有什么用？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> fifo <span class="variable">#(type T = int, int DEPTH = 8)</span>;</span><br></pre></td></tr></table></figure>
+
+<p>编译期确定类型与常量，实现通用容器，避免为每种类型重复写代码。</p>
+<h3 id="小结-2"><a href="#小结-2" class="headerlink" title="小结"></a>小结</h3><p>OOP 面试的主线是“引用语义 → 继承 → 多态 → 类型安全”。每个概念配一个验证平台例子，答案就有说服力。</p>
+<h2 id="4-随机化与约束"><a href="#4-随机化与约束" class="headerlink" title="4. 随机化与约束"></a>4. 随机化与约束</h2><p>随机化题常以“给你一段约束，问哪里会失败”的形式出现。核心是理解求解器语义与约束优先级。</p>
+<h3 id="Q1：rand-与-randc-的区别？"><a href="#Q1：rand-与-randc-的区别？" class="headerlink" title="Q1：rand 与 randc 的区别？"></a>Q1：rand 与 randc 的区别？</h3><p><code>rand</code> 每次独立取值，可能连续重复；<code>randc</code> 在一个循环内不重复，遍历完所有值后才重新开始。</p>
+<h3 id="Q2：randomize-返回-0-意味着什么？"><a href="#Q2：randomize-返回-0-意味着什么？" class="headerlink" title="Q2：randomize() 返回 0 意味着什么？"></a>Q2：randomize() 返回 0 意味着什么？</h3><p>约束不可满足。常见原因：范围互斥、<code>inside</code> 集合为空、<code>unique</code> 元素数超过取值范围。</p>
+<h3 id="Q3：如何调试约束失败？"><a href="#Q3：如何调试约束失败？" class="headerlink" title="Q3：如何调试约束失败？"></a>Q3：如何调试约束失败？</h3><ol>
+<li>逐条关闭约束块 <code>constraint_mode(0)</code> 定位冲突。</li>
+<li>检查 <code>inside</code> 与 <code>dist</code> 范围。</li>
+<li>用 <code>with</code> 临时加约束复现。</li>
+</ol>
+<h3 id="Q4：soft-约束与硬约束的优先级？"><a href="#Q4：soft-约束与硬约束的优先级？" class="headerlink" title="Q4：soft 约束与硬约束的优先级？"></a>Q4：soft 约束与硬约束的优先级？</h3><p>硬约束优先。冲突时 soft 被丢弃，randomize 仍可成功。</p>
+<h3 id="Q5：solve-before-的作用？"><a href="#Q5：solve-before-的作用？" class="headerlink" title="Q5：solve before 的作用？"></a>Q5：solve before 的作用？</h3><p>提示求解器先确定某些变量，减少搜索空间，不改变解的合法性。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c &#123; <span class="keyword">solve</span> mode <span class="keyword">before</span> addr; &#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q6：pre-randomize-与-post-randomize-的调用时机？"><a href="#Q6：pre-randomize-与-post-randomize-的调用时机？" class="headerlink" title="Q6：pre_randomize 与 post_randomize 的调用时机？"></a>Q6：pre_randomize 与 post_randomize 的调用时机？</h3><p><code>pre_randomize</code> 在求解前调用，可动态开关约束；<code>post_randomize</code> 在成功后调用，randomize 失败时不执行。</p>
+<h3 id="Q7：constraint-mode-与-rand-mode-的区别？"><a href="#Q7：constraint-mode-与-rand-mode-的区别？" class="headerlink" title="Q7：constraint_mode 与 rand_mode 的区别？"></a>Q7：constraint_mode 与 rand_mode 的区别？</h3><ul>
+<li><code>constraint_mode(0)</code>：关闭某条约束。</li>
+<li><code>rand_mode(0)</code>：让某变量不参与随机化，保持原值。</li>
+</ul>
+<h3 id="Q8：如何在-randomize-时临时加约束？"><a href="#Q8：如何在-randomize-时临时加约束？" class="headerlink" title="Q8：如何在 randomize 时临时加约束？"></a>Q8：如何在 randomize 时临时加约束？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">p<span class="variable">.randomize</span>() <span class="keyword">with</span> &#123; addr == <span class="number">32&#x27;h100</span>; &#125;;</span><br></pre></td></tr></table></figure>
+
+<p>内联约束只影响本次调用，与类内约束同时生效。</p>
+<h3 id="Q9：unique-约束的代价？"><a href="#Q9：unique-约束的代价？" class="headerlink" title="Q9：unique 约束的代价？"></a>Q9：unique 约束的代价？</h3><p>全局约束，元素越多求解越慢。大数组应改用 <code>randc</code> 或分层生成。</p>
+<h3 id="Q10：如何保证随机可复现？"><a href="#Q10：如何保证随机可复现？" class="headerlink" title="Q10：如何保证随机可复现？"></a>Q10：如何保证随机可复现？</h3><p>固定种子：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">srandom(seed);</span><br></pre></td></tr></table></figure>
+
+<p>回归记录种子，失败时用同一种子重跑。</p>
+<h3 id="小结-3"><a href="#小结-3" class="headerlink" title="小结"></a>小结</h3><p>随机化题的关键词是“可满足性、优先级、可复现”。回答时先判断约束是否冲突，再谈开关与种子。</p>
+<h2 id="5-功能覆盖率"><a href="#5-功能覆盖率" class="headerlink" title="5. 功能覆盖率"></a>5. 功能覆盖率</h2><p>覆盖率题考的是“会不会建模”和“会不会分析空洞”，而不只是背语法。</p>
+<h3 id="Q1：功能覆盖率与代码覆盖率的区别？"><a href="#Q1：功能覆盖率与代码覆盖率的区别？" class="headerlink" title="Q1：功能覆盖率与代码覆盖率的区别？"></a>Q1：功能覆盖率与代码覆盖率的区别？</h3><p>功能覆盖率由工程师按 spec 建模，度量场景组合；代码覆盖率由工具插桩，度量行&#x2F;分支&#x2F;翻转。前者是主指标，后者用于定位未执行逻辑。</p>
+<h3 id="Q2：covergroup-与-coverpoint-的关系？"><a href="#Q2：covergroup-与-coverpoint-的关系？" class="headerlink" title="Q2：covergroup 与 coverpoint 的关系？"></a>Q2：covergroup 与 coverpoint 的关系？</h3><p>covergroup 是一个统计容器，coverpoint 是其中对某个变量的采样点，cross 是 coverpoint 之间的组合。</p>
+<h3 id="Q3：bins、illegal-bins、ignore-bins-的区别？"><a href="#Q3：bins、illegal-bins、ignore-bins-的区别？" class="headerlink" title="Q3：bins、illegal_bins、ignore_bins 的区别？"></a>Q3：bins、illegal_bins、ignore_bins 的区别？</h3><ul>
+<li><code>bins</code>：正常统计。</li>
+<li><code>illegal_bins</code>：命中即报错。</li>
+<li><code>ignore_bins</code>：从分母中排除，不关心。</li>
+</ul>
+<h3 id="Q4：transition-bins-用来做什么？"><a href="#Q4：transition-bins-用来做什么？" class="headerlink" title="Q4：transition bins 用来做什么？"></a>Q4：transition bins 用来做什么？</h3><p>统计状态跳转，如 <code>(IDLE =&gt; BUSY =&gt; DONE)</code>，比单点覆盖更贴近协议。</p>
+<h3 id="Q5：cross-的-bin-数量怎么算？"><a href="#Q5：cross-的-bin-数量怎么算？" class="headerlink" title="Q5：cross 的 bin 数量怎么算？"></a>Q5：cross 的 bin 数量怎么算？</h3><p>各 coverpoint 的 bin 数相乘。维度多时会爆炸，需用 <code>ignore_bins</code> 或自定义 cross bins 收敛。</p>
+<h3 id="Q6：option-per-instance-的作用？"><a href="#Q6：option-per-instance-的作用？" class="headerlink" title="Q6：option.per_instance 的作用？"></a>Q6：option.per_instance 的作用？</h3><p>多实例时分别统计。不加时覆盖率被合并，无法定位哪个实例没跑。</p>
+<h3 id="Q7：option-at-least-是什么？"><a href="#Q7：option-at-least-是什么？" class="headerlink" title="Q7：option.at_least 是什么？"></a>Q7：option.at_least 是什么？</h3><p>一个 bin 至少命中多少次才算覆盖，用于过滤偶然命中。</p>
+<h3 id="Q8：覆盖率如何合并？"><a href="#Q8：覆盖率如何合并？" class="headerlink" title="Q8：覆盖率如何合并？"></a>Q8：覆盖率如何合并？</h3><p>多次回归各自产生覆盖率数据库，用工具命令合并后再看总覆盖率。单次运行的覆盖率没有代表性。</p>
+<h3 id="Q9：覆盖率-100-是否代表验证完成？"><a href="#Q9：覆盖率-100-是否代表验证完成？" class="headerlink" title="Q9：覆盖率 100% 是否代表验证完成？"></a>Q9：覆盖率 100% 是否代表验证完成？</h3><p>不代表。可能模型不完整、ignore_bins 排除了关键场景、断言未触发。覆盖率是必要非充分条件。</p>
+<h3 id="Q10：如何处理收不齐的-bin？"><a href="#Q10：如何处理收不齐的-bin？" class="headerlink" title="Q10：如何处理收不齐的 bin？"></a>Q10：如何处理收不齐的 bin？</h3><p>逐条分析：激励不足就补约束&#x2F;定向；不可达就确认 spec 后用 ignore_bins 并记录理由；模型不合理就修正模型。</p>
+<h3 id="小结-4"><a href="#小结-4" class="headerlink" title="小结"></a>小结</h3><p>覆盖率题的答法是“建模 → 统计 → 合并 → 分析 → 收敛”。每个空洞都要有结论，这是面试官最想听到的。</p>
+<h2 id="6-断言"><a href="#6-断言" class="headerlink" title="6. 断言"></a>6. 断言</h2><p>断言题重点考时序语义。能准确说清“断言从哪一拍开始检查”，就赢了一半。</p>
+<h3 id="Q1：立即断言与并发断言的区别？"><a href="#Q1：立即断言与并发断言的区别？" class="headerlink" title="Q1：立即断言与并发断言的区别？"></a>Q1：立即断言与并发断言的区别？</h3><p>立即断言在过程块中顺序执行，检查单点条件；并发断言由时钟驱动，可表达跨周期时序，并支持 <code>disable iff</code>。</p>
+<h3 id="Q2：-与-的区别？"><a href="#Q2：-与-的区别？" class="headerlink" title="Q2：|-&gt; 与 |&#x3D;&gt; 的区别？"></a>Q2：|-&gt; 与 |&#x3D;&gt; 的区别？</h3><ul>
+<li><code>a |-&gt; b</code>：同一拍开始检查 b。</li>
+<li><code>a |=&gt; b</code>：下一拍开始检查 b。</li>
+</ul>
+<p>等价关系：<code>a |=&gt; b</code> 约等于 <code>a |-&gt; ##1 b</code>。</p>
+<h3 id="Q3：disable-iff-的作用？"><a href="#Q3：disable-iff-的作用？" class="headerlink" title="Q3：disable iff 的作用？"></a>Q3：disable iff 的作用？</h3><p>条件为真时异步终止当前断言尝试，不报告成功或失败。用于复位、测试模式等不检查的窗口。</p>
+<h3 id="Q4：为什么不能用-if-代替-disable-iff？"><a href="#Q4：为什么不能用-if-代替-disable-iff？" class="headerlink" title="Q4：为什么不能用 if 代替 disable iff？"></a>Q4：为什么不能用 if 代替 disable iff？</h3><p><code>if</code> 只是让断言恒真，会污染覆盖率；<code>disable iff</code> 是真正不评估。</p>
+<h3 id="Q5：-n-、-n-、-n-的区别？"><a href="#Q5：-n-、-n-、-n-的区别？" class="headerlink" title="Q5：[*n]、[-&gt;n]、[&#x3D;n] 的区别？"></a>Q5：[*n]、[-&gt;n]、[&#x3D;n] 的区别？</h3><ul>
+<li><code>[*n]</code>：连续 n 拍成立。</li>
+<li><code>[-&gt;n]</code>：第 n 次成立即结束。</li>
+<li><code>[=n]</code>：成立 n 次，尾部允许空拍。</li>
+</ul>
+<h3 id="Q6：蕴含前提为空会发生什么？"><a href="#Q6：蕴含前提为空会发生什么？" class="headerlink" title="Q6：蕴含前提为空会发生什么？"></a>Q6：蕴含前提为空会发生什么？</h3><p>断言自动成功（vacuous success）。必须配合 <code>cover property</code> 确认前提被触发过。</p>
+<h3 id="Q7：如何检查“请求后-1-3-拍内响应”？"><a href="#Q7：如何检查“请求后-1-3-拍内响应”？" class="headerlink" title="Q7：如何检查“请求后 1~3 拍内响应”？"></a>Q7：如何检查“请求后 1~3 拍内响应”？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q8：断言如何绑定到-RTL？"><a href="#Q8：断言如何绑定到-RTL？" class="headerlink" title="Q8：断言如何绑定到 RTL？"></a>Q8：断言如何绑定到 RTL？</h3><p>用 <code>bind</code> 把独立断言模块挂到目标模块，保持 RTL 干净：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">bind</span> axi_slave axi_assertions u_assert (...);</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q9：如何调试断言失败？"><a href="#Q9：如何调试断言失败？" class="headerlink" title="Q9：如何调试断言失败？"></a>Q9：如何调试断言失败？</h3><ol>
+<li>看失败时刻波形，确认采样值。</li>
+<li>检查时钟块与 skew 是否一致。</li>
+<li>检查 <code>disable iff</code> 是否误禁用。</li>
+<li>用 cover property 确认路径被触发。</li>
+</ol>
+<h3 id="Q10：断言与-scoreboard-的分工？"><a href="#Q10：断言与-scoreboard-的分工？" class="headerlink" title="Q10：断言与 scoreboard 的分工？"></a>Q10：断言与 scoreboard 的分工？</h3><p>断言检查局部协议条款，scoreboard 检查端到端数据一致性。两者互补，不能互相替代。</p>
+<h3 id="小结-5"><a href="#小结-5" class="headerlink" title="小结"></a>小结</h3><p>断言题的答法是“时钟 + 前提 + 结论 + 复位”。把这四要素说清楚，语义就不会错。</p>
+<h2 id="7-接口与时钟块"><a href="#7-接口与时钟块" class="headerlink" title="7. 接口与时钟块"></a>7. 接口与时钟块</h2><p>接口题常把“概念”和“竞争”放在一起问。答清楚方向与采样时机，就能体现工程经验。</p>
+<h3 id="Q1：interface-解决了什么问题？"><a href="#Q1：interface-解决了什么问题？" class="headerlink" title="Q1：interface 解决了什么问题？"></a>Q1：interface 解决了什么问题？</h3><p>把一组相关信号打包，替代冗长端口列表；集中定义协议信号与时钟块，增删信号只改一处。</p>
+<h3 id="Q2：modport-的作用？"><a href="#Q2：modport-的作用？" class="headerlink" title="Q2：modport 的作用？"></a>Q2：modport 的作用？</h3><p>从使用者视角声明信号方向。master&#x2F;slave&#x2F;monitor 各有一个 modport，方向错误在编译期暴露。</p>
+<h3 id="Q3：clocking-block-解决什么问题？"><a href="#Q3：clocking-block-解决什么问题？" class="headerlink" title="Q3：clocking block 解决什么问题？"></a>Q3：clocking block 解决什么问题？</h3><p>定义采样与驱动的时刻，消除 TB 与 RTL 之间的竞争：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">clocking</span> cb @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line"><span class="keyword">endclocking</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="Q4：-1step-与-0-的区别？"><a href="#Q4：-1step-与-0-的区别？" class="headerlink" title="Q4：#1step 与 #0 的区别？"></a>Q4：#1step 与 #0 的区别？</h3><p><code>#1step</code> 在时钟沿前一个精度单位采样，拿到稳定值；<code>#0</code> 在沿时刻采样，可能与 RTL 竞争。</p>
+<h3 id="Q5：为什么-class-里要用-virtual-interface？"><a href="#Q5：为什么-class-里要用-virtual-interface？" class="headerlink" title="Q5：为什么 class 里要用 virtual interface？"></a>Q5：为什么 class 里要用 virtual interface？</h3><p>class 不能直接例化 interface，<code>virtual interface</code> 是运行时可赋值的句柄，让 driver&#x2F;monitor 访问真实接口。</p>
+<h3 id="Q6：virtual-interface-如何传递？"><a href="#Q6：virtual-interface-如何传递？" class="headerlink" title="Q6：virtual interface 如何传递？"></a>Q6：virtual interface 如何传递？</h3><p>UVM 中通过 <code>uvm_config_db#(virtual axi_if)::set/get</code>，避免全局变量。</p>
+<h3 id="Q7：interface-里可以写-task-吗？"><a href="#Q7：interface-里可以写-task-吗？" class="headerlink" title="Q7：interface 里可以写 task 吗？"></a>Q7：interface 里可以写 task 吗？</h3><p>可以。适合封装协议节拍（发一拍、收一拍）；事务序列与检查逻辑应放在 TB 组件中。</p>
+<h3 id="Q8：modport-的-import-有什么用？"><a href="#Q8：modport-的-import-有什么用？" class="headerlink" title="Q8：modport 的 import 有什么用？"></a>Q8：modport 的 import 有什么用？</h3><p>把接口中的 task&#x2F;function 暴露给该视角，模块可直接调用；未 import 时方法不可见。</p>
+<h3 id="Q9：接口参数如何管理？"><a href="#Q9：接口参数如何管理？" class="headerlink" title="Q9：接口参数如何管理？"></a>Q9：接口参数如何管理？</h3><p>接口与模块共用同一个参数包，避免位宽配置漂移。</p>
+<h3 id="Q10：interface-常见陷阱？"><a href="#Q10：interface-常见陷阱？" class="headerlink" title="Q10：interface 常见陷阱？"></a>Q10：interface 常见陷阱？</h3><p>多驱动、采样竞争、参数不一致、vif 空句柄、接口数组漏连。分别用 modport、clocking block、参数包、空检查、generate 解决。</p>
+<h3 id="小结-6"><a href="#小结-6" class="headerlink" title="小结"></a>小结</h3><p>接口题的落点是“方向 + 时序 + 句柄”。三者都答到，说明既懂语法也做过集成。</p>
+<h2 id="8-线程与进程间通信"><a href="#8-线程与进程间通信" class="headerlink" title="8. 线程与进程间通信"></a>8. 线程与进程间通信</h2><p>线程题的高频失分点是“join_none 与循环变量”以及“disable fork 的作用范围”。这两点务必答准。</p>
+<h3 id="Q1：fork…join、join-any、join-none-的区别？"><a href="#Q1：fork…join、join-any、join-none-的区别？" class="headerlink" title="Q1：fork…join、join_any、join_none 的区别？"></a>Q1：fork…join、join_any、join_none 的区别？</h3><ul>
+<li><code>join</code>：等所有子进程结束。</li>
+<li><code>join_any</code>：任一结束即继续。</li>
+<li><code>join_none</code>：立即继续，子进程后台运行。</li>
+</ul>
+<h3 id="Q2：join-any-之后通常要做什么？"><a href="#Q2：join-any-之后通常要做什么？" class="headerlink" title="Q2：join_any 之后通常要做什么？"></a>Q2：join_any 之后通常要做什么？</h3><p><code>disable fork</code> 终止未完成的分支，避免残留线程干扰后续测试。</p>
+<h3 id="Q3：wait-fork-与-join-的区别？"><a href="#Q3：wait-fork-与-join-的区别？" class="headerlink" title="Q3：wait fork 与 join 的区别？"></a>Q3：wait fork 与 join 的区别？</h3><p><code>join</code> 只等当前 fork 块；<code>wait fork</code> 等当前进程派生的所有子进程，适合跨多个 fork 块统一收尾。</p>
+<h3 id="Q4：disable-fork-的作用范围？"><a href="#Q4：disable-fork-的作用范围？" class="headerlink" title="Q4：disable fork 的作用范围？"></a>Q4：disable fork 的作用范围？</h3><p>只终止当前进程派生的子进程，不影响其他 initial 块或组件启动的线程。</p>
+<h3 id="Q5：循环里-fork…join-none-的经典坑？"><a href="#Q5：循环里-fork…join-none-的经典坑？" class="headerlink" title="Q5：循环里 fork…join_none 的经典坑？"></a>Q5：循环里 fork…join_none 的经典坑？</h3><p>所有线程共享循环变量，执行时都读到最终值：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">fork</span></span><br><span class="line">    <span class="keyword">automatic</span> <span class="keyword">int</span> id = i;</span><br><span class="line">    run(id);</span><br><span class="line"><span class="keyword">join_none</span></span><br></pre></td></tr></table></figure>
+
+<p>必须在 fork 块内拷贝索引，或把索引作为 automatic task 参数传入。</p>
+<h3 id="Q6：process-类能做什么？"><a href="#Q6：process-类能做什么？" class="headerlink" title="Q6：process 类能做什么？"></a>Q6：process 类能做什么？</h3><p>获取线程句柄，执行 <code>kill/await/suspend/resume</code>，实现比 <code>disable fork</code> 更精确的单线程控制。</p>
+<h3 id="Q7：event、semaphore、mailbox-的分工？"><a href="#Q7：event、semaphore、mailbox-的分工？" class="headerlink" title="Q7：event、semaphore、mailbox 的分工？"></a>Q7：event、semaphore、mailbox 的分工？</h3><ul>
+<li>event：通知“发生了”。</li>
+<li>semaphore：限制并发许可数。</li>
+<li>mailbox：传递数据对象。</li>
+</ul>
+<h3 id="Q8：mailbox-有界与无界的区别？"><a href="#Q8：mailbox-有界与无界的区别？" class="headerlink" title="Q8：mailbox 有界与无界的区别？"></a>Q8：mailbox 有界与无界的区别？</h3><p>有界 mailbox 满时阻塞生产者，形成背压；无界不阻塞，生产过快会内存膨胀。</p>
+<h3 id="Q9：如何实现带超时的等待？"><a href="#Q9：如何实现带超时的等待？" class="headerlink" title="Q9：如何实现带超时的等待？"></a>Q9：如何实现带超时的等待？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">fork</span></span><br><span class="line">    <span class="keyword">begin</span> <span class="keyword">wait</span> (done); ok = <span class="number">1</span>; <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">begin</span> #TIMEOUT; ok = <span class="number">0</span>; <span class="keyword">end</span></span><br><span class="line"><span class="keyword">join_any</span></span><br><span class="line"><span class="keyword">disable</span> <span class="keyword">fork</span>;</span><br></pre></td></tr></table></figure>
+
+<h3 id="Q10：如何限制并发线程数？"><a href="#Q10：如何限制并发线程数？" class="headerlink" title="Q10：如何限制并发线程数？"></a>Q10：如何限制并发线程数？</h3><p>用 semaphore 作为许可池，每个线程 get&#x2F;put 包住任务体。</p>
+<h3 id="小结-7"><a href="#小结-7" class="headerlink" title="小结"></a>小结</h3><p>线程题的主线是“等待语义 + 清理 + 变量作用域”。答完再补一个平台实例，可信度更高。</p>
+<h2 id="9-验证平台"><a href="#9-验证平台" class="headerlink" title="9. 验证平台"></a>9. 验证平台</h2><p>平台题考的是“你有没有搭过完整环境”。回答时用数据流讲清组件边界，比背定义更有说服力。</p>
+<h3 id="Q1：一个典型-TB-由哪些组件组成？"><a href="#Q1：一个典型-TB-由哪些组件组成？" class="headerlink" title="Q1：一个典型 TB 由哪些组件组成？"></a>Q1：一个典型 TB 由哪些组件组成？</h3><p>generator、driver、monitor、scoreboard、coverage、checker，外加 env 与 test 层组织。</p>
+<h3 id="Q2：generator-与-driver-的职责边界？"><a href="#Q2：generator-与-driver-的职责边界？" class="headerlink" title="Q2：generator 与 driver 的职责边界？"></a>Q2：generator 与 driver 的职责边界？</h3><p>generator 产生事务（做什么），driver 把事务转成引脚时序（怎么做）。两者用 mailbox 解耦。</p>
+<h3 id="Q3：monitor-为什么必须只读？"><a href="#Q3：monitor-为什么必须只读？" class="headerlink" title="Q3：monitor 为什么必须只读？"></a>Q3：monitor 为什么必须只读？</h3><p>monitor 负责观察引脚并重建事务。一旦驱动信号，就会与 driver 冲突，也无法保证观察到的是 DUT 真实行为。</p>
+<h3 id="Q4：scoreboard-的期望从哪来？"><a href="#Q4：scoreboard-的期望从哪来？" class="headerlink" title="Q4：scoreboard 的期望从哪来？"></a>Q4：scoreboard 的期望从哪来？</h3><p>通常来自 reference model：把同一事务输入行为级模型，模型输出作为期望，与 monitor 重建的实际事务比对。</p>
+<h3 id="Q5：顺序比对与乱序比对怎么选？"><a href="#Q5：顺序比对与乱序比对怎么选？" class="headerlink" title="Q5：顺序比对与乱序比对怎么选？"></a>Q5：顺序比对与乱序比对怎么选？</h3><p>单通道有序协议用队列 FIFO；多 outstanding 总线用关联数组按 ID 索引。</p>
+<h3 id="Q6：如何判断测试结束？"><a href="#Q6：如何判断测试结束？" class="headerlink" title="Q6：如何判断测试结束？"></a>Q6：如何判断测试结束？</h3><p>激励发完 + DUT 流水线排空 + scoreboard 队列为空。只看激励结束会漏掉尾部比对。</p>
+<h3 id="Q7：自检查平台的三要素？"><a href="#Q7：自检查平台的三要素？" class="headerlink" title="Q7：自检查平台的三要素？"></a>Q7：自检查平台的三要素？</h3><p>期望模型、统一错误计数、严谨结束判定。错误必须用 <code>$error</code> 等能让回归失败的任务报告。</p>
+<h3 id="Q8：覆盖率在平台中的位置？"><a href="#Q8：覆盖率在平台中的位置？" class="headerlink" title="Q8：覆盖率在平台中的位置？"></a>Q8：覆盖率在平台中的位置？</h3><p>monitor 重建事务后调用 covergroup.sample()，或由 cover property 直接统计时序路径。覆盖率不参与控制流。</p>
+<h3 id="Q9：test-层应该做什么？"><a href="#Q9：test-层应该做什么？" class="headerlink" title="Q9：test 层应该做什么？"></a>Q9：test 层应该做什么？</h3><p>选择 sequence&#x2F;配置、设置超时、启动 env。test 不应包含引脚级时序代码。</p>
+<h3 id="Q10：如何保证-TB-可复用？"><a href="#Q10：如何保证-TB-可复用？" class="headerlink" title="Q10：如何保证 TB 可复用？"></a>Q10：如何保证 TB 可复用？</h3><p>单向数据流、组件单一职责、通过接口&#x2F;句柄通信、配置与代码分离。避免跨层直接调用和全局变量。</p>
+<h3 id="小结-8"><a href="#小结-8" class="headerlink" title="小结"></a>小结</h3><p>平台题的答法是“分层 + 数据流 + 边界”。能画出事务从 generator 到 scoreboard 的路径，就说明真的搭过。</p>
+<h2 id="10-综合与陷阱"><a href="#10-综合与陷阱" class="headerlink" title="10. 综合与陷阱"></a>10. 综合与陷阱</h2><p>最后一组题考察“哪些能综合、哪些会出 bug”。这些是笔试与白板题的高频来源。</p>
+<h3 id="Q1：哪些-SystemVerilog-特性不可综合？"><a href="#Q1：哪些-SystemVerilog-特性不可综合？" class="headerlink" title="Q1：哪些 SystemVerilog 特性不可综合？"></a>Q1：哪些 SystemVerilog 特性不可综合？</h3><p>class、mailbox、semaphore、event、动态数组、关联数组、队列、fork&#x2F;join、assert（部分工具支持综合断言，但通常不综合）、DPI。</p>
+<h3 id="Q2：阻塞赋值与非阻塞赋值的区别？"><a href="#Q2：阻塞赋值与非阻塞赋值的区别？" class="headerlink" title="Q2：阻塞赋值与非阻塞赋值的区别？"></a>Q2：阻塞赋值与非阻塞赋值的区别？</h3><ul>
+<li><code>=</code> 阻塞：立即更新，顺序执行。</li>
+<li><code>&lt;=</code> 非阻塞：在当前时间步末统一更新。</li>
+</ul>
+<p>时序逻辑用 <code>&lt;=</code>，组合逻辑用 <code>=</code>。</p>
+<h3 id="Q3：为什么时序逻辑必须用非阻塞？"><a href="#Q3：为什么时序逻辑必须用非阻塞？" class="headerlink" title="Q3：为什么时序逻辑必须用非阻塞？"></a>Q3：为什么时序逻辑必须用非阻塞？</h3><p>避免同一 always 块内多个寄存器因执行顺序产生不同的仿真结果，保证与硬件并行更新语义一致。</p>
+<h3 id="Q4：组合逻辑中漏写-else-会怎样？"><a href="#Q4：组合逻辑中漏写-else-会怎样？" class="headerlink" title="Q4：组合逻辑中漏写 else 会怎样？"></a>Q4：组合逻辑中漏写 else 会怎样？</h3><p>可能推断出 latch。组合 always 块应对所有分支赋值，或在块首给默认值。</p>
+<h3 id="Q5：always-comb-与-always-的区别？"><a href="#Q5：always-comb-与-always-的区别？" class="headerlink" title="Q5：always_comb 与 always @(*) 的区别？"></a>Q5：always_comb 与 always @(*) 的区别？</h3><p><code>always_comb</code> 由工具检查敏感列表完整性，禁止多驱动，并在时间 0 自动执行一次；<code>always @(*)</code> 无这些检查。</p>
+<h3 id="Q6：always-ff-的约束？"><a href="#Q6：always-ff-的约束？" class="headerlink" title="Q6：always_ff 的约束？"></a>Q6：always_ff 的约束？</h3><p>只能有一个事件控制，且其中赋值的变量不能在其他地方驱动，用于表达时序逻辑意图。</p>
+<h3 id="Q7：什么是竞争？如何避免？"><a href="#Q7：什么是竞争？如何避免？" class="headerlink" title="Q7：什么是竞争？如何避免？"></a>Q7：什么是竞争？如何避免？</h3><p>同一时刻多个进程读写同一信号，结果依赖调度顺序。TB 侧用 clocking block，RTL 侧用非阻塞赋值避免。</p>
+<h3 id="Q8：case-与-casez-casex-的区别？"><a href="#Q8：case-与-casez-casex-的区别？" class="headerlink" title="Q8：case 与 casez&#x2F;casex 的区别？"></a>Q8：case 与 casez&#x2F;casex 的区别？</h3><p><code>case</code> 精确匹配；<code>casez</code> 把 z 当通配；<code>casex</code> 把 x&#x2F;z 都当通配。<code>casex</code> 容易掩盖 X，谨慎使用。</p>
+<h3 id="Q9：unique-priority-的作用？"><a href="#Q9：unique-priority-的作用？" class="headerlink" title="Q9：unique&#x2F;priority 的作用？"></a>Q9：unique&#x2F;priority 的作用？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">case</span> (state) ... <span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
+
+<p>告诉工具分支应互斥&#x2F;完整，违反时仿真报错，帮助发现 case 漏洞。</p>
+<h3 id="Q10：-display-与-write-的区别？"><a href="#Q10：-display-与-write-的区别？" class="headerlink" title="Q10：$display 与 $write 的区别？"></a>Q10：$display 与 $write 的区别？</h3><p><code>$display</code> 自动换行，<code>$write</code> 不换行；格式化语法相同。</p>
+<h3 id="Q11：如何检查未初始化信号？"><a href="#Q11：如何检查未初始化信号？" class="headerlink" title="Q11：如何检查未初始化信号？"></a>Q11：如何检查未初始化信号？</h3><p>四值类型中 X 可暴露未初始化；二值类型无法表达，需靠断言或 lint。</p>
+<h3 id="小结-9"><a href="#小结-9" class="headerlink" title="小结"></a>小结</h3><p>综合与陷阱题考“工程直觉”。记住三条：时序用非阻塞、组合防 latch、TB 用时钟块。</p>
+<h2 id="小结-10"><a href="#小结-10" class="headerlink" title="小结"></a>小结</h2><p>面试回答的主线是“语义 + 场景 + 代码”。先给结论，再补一个验证平台里的实际例子，比背定义更有说服力。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer"><div class="passage-end-tag">
+  ------------- 本文结束 <i class="fa fa-paw"></i> 感谢阅读 -------------
+</div>
+
+
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wx.png" alt="nemo 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="nemo 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
+              <a href="/tags/%E6%95%B0%E7%BB%84/" rel="tag"># 数组</a>
+              <a href="/tags/SVA/" rel="tag"># SVA</a>
+              <a href="/tags/OOP/" rel="tag"># OOP</a>
+              <a href="/tags/%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B/" rel="tag"># 数据类型</a>
+              <a href="/tags/%E7%BA%BF%E7%A8%8B/" rel="tag"># 线程</a>
+              <a href="/tags/interface/" rel="tag"># interface</a>
+              <a href="/tags/%E9%9D%A2%E8%AF%95/" rel="tag"># 面试</a>
+              <a href="/tags/%E9%9A%8F%E6%9C%BA%E5%8C%96/" rel="tag"># 随机化</a>
+              <a href="/tags/%E8%A6%86%E7%9B%96%E7%8E%87/" rel="tag"># 覆盖率</a>
+              <a href="/tags/testbench/" rel="tag"># testbench</a>
+              <a href="/tags/%E7%BB%BC%E5%90%88/" rel="tag"># 综合</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2022/04/02/systemverilog-plusargs-file-io/" rel="prev" title="SystemVerilog plusargs 与文件 I&#x2F;O">
+                  <i class="fa fa-angle-left"></i> SystemVerilog plusargs 与文件 I/O
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2023/04/02/amba-bus-1-apb/" rel="next" title="AMBA总线（1）—— APB协议">
+                  AMBA总线（1）—— APB协议 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments" id="lv-container" data-id="city" data-uid="MTAyMC80MzU4NC8yMDEyMw=="></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">nemo</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">244k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">14:48</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button" tabindex="0" aria-label="切换侧栏">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="/js/third-party/comments/livere.js" defer></script>
+<script src="/js/clicklove.js?v=2"></script>
+<script src="/js/a11y.js?v=3"></script>
+<script src="/js/live2d-autoload.js?v=11"></script>
+
+<script src="/js/busuanzi.js?v=1"></script>
+
+<div class="sidebar-music" id="sidebar-music">
+  <div class="sidebar-music-head">
+    <span class="sidebar-music-brand"><i class="fa fa-headphones"></i> NEMO FM</span>
+    <button type="button" class="sidebar-music-status" id="nemo-music-status" aria-live="polite">连接中</button>
+  </div>
+  <div class="nemo-player" id="nemo-player">
+    <div class="nemo-player-loading">正在连接音乐源…</div>
+  </div>
+</div>
+<script src="/js/nemo-player.js?v=8"></script>
+
+</body>
+</html>
