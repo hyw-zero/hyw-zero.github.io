@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/css/fontawesome-subset.css?v=e4300ea3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="把 interface、modport、clocking block 作为一套机制来讲：接口封装信号与协议，modport 规定每个角色的方向，clocking block 规定采样与驱动时刻，并给出完整的主从设备示例。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SystemVerilog interface、modport 与 clocking block：从连线到时序">
+<meta property="og:url" content="https://hyw-zero.github.io/2022/04/02/systemverilog-interface-modport-clocking/index.html">
+<meta property="og:site_name" content="NEMO">
+<meta property="og:description" content="把 interface、modport、clocking block 作为一套机制来讲：接口封装信号与协议，modport 规定每个角色的方向，clocking block 规定采样与驱动时刻，并给出完整的主从设备示例。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2022-04-01T16:00:00.000Z">
+<meta property="article:modified_time" content="2022-04-01T16:00:00.000Z">
+<meta property="article:author" content="nemo">
+<meta property="article:tag" content="SystemVerilog">
+<meta property="article:tag" content="clocking block">
+<meta property="article:tag" content="interface">
+<meta property="article:tag" content="modport">
+<meta property="article:tag" content="时序">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://hyw-zero.github.io/2022/04/02/systemverilog-interface-modport-clocking/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/04/02/systemverilog-interface-modport-clocking/","path":"2022/04/02/systemverilog-interface-modport-clocking/","title":"SystemVerilog interface、modport 与 clocking block：从连线到时序"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>SystemVerilog interface、modport 与 clocking block：从连线到时序 | NEMO</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","display_overflow":"scroll","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+<link rel="preconnect" href="https://busuanzi.ibruce.info">
+<link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
+<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
+<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
+<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NEMO</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">keep  learning, be  curious !</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-pdf"><a href="/pdf/" rel="section"><i class="fa fa-book fa-fw"></i>图书</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E4%BB%8E%E7%AB%AF%E5%8F%A3%E5%88%97%E8%A1%A8%E7%9A%84%E9%97%AE%E9%A2%98%E8%AF%B4%E8%B5%B7"><span class="nav-text">1. 从端口列表的问题说起</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#interface-%E9%87%8C%E5%8F%AF%E4%BB%A5%E6%94%BE%E4%BB%80%E4%B9%88"><span class="nav-text">interface 里可以放什么</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-interface-%E7%9A%84%E5%AE%9A%E4%B9%89%E3%80%81%E5%8F%82%E6%95%B0%E4%B8%8E%E7%AB%AF%E5%8F%A3"><span class="nav-text">2. interface 的定义、参数与端口</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%82%E6%95%B0%E5%8C%96"><span class="nav-text">参数化</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8E%A5%E5%8F%A3%E4%BD%9C%E4%B8%BA%E6%A8%A1%E5%9D%97%E7%AB%AF%E5%8F%A3"><span class="nav-text">接口作为模块端口</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8E%A5%E5%8F%A3%E6%95%B0%E7%BB%84"><span class="nav-text">接口数组</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8E%A5%E5%8F%A3%E4%B8%AD%E7%9A%84%E6%96%B9%E6%B3%95"><span class="nav-text">接口中的方法</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-modport%EF%BC%9A%E7%BB%99%E6%AF%8F%E4%B8%AA%E8%A7%92%E8%89%B2%E4%B8%80%E5%89%AF%E7%9C%BC%E9%95%9C"><span class="nav-text">3. modport：给每个角色一副眼镜</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%9A%E4%B9%89%E4%B8%89%E4%B8%AA%E8%A7%86%E8%A7%92"><span class="nav-text">定义三个视角</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9C%A8%E6%A8%A1%E5%9D%97%E4%B8%AD%E4%BD%BF%E7%94%A8"><span class="nav-text">在模块中使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#modport-%E4%B8%8D%E6%94%B9%E5%8F%98%E4%BF%A1%E5%8F%B7%E6%9C%AC%E8%BA%AB"><span class="nav-text">modport 不改变信号本身</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#import-%E4%B8%8E-export"><span class="nav-text">import 与 export</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-clocking-block%EF%BC%9A%E6%8A%8A%E7%AB%9E%E4%BA%89%E5%85%B3%E8%BF%9B%E7%AC%BC%E5%AD%90"><span class="nav-text">4. clocking block：把竞争关进笼子</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AB%9E%E4%BA%89%E4%BB%8E%E5%93%AA%E9%87%8C%E6%9D%A5"><span class="nav-text">竞争从哪里来</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%9A%E4%B9%89%E4%B8%8E%E4%BD%BF%E7%94%A8"><span class="nav-text">定义与使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#skew-%E7%9A%84%E5%90%AB%E4%B9%89"><span class="nav-text">skew 的含义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%9A%E6%97%B6%E9%92%9F%E5%9F%9F"><span class="nav-text">多时钟域</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#clocking-block-%E4%B8%8D%E4%BA%A7%E7%94%9F%E7%A1%AC%E4%BB%B6"><span class="nav-text">clocking block 不产生硬件</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E4%B8%89%E8%80%85%E5%90%88%E8%B5%B7%E6%9D%A5%EF%BC%9A%E4%B8%80%E4%B8%AA%E5%AE%8C%E6%95%B4%E7%9A%84%E6%8E%A5%E5%8F%A3"><span class="nav-text">5. 三者合起来：一个完整的接口</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BB%E6%9C%BA%EF%BC%9A%E8%B0%83%E7%94%A8%E5%8D%8F%E8%AE%AE%E4%BB%BB%E5%8A%A1"><span class="nav-text">主机：调用协议任务</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BB%8E%E6%9C%BA%EF%BC%9A%E5%8F%AA%E9%A9%B1%E5%8A%A8%E8%87%AA%E5%B7%B1%E7%9A%84%E5%93%8D%E5%BA%94"><span class="nav-text">从机：只驱动自己的响应</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9B%91%E8%A7%86%E5%99%A8%EF%BC%9A%E5%8F%AA%E8%AF%BB%E9%87%87%E6%A0%B7"><span class="nav-text">监视器：只读采样</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#class-%E4%B8%AD%E9%80%9A%E8%BF%87-virtual-interface-%E8%AE%BF%E9%97%AE"><span class="nav-text">class 中通过 virtual interface 访问</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E5%8F%82%E6%95%B0%E5%8C%96%E3%80%81%E5%A4%8D%E7%94%A8%E4%B8%8E%E7%BB%84%E7%BB%87"><span class="nav-text">6. 参数化、复用与组织</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%85%8D%E7%BD%AE%E9%9B%86%E4%B8%AD%E7%AE%A1%E7%90%86"><span class="nav-text">配置集中管理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8C%89%E8%A7%92%E8%89%B2%E6%8B%86%E5%88%86-modport"><span class="nav-text">按角色拆分 modport</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%81%8C%E8%B4%A3%E8%BE%B9%E7%95%8C"><span class="nav-text">职责边界</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E5%B8%B8%E8%A7%81%E9%99%B7%E9%98%B1"><span class="nav-text">7. 常见陷阱</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E5%B0%8F%E7%BB%93"><span class="nav-text">8. 小结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="nemo"
+      src="/uploads/avatar.jpg">
+  <p class="site-author-name" itemprop="name">nemo</p>
+  <div class="site-description" itemprop="description">NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">67</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">171</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hyw-zero" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hyw-zero" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hyw33666@gmail.com" title="E-Mail → mailto:hyw33666@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/02/systemverilog-interface-modport-clocking/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/avatar.jpg">
+      <meta itemprop="name" content="nemo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NEMO">
+      <meta itemprop="description" content="NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="SystemVerilog interface、modport 与 clocking block：从连线到时序 | NEMO">
+      <meta itemprop="description" content="把 interface、modport、clocking block 作为一套机制来讲：接口封装信号与协议，modport 规定每个角色的方向，clocking block 规定采样与驱动时刻，并给出完整的主从设备示例。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          SystemVerilog interface、modport 与 clocking block：从连线到时序
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-04-01 16:00:00" itemprop="dateCreated datePublished" datetime="2022-04-01T16:00:00Z">2022-04-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/SystemVerilog/" itemprop="url" rel="index"><span itemprop="name">SystemVerilog</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>3.1k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>11 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">把 interface、modport、clocking block 作为一套机制来讲：接口封装信号与协议，modport 规定每个角色的方向，clocking block 规定采样与驱动时刻，并给出完整的主从设备示例。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<p>interface、modport、clocking block 经常被分开讲，但在工程里它们是一套东西：</p>
+<ul>
+<li><strong>interface</strong> 负责“把一组协议信号装进一个对象”。</li>
+<li><strong>modport</strong> 负责“每个角色能看到什么方向”。</li>
+<li><strong>clocking block</strong> 负责“什么时候采样、什么时候驱动”。</li>
+</ul>
+<p>只写 interface，连接是简洁了，但方向全靠自觉，TB 与 RTL 还会在时钟沿抢同一根信号；加上 modport 才有编译期方向检查，加上 clocking block 才有确定的采样时序。本文按这三层关系，从一个端口列表讲到一个可用的验证接口。</p>
+<span id="more"></span>
+
+<h2 id="1-从端口列表的问题说起"><a href="#1-从端口列表的问题说起" class="headerlink" title="1. 从端口列表的问题说起"></a>1. 从端口列表的问题说起</h2><p>一个普通的 AXI-Lite 主机端口可能长这样：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> master (</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] awaddr,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span>        awvalid,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>        awready,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">63</span>:<span class="number">0</span>] wdata,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span>        wvalid,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>        wready,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>]  bresp,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span>        bvalid,</span><br><span class="line">    <span class="keyword">output</span> <span class="keyword">logic</span>        bready</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>问题不在“写起来长”，而在维护成本：</p>
+<ol>
+<li>每加一个信号，所有相关模块的端口、例化、连接都要改。</li>
+<li>master 与 slave 各自声明一遍信号，位宽和命名容易漂移。</li>
+<li>方向只写在端口上，跨模块复用时容易接反。</li>
+<li>时钟块、协议任务、断言没有统一的归属地。</li>
+</ol>
+<p>interface 把这些东西收进一个命名空间：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> axi_lite_if #(<span class="keyword">parameter</span> <span class="keyword">int</span> AW = <span class="number">32</span>, DW = <span class="number">32</span>) (</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> clk,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> rst_n</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">logic</span> [AW-<span class="number">1</span>:<span class="number">0</span>] awaddr;</span><br><span class="line">    <span class="keyword">logic</span>          awvalid;</span><br><span class="line">    <span class="keyword">logic</span>          awready;</span><br><span class="line">    <span class="keyword">logic</span> [DW-<span class="number">1</span>:<span class="number">0</span>] wdata;</span><br><span class="line">    <span class="keyword">logic</span>          wvalid;</span><br><span class="line">    <span class="keyword">logic</span>          wready;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>]    bresp;</span><br><span class="line">    <span class="keyword">logic</span>          bvalid;</span><br><span class="line">    <span class="keyword">logic</span>          bready;</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+
+<p>模块端口随之变成一个句柄：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> master (axi_lite_if bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awaddr</span>  = <span class="number">32&#x27;h1000</span>;</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awvalid</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>顶层只例化一次接口，所有模块共享同一个实例：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> top;</span><br><span class="line">    <span class="keyword">logic</span> clk = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">logic</span> rst_n = <span class="number">0</span>;</span><br><span class="line">    <span class="keyword">always</span> #<span class="number">5</span> clk = ~clk;</span><br><span class="line"></span><br><span class="line">    axi_lite_if <span class="variable">#(32, 64) bus (.clk(clk), .rst_n(rst_n))</span>;</span><br><span class="line"></span><br><span class="line">    master u_master (<span class="variable">.bus</span>(bus));</span><br><span class="line">    slave  u_slave  (<span class="variable">.bus</span>(bus));</span><br><span class="line">    monitor u_monitor (<span class="variable">.bus</span>(bus));</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>传统端口</th>
+<th>interface</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>连接代码量</td>
+<td>每个信号一行</td>
+<td>一个接口句柄</td>
+</tr>
+<tr>
+<td>增删信号</td>
+<td>改所有模块</td>
+<td>只改接口</td>
+</tr>
+<tr>
+<td>方向约束</td>
+<td>端口声明</td>
+<td>modport 统一规定</td>
+</tr>
+<tr>
+<td>协议方法</td>
+<td>分散在各模块</td>
+<td>集中在接口</td>
+</tr>
+<tr>
+<td>采样时序</td>
+<td>各模块自己处理</td>
+<td>clocking block 统一</td>
+</tr>
+</tbody></table>
+<h3 id="interface-里可以放什么"><a href="#interface-里可以放什么" class="headerlink" title="interface 里可以放什么"></a>interface 里可以放什么</h3><ul>
+<li>信号声明、参数、<code>typedef</code>。</li>
+<li><code>task</code> &#x2F; <code>function</code>，封装协议节拍。</li>
+<li><code>clocking block</code>，定义采样与驱动。</li>
+<li><code>modport</code>，定义角色视角。</li>
+<li>断言、覆盖率属性。</li>
+<li><code>initial</code> &#x2F; <code>always</code>（语法允许，但接口应尽量只做连接与协议封装，不要变成第二个 RTL）。</li>
+</ul>
+<h2 id="2-interface-的定义、参数与端口"><a href="#2-interface-的定义、参数与端口" class="headerlink" title="2. interface 的定义、参数与端口"></a>2. interface 的定义、参数与端口</h2><h3 id="参数化"><a href="#参数化" class="headerlink" title="参数化"></a>参数化</h3><p>真实项目里同一协议常有多种位宽配置，接口应把位宽、ID 宽度、通道数都参数化：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> axi_lite_if #(</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> AW = <span class="number">32</span>,</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> DW = <span class="number">64</span>,</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> IDW = <span class="number">4</span></span><br><span class="line">) (</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> clk,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> rst_n</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">logic</span> [IDW-<span class="number">1</span>:<span class="number">0</span>]  awid;</span><br><span class="line">    <span class="keyword">logic</span> [AW-<span class="number">1</span>:<span class="number">0</span>]   awaddr;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]      awlen;</span><br><span class="line">    <span class="keyword">logic</span> [DW-<span class="number">1</span>:<span class="number">0</span>]   wdata;</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+
+<p>例化时显式传参：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">axi_lite_if <span class="variable">#(.AW(40), .DW(128)) bus_wide (.clk(clk), .rst_n(rst_n))</span>;</span><br><span class="line">axi_lite_if <span class="variable">#(.AW(32), .DW(64))  bus_norm (.clk(clk), .rst_n(rst_n))</span>;</span><br></pre></td></tr></table></figure>
+
+<p>类型也可以参数化，适合流式接口：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> stream_if <span class="variable">#(type T = logic [7:0]) (input logic clk)</span>;</span><br><span class="line">    T     data;</span><br><span class="line">    <span class="keyword">logic</span> valid;</span><br><span class="line">    <span class="keyword">logic</span> ready;</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+
+<p>参数一致性是重点：接口参数与连接模块的参数必须来自同一处配置。推荐在 package 里统一定义参数，或至少让接口参数有默认值，避免每个实例各写一套。</p>
+<h3 id="接口作为模块端口"><a href="#接口作为模块端口" class="headerlink" title="接口作为模块端口"></a>接口作为模块端口</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> slave (axi_lite_if bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awready</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.wready</span>  = <span class="number">1&#x27;b1</span>;</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>接口端口可以和普通信号端口混用：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> wrapper (</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> clk,</span><br><span class="line">    <span class="keyword">input</span>  <span class="keyword">logic</span> rst_n,</span><br><span class="line">    axi_lite_if  bus</span><br><span class="line">);</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>时钟和复位通常仍单独引出，便于顶层统一连接和门控。</p>
+<h3 id="接口数组"><a href="#接口数组" class="headerlink" title="接口数组"></a>接口数组</h3><p>多通道设计可以用接口数组，避免把端口复制多份：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> arbiter (axi_lite_if<span class="variable">.master</span> bus [<span class="number">4</span>]);</span><br><span class="line">    <span class="comment">// bus[0] .. bus[3]</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>数组的每个元素都是独立的接口实例，例化时要逐个连接，漏连的通道会在编译或仿真时暴露。</p>
+<h3 id="接口中的方法"><a href="#接口中的方法" class="headerlink" title="接口中的方法"></a>接口中的方法</h3><p>接口可以封装简单的协议节拍，例如一次写操作：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">task</span> <span class="keyword">automatic</span> write(<span class="keyword">input</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] addr, <span class="keyword">input</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] data);</span><br><span class="line">    @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    awaddr  &lt;= addr;</span><br><span class="line">    awvalid &lt;= <span class="number">1&#x27;b1</span>;</span><br><span class="line">    wdata   &lt;= data;</span><br><span class="line">    wvalid  &lt;= <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="keyword">do</span> @(<span class="keyword">posedge</span> clk); <span class="keyword">while</span> (!awready || !wready);</span><br><span class="line">    awvalid &lt;= <span class="number">1&#x27;b0</span>;</span><br><span class="line">    wvalid  &lt;= <span class="number">1&#x27;b0</span>;</span><br><span class="line"><span class="keyword">endtask</span></span><br></pre></td></tr></table></figure>
+
+<p>边界要清楚：<strong>协议节拍可以放进接口，验证策略不要放进去</strong>。scoreboard、随机约束、测试流程属于 testbench 组件，塞进接口会让接口变成第二个 TB。</p>
+<h2 id="3-modport：给每个角色一副眼镜"><a href="#3-modport：给每个角色一副眼镜" class="headerlink" title="3. modport：给每个角色一副眼镜"></a>3. modport：给每个角色一副眼镜</h2><p>interface 本身不规定方向。同一组信号，master 看到的是输出，slave 看到的是输入，monitor 全部只读。modport 就是把这些视角写下来。</p>
+<h3 id="定义三个视角"><a href="#定义三个视角" class="headerlink" title="定义三个视角"></a>定义三个视角</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> axi_lite_if #(<span class="keyword">parameter</span> <span class="keyword">int</span> AW = <span class="number">32</span>, DW = <span class="number">32</span>) (</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> clk,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> rst_n</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">logic</span> [AW-<span class="number">1</span>:<span class="number">0</span>] awaddr;</span><br><span class="line">    <span class="keyword">logic</span>          awvalid;</span><br><span class="line">    <span class="keyword">logic</span>          awready;</span><br><span class="line">    <span class="keyword">logic</span> [DW-<span class="number">1</span>:<span class="number">0</span>] wdata;</span><br><span class="line">    <span class="keyword">logic</span>          wvalid;</span><br><span class="line">    <span class="keyword">logic</span>          wready;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> master (</span><br><span class="line">        <span class="keyword">output</span> awaddr, awvalid, wdata, wvalid,</span><br><span class="line">        <span class="keyword">input</span>  awready, wready</span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> slave (</span><br><span class="line">        <span class="keyword">input</span>  awaddr, awvalid, wdata, wvalid,</span><br><span class="line">        <span class="keyword">output</span> awready, wready</span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> monitor (</span><br><span class="line">        <span class="keyword">input</span>  awaddr, awvalid, awready, wdata, wvalid, wready</span><br><span class="line">    );</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="在模块中使用"><a href="#在模块中使用" class="headerlink" title="在模块中使用"></a>在模块中使用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> master (axi_lite_if<span class="variable">.master</span> bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awaddr</span>  = <span class="number">32&#x27;h1000</span>;</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awvalid</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="comment">// bus.awready 只能读，写会编译报错</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">module</span> slave (axi_lite_if<span class="variable">.slave</span> bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awready</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="comment">// bus.awvalid / awaddr 只能读</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>方向错误在编译期就会暴露，比运行期发现多驱动早得多。</p>
+<h3 id="modport-不改变信号本身"><a href="#modport-不改变信号本身" class="headerlink" title="modport 不改变信号本身"></a>modport 不改变信号本身</h3><p>modport 只是访问视角，不是新的信号，也不是新的存储。同一个 <code>awaddr</code>，master 通过 <code>bus.awaddr</code> 写，slave 通过 <code>bus.awaddr</code> 读，monitor 通过 <code>bus.awaddr</code> 观察，三者看到的是同一根线。</p>
+<p>因此：</p>
+<ol>
+<li>不能靠 modport 解决多驱动，只能靠设计约束。</li>
+<li>两个 modport 都把同一信号声明为 output，仍然可能多驱动。</li>
+<li>modport 中遗漏的信号，在该视角下不可见，不是“默认输入”。</li>
+</ol>
+<h3 id="import-与-export"><a href="#import-与-export" class="headerlink" title="import 与 export"></a>import 与 export</h3><p>带 modport 的接口端口只暴露 modport 中列出的成员。如果模块要调用接口里的 task&#x2F;function，必须在 modport 中 <code>import</code>：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> axi_lite_if (<span class="keyword">input</span> <span class="keyword">logic</span> clk);</span><br><span class="line">    <span class="keyword">logic</span> awvalid, awready;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] awaddr;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> <span class="keyword">automatic</span> write(<span class="keyword">input</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] addr);</span><br><span class="line">        <span class="comment">// 协议时序</span></span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> master (</span><br><span class="line">        <span class="keyword">output</span> awvalid, awaddr,</span><br><span class="line">        <span class="keyword">input</span>  awready,</span><br><span class="line">        <span class="keyword">import</span> write</span><br><span class="line">    );</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> master (axi_lite_if<span class="variable">.master</span> bus);</span><br><span class="line">    <span class="keyword">initial</span> bus<span class="variable">.write</span>(<span class="number">32&#x27;h1000</span>);</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>端口形式</th>
+<th>调用 <code>bus.write()</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>axi_lite_if bus</code>（无 modport）</td>
+<td>可以直接调用</td>
+</tr>
+<tr>
+<td><code>axi_lite_if.master bus</code></td>
+<td>必须在 modport 中 <code>import write</code></td>
+</tr>
+</tbody></table>
+<p><code>export</code> 的方向相反：把模块内定义的方法暴露给接口或其他使用者，主要用于回调场景，日常使用较少。</p>
+<h2 id="4-clocking-block：把竞争关进笼子"><a href="#4-clocking-block：把竞争关进笼子" class="headerlink" title="4. clocking block：把竞争关进笼子"></a>4. clocking block：把竞争关进笼子</h2><h3 id="竞争从哪里来"><a href="#竞争从哪里来" class="headerlink" title="竞争从哪里来"></a>竞争从哪里来</h3><p>考虑一个最常见的 TB 写法：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always</span> @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    data &lt;= <span class="number">8&#x27;h55</span>;   <span class="comment">// TB 驱动</span></span><br></pre></td></tr></table></figure>
+
+<p>DUT 在同一个 <code>posedge clk</code> 采样 <code>data</code>。TB 的 NBA 与 DUT 的采样谁先谁后？标准没有保证。结果可能是：</p>
+<ul>
+<li>这一拍 DUT 采到旧值，下一拍才看到新值。</li>
+<li>不同仿真器、不同优化选项下结果不同。</li>
+</ul>
+<p>clocking block 把“采样时刻”和“驱动时刻”显式声明出来，TB 不再直接碰原始信号。</p>
+<h3 id="定义与使用"><a href="#定义与使用" class="headerlink" title="定义与使用"></a>定义与使用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> bus_if (<span class="keyword">input</span> <span class="keyword">logic</span> clk);</span><br><span class="line">    <span class="keyword">logic</span>        valid;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] data;</span><br><span class="line">    <span class="keyword">logic</span>        ready;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">clocking</span> cb @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">input</span>  ready;</span><br><span class="line">        <span class="keyword">output</span> valid, data;</span><br><span class="line">    <span class="keyword">endclocking</span></span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>采样：<code>if (bus.cb.ready) ...</code></li>
+<li>驱动：<code>bus.cb.valid &lt;= 1&#39;b1;</code></li>
+<li>等待时钟事件：<code>@(bus.cb);</code></li>
+</ul>
+<p>clocking block 内的驱动必须用非阻塞赋值 <code>&lt;=</code>，由时钟块统一调度。</p>
+<h3 id="skew-的含义"><a href="#skew-的含义" class="headerlink" title="skew 的含义"></a>skew 的含义</h3><table>
+<thead>
+<tr>
+<th>写法</th>
+<th>时刻</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>input #1step</code></td>
+<td>时钟沿前一个精度单位</td>
+<td>采样沿前稳定值，最常用</td>
+</tr>
+<tr>
+<td><code>input #0</code></td>
+<td>时钟沿时刻</td>
+<td>可能采到竞争值</td>
+</tr>
+<tr>
+<td><code>input #2ns</code></td>
+<td>沿前 2ns</td>
+<td>模拟建立时间</td>
+</tr>
+<tr>
+<td><code>output #0</code></td>
+<td>沿后立即驱动</td>
+<td>模拟寄存器输出</td>
+</tr>
+<tr>
+<td><code>output #2ns</code></td>
+<td>沿后 2ns</td>
+<td>模拟输出延迟</td>
+</tr>
+</tbody></table>
+<p>默认组合：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br></pre></td></tr></table></figure>
+
+<p>它对应“沿前采样、沿后驱动”，与 RTL 寄存器行为最接近。<code>#1step</code> 是仿真器的<strong>精度单位</strong>，不是 1ns；写 <code>#1</code> 在不同 timescale 下含义不同，这是常见错误。</p>
+<h3 id="多时钟域"><a href="#多时钟域" class="headerlink" title="多时钟域"></a>多时钟域</h3><p>同一接口可以有多个 clocking block：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">clocking</span> cb_fast @(<span class="keyword">posedge</span> clk_fast);</span><br><span class="line">    <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line">    <span class="keyword">input</span>  ready;</span><br><span class="line">    <span class="keyword">output</span> valid;</span><br><span class="line"><span class="keyword">endclocking</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">clocking</span> cb_slow @(<span class="keyword">posedge</span> clk_slow);</span><br><span class="line">    <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line">    <span class="keyword">input</span>  ready;</span><br><span class="line">    <span class="keyword">output</span> valid;</span><br><span class="line"><span class="keyword">endclocking</span></span><br></pre></td></tr></table></figure>
+
+<p>跨时钟域的信号应分别建模，不要用一个 clocking block 硬套两个时钟。</p>
+<h3 id="clocking-block-不产生硬件"><a href="#clocking-block-不产生硬件" class="headerlink" title="clocking block 不产生硬件"></a>clocking block 不产生硬件</h3><p>clocking block 是仿真语义，不属于可综合子集。它描述的是 TB 如何观察和驱动，不会综合出寄存器，也不应该出现在 RTL 的时序路径里。</p>
+<h2 id="5-三者合起来：一个完整的接口"><a href="#5-三者合起来：一个完整的接口" class="headerlink" title="5. 三者合起来：一个完整的接口"></a>5. 三者合起来：一个完整的接口</h2><p>下面把 interface、modport、clocking block 和协议任务放进同一个例子。这个接口可以直接作为 AXI-Lite 风格的主从连接基础。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> axi_lite_if #(</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> AW = <span class="number">32</span>,</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> DW = <span class="number">32</span></span><br><span class="line">) (</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> clk,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> rst_n</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">logic</span> [AW-<span class="number">1</span>:<span class="number">0</span>] awaddr;</span><br><span class="line">    <span class="keyword">logic</span>          awvalid;</span><br><span class="line">    <span class="keyword">logic</span>          awready;</span><br><span class="line">    <span class="keyword">logic</span> [DW-<span class="number">1</span>:<span class="number">0</span>] wdata;</span><br><span class="line">    <span class="keyword">logic</span>          wvalid;</span><br><span class="line">    <span class="keyword">logic</span>          wready;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 1. 时序：统一采样与驱动时刻</span></span><br><span class="line">    <span class="keyword">clocking</span> cb @(<span class="keyword">posedge</span> clk);</span><br><span class="line">        <span class="keyword">default</span> <span class="keyword">input</span> #<span class="number">1</span>step <span class="keyword">output</span> #<span class="number">0</span>;</span><br><span class="line">        <span class="keyword">input</span>  awready, wready;</span><br><span class="line">        <span class="keyword">output</span> awaddr, awvalid, wdata, wvalid;</span><br><span class="line">    <span class="keyword">endclocking</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 2. 协议节拍：用 clocking block 驱动，避免竞争</span></span><br><span class="line">    <span class="keyword">task</span> <span class="keyword">automatic</span> write(<span class="keyword">input</span> <span class="keyword">logic</span> [AW-<span class="number">1</span>:<span class="number">0</span>] addr, <span class="keyword">input</span> <span class="keyword">logic</span> [DW-<span class="number">1</span>:<span class="number">0</span>] data);</span><br><span class="line">        @(cb);</span><br><span class="line">        cb<span class="variable">.awaddr</span>  &lt;= addr;</span><br><span class="line">        cb<span class="variable">.awvalid</span> &lt;= <span class="number">1&#x27;b1</span>;</span><br><span class="line">        cb<span class="variable">.wdata</span>   &lt;= data;</span><br><span class="line">        cb<span class="variable">.wvalid</span>  &lt;= <span class="number">1&#x27;b1</span>;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">do</span> @(cb); <span class="keyword">while</span> (!cb<span class="variable">.awready</span> || !cb<span class="variable">.wready</span>);</span><br><span class="line"></span><br><span class="line">        cb<span class="variable">.awvalid</span> &lt;= <span class="number">1&#x27;b0</span>;</span><br><span class="line">        cb<span class="variable">.wvalid</span>  &lt;= <span class="number">1&#x27;b0</span>;</span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">// 3. 视角：每个角色只看到该看的方向</span></span><br><span class="line">    <span class="keyword">modport</span> master (</span><br><span class="line">        <span class="keyword">clocking</span> cb,</span><br><span class="line">        <span class="keyword">import</span> write,</span><br><span class="line">        <span class="keyword">output</span> awaddr, awvalid, wdata, wvalid,</span><br><span class="line">        <span class="keyword">input</span>  awready, wready</span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> slave (</span><br><span class="line">        <span class="keyword">clocking</span> cb,</span><br><span class="line">        <span class="keyword">input</span>  awaddr, awvalid, wdata, wvalid,</span><br><span class="line">        <span class="keyword">output</span> awready, wready</span><br><span class="line">    );</span><br><span class="line"></span><br><span class="line">    <span class="keyword">modport</span> monitor (</span><br><span class="line">        <span class="keyword">clocking</span> cb,</span><br><span class="line">        <span class="keyword">input</span>  awaddr, awvalid, awready, wdata, wvalid, wready</span><br><span class="line">    );</span><br><span class="line"><span class="keyword">endinterface</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="主机：调用协议任务"><a href="#主机：调用协议任务" class="headerlink" title="主机：调用协议任务"></a>主机：调用协议任务</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> master (axi_lite_if<span class="variable">.master</span> bus);</span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        bus<span class="variable">.write</span>(<span class="number">32&#x27;h1000</span>, <span class="number">32&#x27;hDEAD_BEEF</span>);</span><br><span class="line">        bus<span class="variable">.write</span>(<span class="number">32&#x27;h1004</span>, <span class="number">32&#x27;h1234_5678</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>主机不关心 <code>awvalid</code> 拉高后要等几拍，也不关心采样发生在沿前还是沿后，这些都由接口内部统一。</p>
+<h3 id="从机：只驱动自己的响应"><a href="#从机：只驱动自己的响应" class="headerlink" title="从机：只驱动自己的响应"></a>从机：只驱动自己的响应</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> slave (axi_lite_if<span class="variable">.slave</span> bus);</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.awready</span> = <span class="number">1&#x27;b1</span>;</span><br><span class="line">    <span class="keyword">assign</span> bus<span class="variable">.wready</span>  = <span class="number">1&#x27;b1</span>;</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>从机通过 modport 只能写 <code>awready</code> &#x2F; <code>wready</code>，想误写 <code>awaddr</code> 会被编译器挡住。</p>
+<h3 id="监视器：只读采样"><a href="#监视器：只读采样" class="headerlink" title="监视器：只读采样"></a>监视器：只读采样</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> monitor (axi_lite_if<span class="variable">.monitor</span> bus);</span><br><span class="line">    <span class="keyword">always</span> @(bus<span class="variable">.cb</span>) <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">if</span> (bus<span class="variable">.cb</span><span class="variable">.awvalid</span> &amp;&amp; bus<span class="variable">.cb</span><span class="variable">.awready</span>)</span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;[%0t] AW addr=%0h data=%0h&quot;</span>, <span class="built_in">$time</span>, bus<span class="variable">.cb</span><span class="variable">.awaddr</span>, bus<span class="variable">.cb</span><span class="variable">.wdata</span>);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<p>监视器通过 clocking block 采样，看到的是沿前稳定值，不会因为 DUT 同拍更新而采到“半新半旧”的数据。</p>
+<h3 id="class-中通过-virtual-interface-访问"><a href="#class-中通过-virtual-interface-访问" class="headerlink" title="class 中通过 virtual interface 访问"></a>class 中通过 virtual interface 访问</h3><p>class 不能直接例化 interface，需要用 virtual interface 持有同一个接口实例：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> driver;</span><br><span class="line">    <span class="keyword">virtual</span> axi_lite_if vif;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">new</span>(<span class="keyword">virtual</span> axi_lite_if vif);</span><br><span class="line">        <span class="keyword">this</span><span class="variable">.vif</span> = vif;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">task</span> run();</span><br><span class="line">        vif<span class="variable">.write</span>(<span class="number">32&#x27;h2000</span>, <span class="number">32&#x27;hA5A5_5A5A</span>);</span><br><span class="line">    <span class="keyword">endtask</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+
+<p>virtual interface 是句柄，赋值的是引用而不是接口副本。它只应出现在验证平台中，不要传进 RTL。</p>
+<h2 id="6-参数化、复用与组织"><a href="#6-参数化、复用与组织" class="headerlink" title="6. 参数化、复用与组织"></a>6. 参数化、复用与组织</h2><h3 id="配置集中管理"><a href="#配置集中管理" class="headerlink" title="配置集中管理"></a>配置集中管理</h3><p>推荐把所有协议参数放进一个 package：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> bus_cfg_pkg;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> AW = <span class="number">32</span>;</span><br><span class="line">    <span class="keyword">parameter</span> <span class="keyword">int</span> DW = <span class="number">64</span>;</span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
+
+<p>接口和模块都引用同一份参数，避免“接口 64 位、模块 32 位”的漂移。</p>
+<h3 id="按角色拆分-modport"><a href="#按角色拆分-modport" class="headerlink" title="按角色拆分 modport"></a>按角色拆分 modport</h3><table>
+<thead>
+<tr>
+<th>角色</th>
+<th>典型方向</th>
+<th>额外能力</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>master</td>
+<td>输出请求，输入响应</td>
+<td><code>import</code> 发起事务的方法</td>
+</tr>
+<tr>
+<td>slave</td>
+<td>输入请求，输出响应</td>
+<td>可选 <code>import</code> 响应方法</td>
+</tr>
+<tr>
+<td>monitor</td>
+<td>全部输入</td>
+<td>只读，禁止驱动</td>
+</tr>
+<tr>
+<td>passthrough</td>
+<td>按通道分别声明</td>
+<td>用于桥接或复用</td>
+</tr>
+</tbody></table>
+<p>角色越多，越要避免“一个 modport 打天下”。方向检查的价值就在于让错误尽早暴露。</p>
+<h3 id="职责边界"><a href="#职责边界" class="headerlink" title="职责边界"></a>职责边界</h3><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>放在哪里</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>协议信号、参数</td>
+<td>interface</td>
+</tr>
+<tr>
+<td>每个角色的方向</td>
+<td>modport</td>
+</tr>
+<tr>
+<td>采样&#x2F;驱动时刻</td>
+<td>clocking block</td>
+</tr>
+<tr>
+<td>简单协议节拍</td>
+<td>interface task</td>
+</tr>
+<tr>
+<td>事务序列、随机化</td>
+<td>driver &#x2F; sequence</td>
+</tr>
+<tr>
+<td>检查与覆盖率</td>
+<td>assertion &#x2F; covergroup</td>
+</tr>
+<tr>
+<td>class 访问接口</td>
+<td>virtual interface</td>
+</tr>
+</tbody></table>
+<p>这张表能解决大部分“这段代码该放哪”的争论。</p>
+<h2 id="7-常见陷阱"><a href="#7-常见陷阱" class="headerlink" title="7. 常见陷阱"></a>7. 常见陷阱</h2><ol>
+<li><strong>接口忘记传时钟</strong>：clocking block 没有事件，采样永远不触发。</li>
+<li><strong>modport 遗漏信号</strong>：模块内访问不到，误以为是接口没连上。</li>
+<li><strong>两个视角都声明 output</strong>：编译能过，运行期多驱动。</li>
+<li><strong>忘记 import 方法</strong>：带 modport 的端口调用 <code>bus.write()</code> 报“未声明”。</li>
+<li><strong>在 clocking block 内用阻塞赋值</strong>：语义错误，驱动时刻不受控。</li>
+<li><strong>input 用 <code>#0</code></strong>：等于没消除竞争，还多了一层假安全感。</li>
+<li><strong>把 <code>#1step</code> 当成 1ns</strong>：换 timescale 后行为漂移。</li>
+<li><strong>接口参数与模块参数各写一套</strong>：位宽漂移，连接时才报错。</li>
+<li><strong>monitor 驱动信号</strong>：违反只读约定，制造多驱动。</li>
+<li><strong>virtual interface 未初始化</strong>：空句柄访问直接报错，应在 <code>new()</code> 或 config 阶段赋值。</li>
+<li><strong>把 clocking block 写进可综合 RTL</strong>：它不属于 RTL 子集，跨工具不可移植。</li>
+<li><strong>接口数组漏连通道</strong>：部分通道悬空，仿真时表现为永远不响应。</li>
+</ol>
+<h2 id="8-小结"><a href="#8-小结" class="headerlink" title="8. 小结"></a>8. 小结</h2><p>三者是一条链：</p>
+<ul>
+<li><strong>interface</strong> 解决“信号太多、连接太散”。</li>
+<li><strong>modport</strong> 解决“每个角色该看什么方向”。</li>
+<li><strong>clocking block</strong> 解决“什么时候采样、什么时候驱动”。</li>
+</ul>
+<p>写接口时按顺序问自己：协议包含哪些信号？有哪几个角色？采样和驱动分别相对时钟沿偏移多少？这三个问题答完，接口的结构就自然出来了。virtual interface 只是 class 访问接口的句柄，不应反过来影响接口本身的设计。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer"><div class="passage-end-tag">
+  ------------- 本文结束 <i class="fa fa-paw"></i> 感谢阅读 -------------
+</div>
+
+
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wx.png" alt="nemo 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="nemo 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
+              <a href="/tags/interface/" rel="tag"># interface</a>
+              <a href="/tags/modport/" rel="tag"># modport</a>
+              <a href="/tags/clocking-block/" rel="tag"># clocking block</a>
+              <a href="/tags/%E6%97%B6%E5%BA%8F/" rel="tag"># 时序</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2022/04/01/systemverilog-assertions-sva/" rel="prev" title="SystemVerilog 断言与 SVA：从立即断言到协议检查">
+                  <i class="fa fa-angle-left"></i> SystemVerilog 断言与 SVA：从立即断言到协议检查
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2022/04/02/systemverilog-virtual-interface/" rel="next" title="SystemVerilog virtual interface：验证平台接入与常见陷阱">
+                  SystemVerilog virtual interface：验证平台接入与常见陷阱 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments" id="lv-container" data-id="city" data-uid="MTAyMC80MzU4NC8yMDEyMw=="></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">nemo</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">243k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">14:45</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button" tabindex="0" aria-label="切换侧栏">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="/js/third-party/comments/livere.js" defer></script>
+<script src="/js/clicklove.js?v=2"></script>
+<script src="/js/a11y.js?v=3"></script>
+<script src="/js/live2d-autoload.js?v=11"></script>
+
+<script src="/js/busuanzi.js?v=1"></script>
+
+<div class="sidebar-music" id="sidebar-music">
+  <div class="sidebar-music-head">
+    <span class="sidebar-music-brand"><i class="fa fa-headphones"></i> NEMO FM</span>
+    <button type="button" class="sidebar-music-status" id="nemo-music-status" aria-live="polite">连接中</button>
+  </div>
+  <div class="nemo-player" id="nemo-player">
+    <div class="nemo-player-loading">正在连接音乐源…</div>
+  </div>
+</div>
+<script src="/js/nemo-player.js?v=8"></script>
+
+</body>
+</html>

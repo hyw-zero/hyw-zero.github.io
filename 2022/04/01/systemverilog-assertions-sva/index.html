@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/css/fontawesome-subset.css?v=e4300ea3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="把立即断言、并发断言、sequence、property、SVA 运算符、采样函数、动作块、bind 与断言覆盖率串成一条完整的检查链，并给出可复用的协议模板与调试顺序。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SystemVerilog 断言与 SVA：从立即断言到协议检查">
+<meta property="og:url" content="https://hyw-zero.github.io/2022/04/01/systemverilog-assertions-sva/index.html">
+<meta property="og:site_name" content="NEMO">
+<meta property="og:description" content="把立即断言、并发断言、sequence、property、SVA 运算符、采样函数、动作块、bind 与断言覆盖率串成一条完整的检查链，并给出可复用的协议模板与调试顺序。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2022-04-01T14:30:00.000Z">
+<meta property="article:modified_time" content="2022-04-01T14:30:00.000Z">
+<meta property="article:author" content="nemo">
+<meta property="article:tag" content="SVA">
+<meta property="article:tag" content="SystemVerilog">
+<meta property="article:tag" content="assertion">
+<meta property="article:tag" content="cover property">
+<meta property="article:tag" content="property">
+<meta property="article:tag" content="sequence">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://hyw-zero.github.io/2022/04/01/systemverilog-assertions-sva/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2022/04/01/systemverilog-assertions-sva/","path":"2022/04/01/systemverilog-assertions-sva/","title":"SystemVerilog 断言与 SVA：从立即断言到协议检查"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>SystemVerilog 断言与 SVA：从立即断言到协议检查 | NEMO</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","display_overflow":"scroll","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+<link rel="preconnect" href="https://busuanzi.ibruce.info">
+<link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
+<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
+<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
+<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NEMO</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">keep  learning, be  curious !</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-pdf"><a href="/pdf/" rel="section"><i class="fa fa-book fa-fw"></i>图书</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%96%AD%E8%A8%80%E5%9C%A8%E9%AA%8C%E8%AF%81%E4%B8%AD%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="nav-text">1. 断言在验证中的位置</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E7%AB%8B%E5%8D%B3%E6%96%AD%E8%A8%80%EF%BC%9A%E6%A3%80%E6%9F%A5%E2%80%9C%E6%AD%A4%E5%88%BB%E2%80%9D"><span class="nav-text">2. 立即断言：检查“此刻”</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E7%A7%8D%E5%BD%A2%E5%BC%8F"><span class="nav-text">三种形式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%A5%E9%87%8D%E7%BA%A7%E5%88%AB"><span class="nav-text">严重级别</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%88%90%E5%8A%9F%E5%88%86%E6%94%AF"><span class="nav-text">成功分支</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C"><span class="nav-text">使用边界</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%80%E4%B8%AA%E5%AE%B9%E6%98%93%E5%BF%BD%E7%95%A5%E7%9A%84%E9%87%87%E6%A0%B7%E9%97%AE%E9%A2%98"><span class="nav-text">一个容易忽略的采样问题</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%B9%B6%E5%8F%91%E6%96%AD%E8%A8%80%EF%BC%9A%E6%97%B6%E9%92%9F%E3%80%81%E9%87%87%E6%A0%B7%E4%B8%8E%E5%A4%8D%E4%BD%8D"><span class="nav-text">3. 并发断言：时钟、采样与复位</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84"><span class="nav-text">基本结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%87%87%E6%A0%B7%E5%8F%91%E7%94%9F%E5%9C%A8%E6%97%B6%E9%92%9F%E6%B2%BF%E4%B9%8B%E5%89%8D"><span class="nav-text">采样发生在时钟沿之前</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#disable-iff-%E7%9A%84%E8%AF%AD%E4%B9%89"><span class="nav-text">disable iff 的语义</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%AF%E4%BB%A5%E6%94%BE%E5%9C%A8%E5%93%AA%E9%87%8C"><span class="nav-text">可以放在哪里</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-sequence%EF%BC%9A%E6%8A%8A%E6%97%B6%E9%97%B4%E8%8A%82%E5%A5%8F%E5%86%99%E6%88%90%E7%9F%AD%E8%AF%AD"><span class="nav-text">4. sequence：把时间节奏写成短语</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BB%B6%E8%BF%9F%E4%B8%8E%E6%8B%BC%E6%8E%A5"><span class="nav-text">延迟与拼接</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BA%8F%E5%88%97%E7%BB%84%E5%90%88"><span class="nav-text">序列组合</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%87%8D%E5%A4%8D%EF%BC%9A%E8%BF%9E%E7%BB%AD%E3%80%81%E7%B4%AF%E8%AE%A1%E4%B8%8E%E5%B0%BE%E9%83%A8"><span class="nav-text">重复：连续、累计与尾部</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%A8%E7%A8%8B%E4%BC%B4%E9%9A%8F%E4%B8%8E%E7%AA%97%E5%8F%A3%E5%8C%85%E5%90%AB"><span class="nav-text">全程伴随与窗口包含</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%82%E6%95%B0%E5%8C%96%E5%BA%8F%E5%88%97"><span class="nav-text">参数化序列</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-property-%E4%B8%8E%E8%95%B4%E5%90%AB%EF%BC%9A%E6%8A%8A%E6%9D%A1%E6%AC%BE%E5%8F%98%E6%88%90%E6%96%AD%E8%A8%80"><span class="nav-text">5. property 与蕴含：把条款变成断言</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%83%E5%B0%94-property"><span class="nav-text">布尔 property</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%A4%E7%A7%8D%E8%95%B4%E5%90%AB"><span class="nav-text">两种蕴含</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%A9%BA%E5%89%8D%E6%8F%90%EF%BC%9A%E6%96%AD%E8%A8%80%E2%80%9C%E9%80%9A%E8%BF%87%E2%80%9D%E4%B8%8D%E7%AD%89%E4%BA%8E%E9%AA%8C%E8%AF%81%E8%BF%87"><span class="nav-text">空前提：断言“通过”不等于验证过</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%88%86%E5%B1%82%E7%BB%84%E7%BB%87"><span class="nav-text">分层组织</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%82%E6%95%B0%E5%8C%96-property"><span class="nav-text">参数化 property</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E9%87%87%E6%A0%B7%E5%87%BD%E6%95%B0%EF%BC%9A%E8%BE%B9%E6%B2%BF%E3%80%81%E7%A8%B3%E5%AE%9A%E4%B8%8E%E5%8E%86%E5%8F%B2"><span class="nav-text">6. 采样函数：边沿、稳定与历史</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BE%B9%E6%B2%BF%E6%A3%80%E6%B5%8B"><span class="nav-text">边沿检测</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AD%89%E5%BE%85%E6%9C%9F%E9%97%B4%E4%BF%9D%E6%8C%81%E7%A8%B3%E5%AE%9A"><span class="nav-text">等待期间保持稳定</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#one-hot-%E4%B8%8E%E6%9C%AA%E7%9F%A5%E5%80%BC"><span class="nav-text">one-hot 与未知值</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E5%8A%A8%E4%BD%9C%E5%9D%97%E3%80%81%E6%A0%87%E7%AD%BE%E4%B8%8E%E6%8A%A5%E5%91%8A"><span class="nav-text">7. 动作块、标签与报告</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%9F%BA%E6%9C%AC%E7%BB%93%E6%9E%84-1"><span class="nav-text">基本结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%A0%87%E7%AD%BE%E5%91%BD%E5%90%8D"><span class="nav-text">标签命名</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%B1%E8%B4%A5%E4%BF%A1%E6%81%AF%E5%86%99%E4%BB%80%E4%B9%88"><span class="nav-text">失败信息写什么</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8A%A8%E4%BD%9C%E5%9D%97%E7%9A%84%E8%BE%B9%E7%95%8C"><span class="nav-text">动作块的边界</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-%E8%AE%A9%E6%96%AD%E8%A8%80%E5%8F%AF%E7%BB%B4%E6%8A%A4%EF%BC%9Abind%E3%80%81let-%E4%B8%8E%E6%8E%A7%E5%88%B6"><span class="nav-text">8. 让断言可维护：bind、let 与控制</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#bind%EF%BC%9A%E6%8A%8A%E6%A3%80%E6%9F%A5%E5%B1%82%E6%8C%82%E5%88%B0%E8%AE%BE%E8%AE%A1%E4%B8%8A"><span class="nav-text">bind：把检查层挂到设计上</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#let%EF%BC%9A%E7%BB%99%E8%A1%A8%E8%BE%BE%E5%BC%8F%E8%B5%B7%E5%90%8D%E5%AD%97"><span class="nav-text">let：给表达式起名字</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BF%90%E8%A1%8C%E6%97%B6%E5%BC%80%E5%85%B3"><span class="nav-text">运行时开关</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-cover-property%EF%BC%9A%E8%AF%81%E6%98%8E%E6%96%AD%E8%A8%80%E4%B8%8D%E6%98%AF%E2%80%9C%E5%81%87%E9%80%9A%E8%BF%87%E2%80%9D"><span class="nav-text">9. cover property：证明断言不是“假通过”</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E5%BF%85%E9%A1%BB%E6%88%90%E5%AF%B9%E5%86%99"><span class="nav-text">为什么必须成对写</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%8E-covergroup-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="nav-text">与 covergroup 的区别</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-%E4%B8%80%E5%A5%97%E5%8F%AF%E5%A4%8D%E7%94%A8%E7%9A%84%E6%A3%80%E6%9F%A5%E6%A8%A1%E6%9D%BF"><span class="nav-text">10. 一套可复用的检查模板</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8F%A1%E6%89%8B%EF%BC%9A%E8%AF%B7%E6%B1%82%E5%90%8E%E5%BF%85%E9%A1%BB%E5%93%8D%E5%BA%94"><span class="nav-text">握手：请求后必须响应</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AD%89%E5%BE%85%E6%9C%9F%E9%97%B4%E4%BF%9D%E6%8C%81%E7%A8%B3%E5%AE%9A-1"><span class="nav-text">等待期间保持稳定</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%92%E6%96%A5%EF%BC%9A%E4%B8%A4%E4%B8%AA%E4%BF%A1%E5%8F%B7%E4%B8%8D%E8%83%BD%E5%90%8C%E6%97%B6%E6%9C%89%E6%95%88"><span class="nav-text">互斥：两个信号不能同时有效</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8D%95%E7%83%AD%EF%BC%9A%E4%BB%B2%E8%A3%81%E7%BB%93%E6%9E%9C%E6%81%B0%E5%A5%BD%E4%B8%80%E4%BD%8D"><span class="nav-text">单热：仲裁结果恰好一位</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B6%85%E6%97%B6%EF%BC%9A%E6%93%8D%E4%BD%9C%E5%BF%85%E9%A1%BB%E5%9C%A8%E7%AA%97%E5%8F%A3%E5%86%85%E5%AE%8C%E6%88%90"><span class="nav-text">超时：操作必须在窗口内完成</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#burst-%E9%95%BF%E5%BA%A6"><span class="nav-text">burst 长度</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A4%8D%E4%BD%8D%E5%80%BC"><span class="nav-text">复位值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B3%E9%94%AE%E4%BF%A1%E5%8F%B7%E4%B8%8D%E8%83%BD%E4%B8%BA-X"><span class="nav-text">关键信号不能为 X</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#11-%E6%96%AD%E8%A8%80%E5%A4%B1%E8%B4%A5%E6%97%B6%E7%9A%84%E6%8E%92%E6%9F%A5%E9%A1%BA%E5%BA%8F"><span class="nav-text">11. 断言失败时的排查顺序</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#12-%E5%B8%B8%E8%A7%81%E8%AF%AF%E5%8C%BA"><span class="nav-text">12. 常见误区</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#13-%E5%B0%8F%E7%BB%93"><span class="nav-text">13. 小结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="nemo"
+      src="/uploads/avatar.jpg">
+  <p class="site-author-name" itemprop="name">nemo</p>
+  <div class="site-description" itemprop="description">NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">67</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">171</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hyw-zero" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hyw-zero" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hyw33666@gmail.com" title="E-Mail → mailto:hyw33666@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2022/04/01/systemverilog-assertions-sva/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/avatar.jpg">
+      <meta itemprop="name" content="nemo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NEMO">
+      <meta itemprop="description" content="NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="SystemVerilog 断言与 SVA：从立即断言到协议检查 | NEMO">
+      <meta itemprop="description" content="把立即断言、并发断言、sequence、property、SVA 运算符、采样函数、动作块、bind 与断言覆盖率串成一条完整的检查链，并给出可复用的协议模板与调试顺序。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          SystemVerilog 断言与 SVA：从立即断言到协议检查
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2022-04-01 14:30:00" itemprop="dateCreated datePublished" datetime="2022-04-01T14:30:00Z">2022-04-01</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/SystemVerilog/" itemprop="url" rel="index"><span itemprop="name">SystemVerilog</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>4.1k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>15 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">把立即断言、并发断言、sequence、property、SVA 运算符、采样函数、动作块、bind 与断言覆盖率串成一条完整的检查链，并给出可复用的协议模板与调试顺序。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<p>断言的价值不在于“多写几行检查”，而在于把 spec 里的一句话变成仿真能自动判定的对象：<code>req</code> 拉高后 1~3 拍必须 <code>ack</code>，复位期间输出必须为 0，grant 必须 one-hot。写得好，断言就是可执行的协议；写得散，就只是埋在 RTL 里的 <code>$display</code>。</p>
+<p>本文按“检查什么 → 怎么描述时间 → 怎么组织上线”的顺序，把立即断言、并发断言、sequence、property、SVA 运算符、采样函数、动作块、bind 和覆盖率串成一条完整的检查链。</p>
+<span id="more"></span>
+
+<h2 id="1-断言在验证中的位置"><a href="#1-断言在验证中的位置" class="headerlink" title="1. 断言在验证中的位置"></a>1. 断言在验证中的位置</h2><p>验证平台通常有两类检查：</p>
+<ul>
+<li><strong>端到端检查</strong>：scoreboard 比对输入输出，回答“结果对不对”。</li>
+<li><strong>局部检查</strong>：断言盯着协议条款，回答“过程对不对”。</li>
+</ul>
+<p>两者不能互相替代。scoreboard 发现错误时，往往已经过了几十拍，定位要靠波形；断言在违例发生的那一拍就报错，并能直接指出是哪条协议被破坏。</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>立即断言</th>
+<th>并发断言</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>执行方式</td>
+<td>过程块中顺序执行</td>
+<td>时钟事件驱动</td>
+</tr>
+<tr>
+<td>表达能力</td>
+<td>单点布尔条件</td>
+<td>跨周期时序</td>
+</tr>
+<tr>
+<td>复位处理</td>
+<td>手写 <code>if</code></td>
+<td><code>disable iff</code></td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>函数入参、非法状态</td>
+<td>握手、仲裁、总线协议</td>
+</tr>
+</tbody></table>
+<p>一条好的断言应当满足三点：<strong>只观察、不改状态；一条断言对应一条条款；失败信息能自解释</strong>。</p>
+<h2 id="2-立即断言：检查“此刻”"><a href="#2-立即断言：检查“此刻”" class="headerlink" title="2. 立即断言：检查“此刻”"></a>2. 立即断言：检查“此刻”</h2><p>立即断言（immediate assertion）写在 <code>initial</code>、<code>always</code>、<code>task</code>、<code>function</code> 等过程块中，执行到该语句时立即判断。</p>
+<h3 id="三种形式"><a href="#三种形式" class="headerlink" title="三种形式"></a>三种形式</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">assert</span> (state != ERROR)</span><br><span class="line">        <span class="keyword">else</span> <span class="built_in">$error</span>(<span class="string">&quot;FSM entered ERROR at %0t&quot;</span>, <span class="built_in">$time</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">cover</span> (state == DONE);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>assert</code>：条件必须成立，失败执行 <code>else</code> 分支。</li>
+<li><code>assume</code>：表达对环境的假设，主要用于形式验证；仿真中是否检查由工具决定，不要拿它当断言用。</li>
+<li><code>cover</code>：记录条件命中次数，不产生失败。</li>
+</ul>
+<h3 id="严重级别"><a href="#严重级别" class="headerlink" title="严重级别"></a>严重级别</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">assert</span> (data != <span class="number">8&#x27;hxx</span>)</span><br><span class="line">    <span class="keyword">else</span> <span class="built_in">$fatal</span>(<span class="number">1</span>, <span class="string">&quot;data contains X&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>$fatal</code></td>
+<td>环境已无法继续，立即终止</td>
+</tr>
+<tr>
+<td><code>$error</code></td>
+<td>协议违例，回归必须失败</td>
+</tr>
+<tr>
+<td><code>$warning</code></td>
+<td>可疑但不一定是错误</td>
+</tr>
+<tr>
+<td><code>$info</code></td>
+<td>通过记录或调试信息</td>
+</tr>
+</tbody></table>
+<p>协议检查默认用 <code>$error</code>。只写 <code>$display</code> 不会让回归失败，问题会被日志淹没。</p>
+<h3 id="成功分支"><a href="#成功分支" class="headerlink" title="成功分支"></a>成功分支</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">assert</span> (addr &lt; LIMIT)</span><br><span class="line">    <span class="built_in">$info</span>(<span class="string">&quot;addr check passed: %0h&quot;</span>, addr);</span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">$error</span>(<span class="string">&quot;addr=%0h exceeds limit %0h&quot;</span>, addr, LIMIT);</span><br></pre></td></tr></table></figure>
+
+<p>成功分支可以省略；需要统计通过次数或记录关键值时再写。</p>
+<h3 id="使用边界"><a href="#使用边界" class="headerlink" title="使用边界"></a>使用边界</h3><p>立即断言没有时钟概念，不能表达“下一拍”“三拍内”这类关系。它适合：</p>
+<ol>
+<li>函数&#x2F;任务的参数检查。</li>
+<li>状态机的非法状态。</li>
+<li>组合逻辑的即时结果。</li>
+<li>复位值、配置合法性的单点检查。</li>
+</ol>
+<p>检查跨周期行为，必须交给并发断言。</p>
+<h3 id="一个容易忽略的采样问题"><a href="#一个容易忽略的采样问题" class="headerlink" title="一个容易忽略的采样问题"></a>一个容易忽略的采样问题</h3><p>在 <code>always_ff @(posedge clk)</code> 中写立即断言，读到的是本拍沿前的值，因为非阻塞赋值要到 NBA 区域才更新：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    state &lt;= next;</span><br><span class="line">    <span class="keyword">assert</span> (state != ERROR);   <span class="comment">// 检查的是旧 state</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<p>这通常正是想要的；如果确实要检查更新后的值，应把断言放到下一拍，或改用并发断言。</p>
+<h2 id="3-并发断言：时钟、采样与复位"><a href="#3-并发断言：时钟、采样与复位" class="headerlink" title="3. 并发断言：时钟、采样与复位"></a>3. 并发断言：时钟、采样与复位</h2><p>并发断言（concurrent assertion）由时钟驱动，描述一段跨周期的规律。它是 SVA 的主体。</p>
+<h3 id="基本结构"><a href="#基本结构" class="headerlink" title="基本结构"></a>基本结构</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br><span class="line"></span><br><span class="line">a_req_ack: <span class="keyword">assert</span> <span class="keyword">property</span> (p_req_ack)</span><br><span class="line">    <span class="keyword">else</span> <span class="built_in">$error</span>(<span class="string">&quot;req=%0b: no ack within 1-3 cycles&quot;</span>, req);</span><br></pre></td></tr></table></figure>
+
+<p>一条并发断言包含四要素：</p>
+<ol>
+<li><strong>采样时钟</strong>：<code>@(posedge clk)</code>。</li>
+<li><strong>禁用条件</strong>：<code>disable iff (!rst_n)</code>。</li>
+<li><strong>性质表达式</strong>：<code>req |-&gt; ##[1:3] ack</code>。</li>
+<li><strong>失败动作</strong>：<code>else $error(...)</code>。</li>
+</ol>
+<h3 id="采样发生在时钟沿之前"><a href="#采样发生在时钟沿之前" class="headerlink" title="采样发生在时钟沿之前"></a>采样发生在时钟沿之前</h3><p>并发断言在时钟沿的 <strong>preponed 区域</strong>采样，拿到的是沿到来前已经稳定的值，然后才轮到 <code>always</code> 块和 NBA 更新。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">时间轴：   ... ── 上一拍 NBA 更新 ──&gt; [preponed 采样] ──&gt; [active: always 执行] ──&gt; [NBA 更新] ──&gt; ...</span><br></pre></td></tr></table></figure>
+
+<p>理解这一点，才能解释两个常见现象：</p>
+<ul>
+<li>为什么 <code>##1</code> 正好对应“下一个时钟沿”。</li>
+<li>为什么 TB 在 <code>posedge</code> 用阻塞赋值驱动，断言会采到新旧不定值。</li>
+</ul>
+<p>TB 侧要消除这种竞争，应使用 clocking block，而不是在断言里“加延迟补救”。</p>
+<h3 id="disable-iff-的语义"><a href="#disable-iff-的语义" class="headerlink" title="disable iff 的语义"></a>disable iff 的语义</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n || test_mode)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<p><code>disable iff</code> 是<strong>异步</strong>的：条件一旦为真，立即终止当前所有尝试，不报告成功也不报告失败。</p>
+<p>注意极性：写的是“复位有效时禁用”，即 <code>disable iff (!rst_n)</code>。</p>
+<p>不要用 <code>if</code> 代替：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 错误：复位期间断言恒真，覆盖率被污染</span></span><br><span class="line">@(<span class="keyword">posedge</span> clk) rst_n ? (req |-&gt; ack) : <span class="number">1&#x27;b1</span>;</span><br></pre></td></tr></table></figure>
+
+<p><code>if</code> 只是让性质变成真，<code>disable iff</code> 才是真正“不评估”。</p>
+<h3 id="可以放在哪里"><a href="#可以放在哪里" class="headerlink" title="可以放在哪里"></a>可以放在哪里</h3><p>并发断言可以写在 <code>module</code>、<code>interface</code>、<code>program</code>、<code>checker</code> 以及 <code>generate</code> 块中，也可以集中放在独立模块里用 <code>bind</code> 挂到设计上。它不能写在 <code>class</code> 里。</p>
+<p>断言是纯观察者：不要在动作块里修改设计信号，也不要依赖断言去产生激励。</p>
+<h2 id="4-sequence：把时间节奏写成短语"><a href="#4-sequence：把时间节奏写成短语" class="headerlink" title="4. sequence：把时间节奏写成短语"></a>4. sequence：把时间节奏写成短语</h2><p>sequence 描述“一组事件按什么节奏出现”，是 property 的积木。</p>
+<h3 id="延迟与拼接"><a href="#延迟与拼接" class="headerlink" title="延迟与拼接"></a>延迟与拼接</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">sequence</span> s_req_ack;</span><br><span class="line">    req ##<span class="number">1</span> ack;</span><br><span class="line"><span class="keyword">endsequence</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>a ##0 b</code></td>
+<td><code>b</code> 与 <code>a</code> 同一拍</td>
+</tr>
+<tr>
+<td><code>a ##1 b</code></td>
+<td><code>b</code> 在 <code>a</code> 之后第 1 拍</td>
+</tr>
+<tr>
+<td><code>a ##[1:3] b</code></td>
+<td><code>b</code> 在第 1~3 拍之间出现</td>
+</tr>
+<tr>
+<td><code>a ##[2:$] b</code></td>
+<td><code>b</code> 至少 2 拍后出现</td>
+</tr>
+</tbody></table>
+<p><code>##0</code> 与 <code>##1</code> 混用是差一拍错误的常见来源。</p>
+<h3 id="序列组合"><a href="#序列组合" class="headerlink" title="序列组合"></a>序列组合</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">sequence</span> s_burst;</span><br><span class="line">    start ##<span class="number">1</span> data[<span class="number">0</span>] ##<span class="number">1</span> data[<span class="number">1</span>] ##<span class="number">1</span> done;</span><br><span class="line"><span class="keyword">endsequence</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">sequence</span> s_abort_or_done;</span><br><span class="line">    (start ##<span class="number">1</span> done) <span class="keyword">or</span> (start ##<span class="number">1</span> abort);</span><br><span class="line"><span class="keyword">endsequence</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>and</code></td>
+<td>两个序列都成立，结束时间取较晚者</td>
+</tr>
+<tr>
+<td><code>or</code></td>
+<td>任一序列成立即可</td>
+</tr>
+<tr>
+<td><code>intersect</code></td>
+<td>两个序列都成立，且起止时间完全相同</td>
+</tr>
+</tbody></table>
+<p><code>and</code> 不要求等长，<code>intersect</code> 要求等长，这是两者最关键的区别。</p>
+<h3 id="重复：连续、累计与尾部"><a href="#重复：连续、累计与尾部" class="headerlink" title="重复：连续、累计与尾部"></a>重复：连续、累计与尾部</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">busy[*<span class="number">3</span>];      <span class="comment">// 连续 3 拍为 1</span></span><br><span class="line">busy[-&gt;<span class="number">3</span>];     <span class="comment">// 第 3 次为 1 时结束，中间可为 0</span></span><br><span class="line">busy[=<span class="number">3</span>];      <span class="comment">// 出现 3 次，最后一次之后还允许继续为 0</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>语义</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>[*n]</code></td>
+<td>连续 n 拍成立</td>
+<td>总线保持、稳定窗口</td>
+</tr>
+<tr>
+<td><code>[*n:m]</code></td>
+<td>连续 n~m 拍成立</td>
+<td>长度可变的 burst</td>
+</tr>
+<tr>
+<td><code>[-&gt;n]</code></td>
+<td>第 n 次成立即结束</td>
+<td>计数型握手</td>
+</tr>
+<tr>
+<td><code>[=n]</code></td>
+<td>成立 n 次，尾部可空</td>
+<td>事件累计</td>
+</tr>
+</tbody></table>
+<p>选择顺序很简单：先问“必须连续吗”，再问“在哪里结束”。</p>
+<h3 id="全程伴随与窗口包含"><a href="#全程伴随与窗口包含" class="headerlink" title="全程伴随与窗口包含"></a>全程伴随与窗口包含</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_grant_hold;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    bus_grant <span class="keyword">throughout</span> burst_seq;</span><br><span class="line"><span class="keyword">endproperty</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">property</span> p_in_window;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    short_seq <span class="keyword">within</span> long_window;</span><br><span class="line"><span class="keyword">endproperty</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">property</span> p_same_window;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    seq_a <span class="keyword">intersect</span> seq_b;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>运算符</th>
+<th>语义</th>
+<th>长度要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>expr throughout seq</code></td>
+<td>seq 持续的每一拍 expr 都成立</td>
+<td>条件覆盖全程</td>
+</tr>
+<tr>
+<td><code>seq1 within seq2</code></td>
+<td>seq1 完整落在 seq2 内</td>
+<td>不要求等长</td>
+</tr>
+<tr>
+<td><code>seq1 intersect seq2</code></td>
+<td>同时开始、同时结束</td>
+<td>必须等长</td>
+</tr>
+</tbody></table>
+<p><code>throughout</code> 左侧是布尔表达式，不是序列；<code>within</code> 允许长窗口前后多出若干拍。</p>
+<h3 id="参数化序列"><a href="#参数化序列" class="headerlink" title="参数化序列"></a>参数化序列</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">sequence</span> s_gap(<span class="keyword">int</span> n);</span><br><span class="line">    req ##n ack;</span><br><span class="line"><span class="keyword">endsequence</span></span><br></pre></td></tr></table></figure>
+
+<p>序列可以带参数，便于同一协议在不同延迟配置下复用。</p>
+<h2 id="5-property-与蕴含：把条款变成断言"><a href="#5-property-与蕴含：把条款变成断言" class="headerlink" title="5. property 与蕴含：把条款变成断言"></a>5. property 与蕴含：把条款变成断言</h2><p>property 把布尔表达式或 sequence 包装成“带时钟和复位的性质”，是 SVA 中最接近 spec 条款的一层。</p>
+<h3 id="布尔-property"><a href="#布尔-property" class="headerlink" title="布尔 property"></a>布尔 property</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_no_overflow;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    !(wr_en &amp;&amp; count == DEPTH);</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<p>它表达的是“每一拍都必须成立”的规律，不需要蕴含。</p>
+<h3 id="两种蕴含"><a href="#两种蕴含" class="headerlink" title="两种蕴含"></a>两种蕴含</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 交叠：结论从同一拍开始检查</span></span><br><span class="line">req |-&gt; ack;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 非交叠：结论从下一拍开始检查</span></span><br><span class="line">req |=&gt; ack;</span><br></pre></td></tr></table></figure>
+
+<p>握手协议通常写成带延迟范围的交叠蕴含：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<p>这比 <code>req |=&gt; ##[0:2] ack</code> 更直观，也更容易随协议调整。</p>
+<h3 id="空前提：断言“通过”不等于验证过"><a href="#空前提：断言“通过”不等于验证过" class="headerlink" title="空前提：断言“通过”不等于验证过"></a>空前提：断言“通过”不等于验证过</h3><p>蕴含在前提为假时自动成功，称为 <strong>vacuous success</strong>：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">req |-&gt; ack;   <span class="comment">// req 从未拉高时，这条断言永远“通过”</span></span><br></pre></td></tr></table></figure>
+
+<p>所以每条蕴含断言都应配一个 cover，确认前提真的被激励过。这是断言覆盖率存在的主要原因。</p>
+<h3 id="分层组织"><a href="#分层组织" class="headerlink" title="分层组织"></a>分层组织</h3><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>职责</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>布尔表达式</td>
+<td>单拍条件</td>
+<td><code>valid &amp;&amp; !ready</code></td>
+</tr>
+<tr>
+<td>sequence</td>
+<td>多拍节奏</td>
+<td><code>req ##[1:3] ack</code></td>
+</tr>
+<tr>
+<td>property</td>
+<td>时钟、复位、蕴含</td>
+<td><code>@(posedge clk) disable iff (...) ...</code></td>
+</tr>
+<tr>
+<td>assert</td>
+<td>失败动作与报告</td>
+<td><code>assert property (...) else $error(...)</code></td>
+</tr>
+</tbody></table>
+<p>分层的好处是：序列可以单独复用，property 可以换时钟，断言可以换报告方式。</p>
+<h3 id="参数化-property"><a href="#参数化-property" class="headerlink" title="参数化 property"></a>参数化 property</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_latency(<span class="keyword">int</span> min, <span class="keyword">int</span> max);</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req |-&gt; ##[min:max] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<p>不同通道用不同参数实例化，避免复制多份几乎相同的代码。</p>
+<h2 id="6-采样函数：边沿、稳定与历史"><a href="#6-采样函数：边沿、稳定与历史" class="headerlink" title="6. 采样函数：边沿、稳定与历史"></a>6. 采样函数：边沿、稳定与历史</h2><p>SVA 提供一组采样函数，用来描述“相对上一拍的变化”。它们只在并发断言的采样语义下有意义。</p>
+<table>
+<thead>
+<tr>
+<th>函数</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>$rose(expr)</code></td>
+<td>当前为 1，上一拍为 0</td>
+</tr>
+<tr>
+<td><code>$fell(expr)</code></td>
+<td>当前为 0，上一拍为 1</td>
+</tr>
+<tr>
+<td><code>$stable(expr)</code></td>
+<td>当前值与上一拍相同</td>
+</tr>
+<tr>
+<td><code>$changed(expr)</code></td>
+<td>当前值与上一拍不同</td>
+</tr>
+<tr>
+<td><code>$past(expr, n)</code></td>
+<td>n 拍之前的值</td>
+</tr>
+<tr>
+<td><code>$onehot(expr)</code></td>
+<td>恰好一位为 1</td>
+</tr>
+<tr>
+<td><code>$onehot0(expr)</code></td>
+<td>至多一位为 1</td>
+</tr>
+<tr>
+<td><code>$isunknown(expr)</code></td>
+<td>含 X 或 Z</td>
+</tr>
+<tr>
+<td><code>$countones(expr)</code></td>
+<td>1 的个数</td>
+</tr>
+</tbody></table>
+<h3 id="边沿检测"><a href="#边沿检测" class="headerlink" title="边沿检测"></a>边沿检测</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_start_edge;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    <span class="built_in">$rose</span>(start) |-&gt; ##[<span class="number">1</span>:<span class="number">4</span>] busy;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<p><code>$rose</code> 只看 0→1，避免把“持续为 1”误判成多次开始。</p>
+<h3 id="等待期间保持稳定"><a href="#等待期间保持稳定" class="headerlink" title="等待期间保持稳定"></a>等待期间保持稳定</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_addr_stable;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    (valid &amp;&amp; !ready) |=&gt; <span class="built_in">$stable</span>(addr);</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="one-hot-与未知值"><a href="#one-hot-与未知值" class="headerlink" title="one-hot 与未知值"></a>one-hot 与未知值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_onehot_grant;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    grant_valid |-&gt; <span class="built_in">$onehot</span>(grant);</span><br><span class="line"><span class="keyword">endproperty</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">property</span> p_no_x_on_data;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    valid |-&gt; !<span class="built_in">$isunknown</span>(data);</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<p><code>$isunknown</code> 对四值类型才有意义。二值信号永远不会是 X，用它检查二值信号是自欺欺人。</p>
+<h2 id="7-动作块、标签与报告"><a href="#7-动作块、标签与报告" class="headerlink" title="7. 动作块、标签与报告"></a>7. 动作块、标签与报告</h2><p>断言不只会报错，还能执行成功&#x2F;失败动作：记录日志、采样覆盖率、统计次数。</p>
+<h3 id="基本结构-1"><a href="#基本结构-1" class="headerlink" title="基本结构"></a>基本结构</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">a_handshake: <span class="keyword">assert</span> <span class="keyword">property</span> (p_handshake)</span><br><span class="line">    <span class="built_in">$info</span>(<span class="string">&quot;handshake ok&quot;</span>);</span><br><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">$error</span>(<span class="string">&quot;AXI handshake failed: req=%0b ack=%0b&quot;</span>, req, ack);</span><br></pre></td></tr></table></figure>
+
+<p><code>assert property (...)</code> 后紧跟成功动作，<code>else</code> 后是失败动作。</p>
+<h3 id="标签命名"><a href="#标签命名" class="headerlink" title="标签命名"></a>标签命名</h3><p>标签是断言在日志、覆盖率报告和回归报告中的唯一标识。推荐格式：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">a_&lt;模块&gt;_&lt;条款&gt;      如 a_axi_req_ack</span><br><span class="line">c_&lt;模块&gt;_&lt;场景&gt;      如 c_axi_burst_seen</span><br></pre></td></tr></table></figure>
+
+<p>标签重复会让报告无法区分，等于没有标签。</p>
+<h3 id="失败信息写什么"><a href="#失败信息写什么" class="headerlink" title="失败信息写什么"></a>失败信息写什么</h3><p>至少包含三样东西：</p>
+<ol>
+<li>哪条协议被破坏（标签已给出，信息里可再写一句）。</li>
+<li>关键信号当前值。</li>
+<li>期望的行为与时间窗口。</li>
+</ol>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">else</span></span><br><span class="line">    <span class="built_in">$error</span>(<span class="string">&quot;AXI: addr=%0h len=%0d, expected ack in 1-3 cycles&quot;</span>,</span><br><span class="line">           addr, len);</span><br></pre></td></tr></table></figure>
+
+<h3 id="动作块的边界"><a href="#动作块的边界" class="headerlink" title="动作块的边界"></a>动作块的边界</h3><p>动作块可以调用 <code>$error</code>、<code>$info</code>、覆盖率采样方法，但不应修改设计信号或激励。断言一旦有副作用，就不再是“观察者”，调试时会制造新的谜题。</p>
+<h2 id="8-让断言可维护：bind、let-与控制"><a href="#8-让断言可维护：bind、let-与控制" class="headerlink" title="8. 让断言可维护：bind、let 与控制"></a>8. 让断言可维护：bind、let 与控制</h2><h3 id="bind：把检查层挂到设计上"><a href="#bind：把检查层挂到设计上" class="headerlink" title="bind：把检查层挂到设计上"></a>bind：把检查层挂到设计上</h3><p>实际项目中，断言通常不写进 RTL，而是放在独立模块里，用 <code>bind</code> 挂到目标模块：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> axi_assertions (</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> clk,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> rst_n,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> req,</span><br><span class="line">    <span class="keyword">input</span> <span class="keyword">logic</span> ack</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">property</span> p_req_ack;</span><br><span class="line">        @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">        req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line">    <span class="keyword">endproperty</span></span><br><span class="line"></span><br><span class="line">    a_req_ack: <span class="keyword">assert</span> <span class="keyword">property</span> (p_req_ack)</span><br><span class="line">        <span class="keyword">else</span> <span class="built_in">$error</span>(<span class="string">&quot;req without ack&quot;</span>);</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">bind</span> axi_slave axi_assertions u_axi_assert (</span><br><span class="line">    <span class="variable">.clk</span>   (clk),</span><br><span class="line">    <span class="variable">.rst_n</span> (rst_n),</span><br><span class="line">    <span class="variable">.req</span>   (req),</span><br><span class="line">    <span class="variable">.ack</span>   (ack)</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>只绑定某个实例：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">bind</span> axi_slave:u_slave axi_assertions u_axi_assert (...);</span><br></pre></td></tr></table></figure>
+
+<p>组织建议：</p>
+<ul>
+<li>一个模块对应一个断言文件，文件名与模块名一致。</li>
+<li>所有 <code>bind</code> 集中在一个 <code>bind.sv</code>，由 filelist 引入。</li>
+<li>断言文件只放 <code>sequence</code>、<code>property</code>、<code>assert</code>、<code>cover</code>，不放 RTL。</li>
+</ul>
+<h3 id="let：给表达式起名字"><a href="#let：给表达式起名字" class="headerlink" title="let：给表达式起名字"></a>let：给表达式起名字</h3><p><code>let</code> 在编译期展开为表达式，不产生硬件，也没有函数调用开销：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">let</span> req_valid = req &amp;&amp; !req_pending;</span><br><span class="line"><span class="keyword">let</span> in_range(val, lo, hi) = (val &gt;= lo) &amp;&amp; (val &lt;= hi);</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req_valid |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<p><code>let</code> 适合把复杂的位域判断或前提条件命名，让断言读起来像 spec。它不应包含副作用。</p>
+<h3 id="运行时开关"><a href="#运行时开关" class="headerlink" title="运行时开关"></a>运行时开关</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$assertoff</span>(<span class="number">0</span>, tb<span class="variable">.dut</span>);      <span class="comment">// 初始化阶段关闭 DUT 内断言</span></span><br><span class="line">    <span class="keyword">wait</span> (rst_n);</span><br><span class="line">    @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    <span class="built_in">$asserton</span>(<span class="number">0</span>, tb<span class="variable">.dut</span>);       <span class="comment">// 复位释放后重新开启</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+
+<table>
+<thead>
+<tr>
+<th>任务</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>$asserton</code></td>
+<td>开启断言</td>
+</tr>
+<tr>
+<td><code>$assertoff</code></td>
+<td>关闭断言，已启动的尝试继续</td>
+</tr>
+<tr>
+<td><code>$assertkill</code></td>
+<td>终止所有正在评估的尝试</td>
+</tr>
+<tr>
+<td><code>$assertcontrol</code></td>
+<td>更细粒度控制，工具相关</td>
+</tr>
+</tbody></table>
+<p>优先使用 <code>disable iff</code> 做局部复位屏蔽；<code>$assertoff</code> 只用于初始化、低功耗等需要成批关闭的窗口。关闭后必须确保重新开启，否则后续回归会静默通过。</p>
+<h2 id="9-cover-property：证明断言不是“假通过”"><a href="#9-cover-property：证明断言不是“假通过”" class="headerlink" title="9. cover property：证明断言不是“假通过”"></a>9. cover property：证明断言不是“假通过”</h2><p><code>cover property</code> 统计一条时序路径被完整走过多少次，不判断对错。</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">c_req_ack: <span class="keyword">cover</span> <span class="keyword">property</span> (</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req ##[<span class="number">1</span>:<span class="number">3</span>] ack</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>它与 assert 的分工：</p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th><code>assert property</code></th>
+<th><code>cover property</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>作用</td>
+<td>检查必须成立</td>
+<td>统计是否发生</td>
+</tr>
+<tr>
+<td>失败</td>
+<td>报错</td>
+<td>不报错</td>
+</tr>
+<tr>
+<td>回答的问题</td>
+<td>协议有没有被破坏</td>
+<td>协议路径有没有被走到</td>
+</tr>
+</tbody></table>
+<h3 id="为什么必须成对写"><a href="#为什么必须成对写" class="headerlink" title="为什么必须成对写"></a>为什么必须成对写</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">a_req_ack: <span class="keyword">assert</span> <span class="keyword">property</span> (p_req_ack);</span><br><span class="line">c_req_ack: <span class="keyword">cover</span> <span class="keyword">property</span> (</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req ##[<span class="number">1</span>:<span class="number">3</span>] ack</span><br><span class="line">);</span><br></pre></td></tr></table></figure>
+
+<p>如果 <code>req</code> 从未有效，<code>assert</code> 一直空成功，看起来覆盖率 100%，实际上什么都没验证。<code>cover</code> 为 0 会立刻暴露这个问题。</p>
+<h3 id="与-covergroup-的区别"><a href="#与-covergroup-的区别" class="headerlink" title="与 covergroup 的区别"></a>与 covergroup 的区别</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>cover property</th>
+<th>covergroup</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建模对象</td>
+<td>时序序列</td>
+<td>变量取值&#x2F;组合</td>
+</tr>
+<tr>
+<td>表达力</td>
+<td>跨周期节奏</td>
+<td>bins 划分</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>协议路径命中</td>
+<td>数据&#x2F;场景分布</td>
+</tr>
+</tbody></table>
+<p>两者互补：covergroup 统计“值”，cover property 统计“时序路径”。</p>
+<h2 id="10-一套可复用的检查模板"><a href="#10-一套可复用的检查模板" class="headerlink" title="10. 一套可复用的检查模板"></a>10. 一套可复用的检查模板</h2><p>协议条款千变万化，底层模式却高度重复。下面这些模板可以直接对照 spec 改写。</p>
+<h3 id="握手：请求后必须响应"><a href="#握手：请求后必须响应" class="headerlink" title="握手：请求后必须响应"></a>握手：请求后必须响应</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_handshake;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="等待期间保持稳定-1"><a href="#等待期间保持稳定-1" class="headerlink" title="等待期间保持稳定"></a>等待期间保持稳定</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_stable_while_wait;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    (valid &amp;&amp; !ready) |=&gt; <span class="built_in">$stable</span>(data);</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="互斥：两个信号不能同时有效"><a href="#互斥：两个信号不能同时有效" class="headerlink" title="互斥：两个信号不能同时有效"></a>互斥：两个信号不能同时有效</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_mutex;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    !(grant0 &amp;&amp; grant1);</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="单热：仲裁结果恰好一位"><a href="#单热：仲裁结果恰好一位" class="headerlink" title="单热：仲裁结果恰好一位"></a>单热：仲裁结果恰好一位</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_onehot;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    grant_valid |-&gt; <span class="built_in">$onehot</span>(grant);</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="超时：操作必须在窗口内完成"><a href="#超时：操作必须在窗口内完成" class="headerlink" title="超时：操作必须在窗口内完成"></a>超时：操作必须在窗口内完成</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_timeout;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    start |-&gt; ##[<span class="number">1</span>:MAX_LAT] done;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="burst-长度"><a href="#burst-长度" class="headerlink" title="burst 长度"></a>burst 长度</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_burst_len;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    start |-&gt; ##<span class="number">1</span> valid[*LEN] ##<span class="number">1</span> !valid;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="复位值"><a href="#复位值" class="headerlink" title="复位值"></a>复位值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_reset_value;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk)</span><br><span class="line">    !rst_n |-&gt; (state == IDLE &amp;&amp; valid == <span class="number">0</span>);</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="关键信号不能为-X"><a href="#关键信号不能为-X" class="headerlink" title="关键信号不能为 X"></a>关键信号不能为 X</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_no_unknown;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    valid |-&gt; !<span class="built_in">$isunknown</span>(&#123;addr, data&#125;);</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
+
+<p>使用模板时记住三条：</p>
+<ol>
+<li>每条 assert 配一条 cover，确认前提被触发。</li>
+<li>延迟、长度参数化，不要硬编码魔数。</li>
+<li>模板只是起点，最终必须逐条对照 spec。</li>
+</ol>
+<h2 id="11-断言失败时的排查顺序"><a href="#11-断言失败时的排查顺序" class="headerlink" title="11. 断言失败时的排查顺序"></a>11. 断言失败时的排查顺序</h2><ol>
+<li><strong>看时钟</strong>：断言用的时钟与 DUT 是否是同一个？有没有接错时钟域？</li>
+<li><strong>看复位</strong>：<code>disable iff</code> 极性是否写反？复位释放时刻是否产生误报？</li>
+<li><strong>看采样</strong>：TB 是否在时钟沿用阻塞赋值驱动？是否该用 clocking block？</li>
+<li><strong>看前提</strong>：cover 是否为 0？断言是不是一直空成功？</li>
+<li><strong>看波形</strong>：定位失败时刻，核对 preponed 采样值，而不是只看当前显示值。</li>
+<li><strong>看标签</strong>：失败信息是否能定位到具体条款和信号？</li>
+<li><strong>看开关</strong>：是否有 <code>$assertoff</code> 没有配对 <code>$asserton</code>？</li>
+</ol>
+<p>按这个顺序排查，大多数“断言乱报”都能在几分钟内定位。</p>
+<h2 id="12-常见误区"><a href="#12-常见误区" class="headerlink" title="12. 常见误区"></a>12. 常见误区</h2><ol>
+<li><strong>用 <code>$display</code> 做失败动作</strong>：回归不会失败，等于没检查。</li>
+<li><strong>忘记 <code>disable iff</code></strong>：复位期间大量误报，日志被淹没。</li>
+<li><strong>用 <code>if</code> 代替 <code>disable iff</code></strong>：断言恒真，覆盖率被污染。</li>
+<li><strong>忽略空前提</strong>：只写 assert 不写 cover，断言长期“假通过”。</li>
+<li><strong><code>|-&gt;</code> 与 <code>|=&gt;</code> 混用</strong>：结论差一拍，协议检查整体偏移。</li>
+<li><strong><code>[*n]</code> 与 <code>[-&gt;n]</code> 选错</strong>：一个要求连续，一个允许间隔，语义完全不同。</li>
+<li><strong>在时钟块外手工加 <code>#1</code> 躲竞争</strong>：延迟依赖精度，换工具就失效。</li>
+<li><strong>断言里修改设计信号</strong>：观察者变成参与者，调试时因果混乱。</li>
+<li><strong>一个 property 塞十条条款</strong>：失败时无法定位是哪一条。</li>
+<li><strong>断言标签重复或缺失</strong>：报告里分不清谁是谁。</li>
+</ol>
+<h2 id="13-小结"><a href="#13-小结" class="headerlink" title="13. 小结"></a>13. 小结</h2><p>断言体系可以按四层理解：</p>
+<ul>
+<li><strong>立即断言</strong>：检查此刻的布尔条件。</li>
+<li><strong>sequence</strong>：描述多拍节奏。</li>
+<li><strong>property</strong>：加上时钟、复位和蕴含，变成协议条款。</li>
+<li><strong>assert &#x2F; cover</strong>：一个负责报错，一个负责证明“真的跑到过”。</li>
+</ul>
+<p>写断言时始终问三个问题：采样时钟是什么？复位期间是否禁用？前提会不会永远不成立？这三个问题答清楚，断言才既有用又可信。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer"><div class="passage-end-tag">
+  ------------- 本文结束 <i class="fa fa-paw"></i> 感谢阅读 -------------
+</div>
+
+
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wx.png" alt="nemo 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="nemo 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
+              <a href="/tags/SVA/" rel="tag"># SVA</a>
+              <a href="/tags/assertion/" rel="tag"># assertion</a>
+              <a href="/tags/sequence/" rel="tag"># sequence</a>
+              <a href="/tags/property/" rel="tag"># property</a>
+              <a href="/tags/cover-property/" rel="tag"># cover property</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2022/04/01/systemverilog-coverage-driven-verification/" rel="prev" title="SystemVerilog 覆盖率驱动验证：合并、空洞与收敛">
+                  <i class="fa fa-angle-left"></i> SystemVerilog 覆盖率驱动验证：合并、空洞与收敛
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2022/04/02/systemverilog-interface-modport-clocking/" rel="next" title="SystemVerilog interface、modport 与 clocking block：从连线到时序">
+                  SystemVerilog interface、modport 与 clocking block：从连线到时序 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments" id="lv-container" data-id="city" data-uid="MTAyMC80MzU4NC8yMDEyMw=="></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">nemo</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">243k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">14:45</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button" tabindex="0" aria-label="切换侧栏">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="/js/third-party/comments/livere.js" defer></script>
+<script src="/js/clicklove.js?v=2"></script>
+<script src="/js/a11y.js?v=3"></script>
+<script src="/js/live2d-autoload.js?v=11"></script>
+
+<script src="/js/busuanzi.js?v=1"></script>
+
+<div class="sidebar-music" id="sidebar-music">
+  <div class="sidebar-music-head">
+    <span class="sidebar-music-brand"><i class="fa fa-headphones"></i> NEMO FM</span>
+    <button type="button" class="sidebar-music-status" id="nemo-music-status" aria-live="polite">连接中</button>
+  </div>
+  <div class="nemo-player" id="nemo-player">
+    <div class="nemo-player-loading">正在连接音乐源…</div>
+  </div>
+</div>
+<script src="/js/nemo-player.js?v=8"></script>
+
+</body>
+</html>
