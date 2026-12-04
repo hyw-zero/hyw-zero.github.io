@@ -83,6 +83,78 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-thread-patterns/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-fork-loop-trap/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-thread-synchronization/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-dynamic-processes/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-process-class/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-disable-fork/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-wait-fork/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-fork-join/</loc>
+    
+    <lastmod>2022-04-01</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/2022/04/02/systemverilog-interface-pitfalls/</loc>
     
     <lastmod>2022-04-01</lastmod>
@@ -1163,14 +1235,7 @@
 
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/AMBA/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hyw-zero.github.io/tags/%E6%80%BB%E7%BA%BF/</loc>
+    <loc>https://hyw-zero.github.io/tags/github/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1191,6 +1256,20 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/AMBA/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/%E6%80%BB%E7%BA%BF/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/AHB/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -1198,7 +1277,7 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/github/</loc>
+    <loc>https://hyw-zero.github.io/tags/APB/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1212,13 +1291,6 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/AXI5/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://hyw-zero.github.io/tags/ATB/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -1226,7 +1298,14 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/C/</loc>
+    <loc>https://hyw-zero.github.io/tags/AXI5/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/%E4%BD%8E%E5%8A%9F%E8%80%97/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1268,14 +1347,7 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/APB/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hyw-zero.github.io/tags/%E4%BD%8E%E5%8A%9F%E8%80%97/</loc>
+    <loc>https://hyw-zero.github.io/tags/C/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1296,21 +1368,7 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/markdown/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://hyw-zero.github.io/tags/linux/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hyw-zero.github.io/tags/python/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1373,6 +1431,20 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/markdown/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/python/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/SystemVerilog/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -1415,13 +1487,6 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/%E6%95%B0%E7%BB%84%E9%9A%8F%E6%9C%BA%E5%8C%96/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://hyw-zero.github.io/tags/SVA/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -1430,6 +1495,13 @@
   
   <url>
     <loc>https://hyw-zero.github.io/tags/action-block/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/%E6%95%B0%E7%BB%84%E9%9A%8F%E6%9C%BA%E5%8C%96/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1450,6 +1522,20 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/%E5%85%B3%E8%81%94%E6%95%B0%E7%BB%84/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/scoreboard/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/break/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -1464,14 +1550,14 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/%E5%85%B3%E8%81%94%E6%95%B0%E7%BB%84/</loc>
+    <loc>https://hyw-zero.github.io/tags/%E6%80%BB%E7%BA%BF%E7%BA%A6%E6%9D%9F/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/scoreboard/</loc>
+    <loc>https://hyw-zero.github.io/tags/new/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1499,7 +1585,7 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/new/</loc>
+    <loc>https://hyw-zero.github.io/tags/clocking-block/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1513,7 +1599,7 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/clocking-block/</loc>
+    <loc>https://hyw-zero.github.io/tags/skew/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1521,13 +1607,6 @@
   
   <url>
     <loc>https://hyw-zero.github.io/tags/concurrent-assertion/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hyw-zero.github.io/tags/skew/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1548,7 +1627,7 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/%E6%80%BB%E7%BA%BF%E7%BA%A6%E6%9D%9F/</loc>
+    <loc>https://hyw-zero.github.io/tags/%E7%BA%A6%E6%9D%9F%E7%A4%BA%E4%BE%8B/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1556,13 +1635,6 @@
   
   <url>
     <loc>https://hyw-zero.github.io/tags/inside/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hyw-zero.github.io/tags/%E7%BA%A6%E6%9D%9F%E7%A4%BA%E4%BE%8B/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1653,6 +1725,27 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/constraint-mode/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/disable-fork/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/%E7%BA%BF%E7%A8%8B/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/rand-mode/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -1667,14 +1760,14 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/constraint-mode/</loc>
+    <loc>https://hyw-zero.github.io/tags/cast/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/cast/</loc>
+    <loc>https://hyw-zero.github.io/tags/%E5%8A%A8%E6%80%81%E8%BF%9B%E7%A8%8B/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1724,6 +1817,27 @@
   
   <url>
     <loc>https://hyw-zero.github.io/tags/%E6%97%B6%E9%92%9F/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/fork-join/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/fork-join-none/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/%E9%99%B7%E9%98%B1/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1878,6 +1992,13 @@
   
   <url>
     <loc>https://hyw-zero.github.io/tags/%E5%A4%9A%E6%80%81/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/process/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -2080,6 +2201,27 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/%E6%A8%A1%E6%9D%BF/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/%E7%BA%BF%E7%A8%8B%E5%90%8C%E6%AD%A5/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/event/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/typedef/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -2164,6 +2306,13 @@
   </url>
   
   <url>
+    <loc>https://hyw-zero.github.io/tags/wait-fork/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
     <loc>https://hyw-zero.github.io/tags/while/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -2187,13 +2336,6 @@
 
   
   <url>
-    <loc>https://hyw-zero.github.io/categories/AMBA/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://hyw-zero.github.io/categories/protocol/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -2201,7 +2343,7 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/categories/C-%E5%85%A5%E9%97%A8/</loc>
+    <loc>https://hyw-zero.github.io/categories/AMBA/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -2209,6 +2351,13 @@
   
   <url>
     <loc>https://hyw-zero.github.io/categories/IC%E9%AA%8C%E8%AF%81/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/categories/C-%E5%85%A5%E9%97%A8/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
