@@ -191,7 +191,7 @@
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">171</span>
+        <span class="site-state-item-count">170</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -853,7 +853,7 @@
     </span>
       <header class="post-header">
         <h2 class="post-title" itemprop="name headline">
-          <a href="/2022/04/01/systemverilog-scheduling/" class="post-title-link" itemprop="url">SystemVerilog 调度语义：区域、delta cycle、竞争与 #0</a>
+          <a href="/2022/04/01/systemverilog-scheduling/" class="post-title-link" itemprop="url">SystemVerilog 调度语义：时间槽、区域、delta cycle 与竞争</a>
         </h2>
 
         <div class="post-meta-container">
@@ -883,18 +883,18 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.7k</span>
+      <span>3.7k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>6 分钟</span>
+      <span>13 分钟</span>
     </span>
 </div>
 
-            <div class="post-description">原创 SystemVerilog 主题讲解：系统梳理事件调度区域总览、仿真时间内的隐藏推进、同一时刻的读写竞争等内容，含代码示例与常见陷阱。</div>
+            <div class="post-description">用时间槽与七个调度区域解释 SystemVerilog 的执行顺序：preponed 采样、active 执行、NBA 更新、observed 断言求值、reactive 动作块与 postponed 收尾，并配图说明 delta cycle、竞争和 clocking block。</div>
         </div>
       </header>
 
@@ -902,7 +902,8 @@
     
     
     <div class="post-body" itemprop="articleBody">
-          <p>本文把同一主题下的多个知识点合并成一篇完整的长文，便于系统阅读与查阅。内容涵盖事件调度区域总览、仿真时间内的隐藏推进、同一时刻的读写竞争、零延时语句的执行时机。</p>
+          <p>同一段代码，在 0 时刻执行，换一个仿真器结果却不同；波形上明明看到 <code>q</code> 已经变高，<code>$display</code> 打印的却还是旧值；给检查逻辑加了一句 <code>#0</code>，有时对了，有时错得更隐蔽。</p>
+<p>这些都不是“仿真器有 bug”，而是调度语义没有对齐。SystemVerilog 不是按源代码从上到下执行，而是把事件分配到同一个时间槽的不同区域，再按区域顺序推进。理解这套顺序，才能解释竞争、delta cycle、<code>#0</code> 和 clocking block。</p>
           <!--noindex-->
             <div class="post-button">
               <a class="btn" href="/2022/04/01/systemverilog-scheduling/#more" rel="contents">
@@ -1254,13 +1255,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">243k</span>
+    <span title="站点总字数">246k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">14:45</span>
+    <span title="站点阅读时长">14:53</span>
   </span>
 </div>
 <div class="busuanzi-count">

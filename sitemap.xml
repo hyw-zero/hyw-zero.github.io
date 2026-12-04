@@ -683,14 +683,14 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/AXI/</loc>
+    <loc>https://hyw-zero.github.io/tags/AHB/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/AHB/</loc>
+    <loc>https://hyw-zero.github.io/tags/AXI/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1593,20 +1593,6 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/queue/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hyw-zero.github.io/tags/FIFO/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
     <loc>https://hyw-zero.github.io/tags/randcase/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
@@ -1615,6 +1601,20 @@
   
   <url>
     <loc>https://hyw-zero.github.io/tags/%E6%95%B0%E7%BB%84%E9%9A%8F%E6%9C%BA%E5%8C%96/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/queue/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  
+  <url>
+    <loc>https://hyw-zero.github.io/tags/FIFO/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
@@ -1663,14 +1663,7 @@
   </url>
   
   <url>
-    <loc>https://hyw-zero.github.io/tags/%E8%B0%83%E5%BA%A6/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  
-  <url>
-    <loc>https://hyw-zero.github.io/tags/%E5%BB%B6%E6%97%B6/</loc>
+    <loc>https://hyw-zero.github.io/tags/%E4%BB%BF%E7%9C%9F/</loc>
     <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>

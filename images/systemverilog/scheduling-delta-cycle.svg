@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="460" viewBox="0 0 1040 460" role="img" aria-label="SystemVerilog delta cycle 迭代过程">
+  <defs>
+    <marker id="arrow2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="460" fill="#ffffff"/>
+  <text x="520" y="34" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#1f2937">delta cycle：同一时刻内的迭代</text>
+  <text x="520" y="58" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#6b7280">时间不前进，只重复 Active → Inactive → NBA，直到没有新事件</text>
+
+  <rect x="50" y="90" width="250" height="90" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="175" y="120" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">Active 区</text>
+  <text x="175" y="145" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#1e3a8a">阻塞赋值、RHS 求值</text>
+  <text x="175" y="165" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#1e3a8a">连续赋值、$display</text>
+
+  <rect x="380" y="90" width="200" height="90" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="480" y="120" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" fill="#b45309">Inactive 区</text>
+  <text x="480" y="150" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#78350f">#0 事件</text>
+
+  <rect x="660" y="90" width="300" height="90" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="810" y="120" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" fill="#15803d">NBA 区</text>
+  <text x="810" y="145" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#14532d">更新非阻塞赋值的左值</text>
+  <text x="810" y="165" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#14532d">可能唤醒新的 always 块</text>
+
+  <rect x="640" y="250" width="260" height="80" rx="10" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="770" y="282" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" fill="#334155">还有新事件？</text>
+  <text x="770" y="306" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#475569">敏感块被唤醒 / 新赋值</text>
+
+  <rect x="610" y="380" width="320" height="62" rx="10" fill="#fce7f3" stroke="#ec4899" stroke-width="1.5"/>
+  <text x="770" y="407" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="700" fill="#be185d">Observed → Reactive → Postponed</text>
+  <text x="770" y="428" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#831843">进入断言求值与时间槽收尾</text>
+
+  <line x1="300" y1="135" x2="376" y2="135" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="580" y1="135" x2="656" y2="135" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
+  <path d="M 810 180 L 810 215 L 770 215 L 770 246" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
+  <line x1="770" y1="330" x2="770" y2="376" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
+  <text x="785" y="357" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#475569">否</text>
+  <path d="M 640 290 L 175 290 L 175 184" fill="none" stroke="#475569" stroke-width="2" marker-end="url(#arrow2)"/>
+  <text x="200" y="278" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#475569">是：delta + 1，时间不变</text>
+</svg>

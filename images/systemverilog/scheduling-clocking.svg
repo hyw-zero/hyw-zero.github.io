@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="440" viewBox="0 0 1040 440" role="img" aria-label="clocking block 采样与驱动时序">
+  <defs>
+    <marker id="arrow4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="440" fill="#ffffff"/>
+  <text x="520" y="34" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#1f2937">clocking block：沿前采样，沿后驱动</text>
+  <text x="520" y="58" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#6b7280">TB 不再直接读写原始信号，采样与驱动时刻由 clocking block 统一安排</text>
+
+  <text x="70" y="102" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="700" fill="#334155">clk</text>
+  <path d="M 100 120 L 280 120 L 280 80 L 360 80 L 360 120 L 620 120 L 620 80 L 700 80 L 700 120 L 900 120"
+        fill="none" stroke="#0f172a" stroke-width="2.5"/>
+
+  <line x1="280" y1="70" x2="280" y2="340" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <line x1="620" y1="70" x2="620" y2="340" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="280" y="66" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748b">沿 1</text>
+  <text x="620" y="66" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="11" fill="#64748b">沿 2</text>
+
+  <rect x="70" y="170" width="180" height="66" rx="10" fill="#ede9fe" stroke="#8b5cf6" stroke-width="1.5"/>
+  <text x="160" y="196" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="700" fill="#5b21b6">preponed 采样</text>
+  <text x="160" y="218" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#4c1d95">input #1step</text>
+  <line x1="250" y1="203" x2="276" y2="203" stroke="#475569" stroke-width="2" marker-end="url(#arrow4)"/>
+
+  <rect x="300" y="170" width="190" height="66" rx="10" fill="#dcfce7" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="395" y="196" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="700" fill="#15803d">output #0 驱动</text>
+  <text x="395" y="218" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#14532d">沿后才生效</text>
+  <line x1="284" y1="203" x2="298" y2="203" stroke="#475569" stroke-width="2" marker-end="url(#arrow4)"/>
+
+  <rect x="650" y="170" width="210" height="66" rx="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="755" y="196" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="700" fill="#1d4ed8">DUT 在下一拍采样</text>
+  <text x="755" y="218" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#1e3a8a">看到稳定的新值</text>
+  <line x1="624" y1="203" x2="648" y2="203" stroke="#475569" stroke-width="2" marker-end="url(#arrow4)"/>
+
+  <line x1="70" y1="300" x2="960" y2="300" stroke="#475569" stroke-width="2" marker-end="url(#arrow4)"/>
+  <text x="970" y="305" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#475569">时间</text>
+  <line x1="280" y1="294" x2="280" y2="306" stroke="#475569" stroke-width="2"/>
+  <line x1="620" y1="294" x2="620" y2="306" stroke="#475569" stroke-width="2"/>
+  <text x="280" y="326" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#475569">沿前稳定值</text>
+  <text x="450" y="326" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#475569">沿后驱动</text>
+  <text x="755" y="326" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="12" fill="#475569">下一拍稳定采样</text>
+
+  <text x="520" y="390" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#475569">采样在沿前完成，驱动在沿后才生效，TB 不再与 RTL 抢 Active 区。</text>
+</svg>

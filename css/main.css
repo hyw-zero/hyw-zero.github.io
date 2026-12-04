@@ -1217,7 +1217,7 @@ pre code {
     vertical-align: middle;
   }
   .links-of-author a::before {
-    background: #733b96;
+    background: #c2f6ff;
     display: inline-block;
     margin-right: 3px;
     transform: translateY(-2px);
@@ -3357,6 +3357,17 @@ figure.highlight,
 figure.highlight pre,
 figure.highlight .gutter pre {
   font-family: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Liberation Mono', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Heiti SC', 'STHeiti', 'Source Han Sans SC', 'Noto Sans CJK SC', 'WenQuanYi Micro Hei', 'Droid Sans Fallback', 'Microsoft YaHei', monospace;
+}
+code,
+kbd,
+pre,
+samp,
+tt,
+figure.highlight,
+figure.highlight pre,
+figure.highlight .gutter pre {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "clig" 0, "calt" 0;
 }
 .post-body :not(pre) > code {
   margin: 0 2px;

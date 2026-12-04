@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="430" viewBox="0 0 1040 430" role="img" aria-label="同一时钟沿下 TB 与 DUT 的竞争">
+  <defs>
+    <marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="1040" height="430" fill="#ffffff"/>
+  <text x="520" y="34" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="20" font-weight="700" fill="#1f2937">同一个 posedge，两种执行顺序</text>
+  <text x="520" y="58" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#6b7280">TB 用阻塞赋值驱动，DUT 同时采样，结果取决于谁先执行</text>
+
+  <rect x="40" y="78" width="460" height="286" rx="14" fill="#fff1f2" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="270" y="108" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" fill="#be123c">顺序 A：TB 先执行</text>
+
+  <rect x="70" y="124" width="400" height="50" rx="8" fill="#ffffff" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="270" y="154" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#881337">① TB：din = 1（阻塞，Active 区）</text>
+  <line x1="270" y1="174" x2="270" y2="192" stroke="#64748b" stroke-width="2" marker-end="url(#arrow3)"/>
+
+  <rect x="70" y="194" width="400" height="50" rx="8" fill="#ffffff" stroke="#fda4af" stroke-width="1.5"/>
+  <text x="270" y="224" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#881337">② DUT：q &lt;= din，读到 1</text>
+  <line x1="270" y1="244" x2="270" y2="262" stroke="#64748b" stroke-width="2" marker-end="url(#arrow3)"/>
+
+  <rect x="70" y="264" width="400" height="50" rx="8" fill="#ffe4e6" stroke="#f43f5e" stroke-width="1.5"/>
+  <text x="270" y="294" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="700" fill="#9f1239">结果：q = 1</text>
+
+  <rect x="540" y="78" width="460" height="286" rx="14" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="770" y="108" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="15" font-weight="700" fill="#1d4ed8">顺序 B：DUT 先执行</text>
+
+  <rect x="570" y="124" width="400" height="50" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="770" y="154" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#1e3a8a">① DUT：q &lt;= din，读到 0</text>
+  <line x1="770" y1="174" x2="770" y2="192" stroke="#64748b" stroke-width="2" marker-end="url(#arrow3)"/>
+
+  <rect x="570" y="194" width="400" height="50" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="770" y="224" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#1e3a8a">② TB：din = 1（阻塞，Active 区）</text>
+  <line x1="770" y1="244" x2="770" y2="262" stroke="#64748b" stroke-width="2" marker-end="url(#arrow3)"/>
+
+  <rect x="570" y="264" width="400" height="50" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="770" y="294" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="14" font-weight="700" fill="#1e40af">结果：q = 0</text>
+
+  <text x="520" y="398" text-anchor="middle" font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="13" fill="#475569">两条 always 都在 Active 区，谁先执行没有保证；阻塞赋值让结果依赖顺序。</text>
+</svg>
