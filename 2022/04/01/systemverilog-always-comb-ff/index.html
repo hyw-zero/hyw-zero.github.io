@@ -321,7 +321,7 @@
 <ul>
 <li>敏感列表由工具自动推导，包含块内读取的信号，以及通过函数间接触发的信号。</li>
 <li>仿真时间 0 自动执行一次，保证输出在第一个时钟沿之前就是确定值。</li>
-<li>块内不能出现 <code>#</code>、<code>@</code>、<code>wait</code> 等时序控制，也不应出现 <code>fork...join</code>。</li>
+<li>块内不能出现 <code>#</code>、<code>@</code>、<code>wait</code> 等时序控制；并发结构（<code>fork...join</code>）也不符合组合逻辑意图，工具通常会直接报错。</li>
 <li>被赋值的变量只能由这一个过程块驱动，不能同时被 <code>assign</code> 或另一个 <code>always</code> 块驱动。</li>
 <li>赋值使用阻塞赋值 <code>=</code>，让语句按书写顺序立即生效。</li>
 <li>工具会检查块内是否可能推断出锁存器。</li>
@@ -519,7 +519,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:56</span>
+    <span title="站点阅读时长">15:57</span>
   </span>
 </div>
 <div class="busuanzi-count">

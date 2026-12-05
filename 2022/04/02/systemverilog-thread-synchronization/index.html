@@ -407,7 +407,7 @@
 <h3 id="3-3-用-event-传数据"><a href="#3-3-用-event-传数据" class="headerlink" title="3.3 用 event 传数据"></a>3.3 用 event 传数据</h3><p>event 不携带负载。需要传事务时用 mailbox；event 只适合表达“开始”“完成”“复位”等无数据事件。</p>
 <h3 id="3-4-semaphore-许可泄漏"><a href="#3-4-semaphore-许可泄漏" class="headerlink" title="3.4 semaphore 许可泄漏"></a>3.4 semaphore 许可泄漏</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">bus_lock<span class="variable">.get</span>();</span><br><span class="line"><span class="keyword">if</span> (error) <span class="keyword">return</span>;     <span class="comment">// 没有 put()</span></span><br><span class="line">bus_lock<span class="variable">.put</span>();</span><br></pre></td></tr></table></figure>
 
-<p>提前返回、异常分支、<code>disable</code> 都可能跳过 <code>put()</code>，导致许可永久减少。把 <code>get/put</code> 放在同一个 <code>try...finally</code> 式的收尾结构中，或确保每条返回路径都归还。</p>
+<p>提前返回、异常分支、<code>disable</code> 都可能跳过 <code>put()</code>，导致许可永久减少。SystemVerilog 没有 <code>try/finally</code>，应把 <code>get/put</code> 封装在同一个任务里，让所有返回路径都经过统一的收尾代码；需要“出错也要归还”时，用 <code>fork...join_any</code> 加 <code>disable fork</code> 兜底，并在收尾处 <code>put()</code>。</p>
 <h3 id="3-5-一次-get-超过总许可"><a href="#3-5-一次-get-超过总许可" class="headerlink" title="3.5 一次 get 超过总许可"></a>3.5 一次 get 超过总许可</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">semaphore s = <span class="keyword">new</span>(<span class="number">2</span>);</span><br><span class="line">s<span class="variable">.get</span>(<span class="number">3</span>);              <span class="comment">// 永远等不到</span></span><br></pre></td></tr></table></figure>
 
 <p><code>get(n)</code> 要求当前计数至少为 n，否则阻塞。初始计数和每次获取量要匹配。</p>
@@ -518,7 +518,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:56</span>
+    <span title="站点阅读时长">15:57</span>
   </span>
 </div>
 <div class="busuanzi-count">

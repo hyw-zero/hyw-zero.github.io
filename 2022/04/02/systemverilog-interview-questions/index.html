@@ -353,7 +353,7 @@
 </tr>
 </tbody></table>
 <p><code>integer</code> 是四值且有符号，常用于循环变量和仿真模型。</p>
-<h3 id="Q4：packed-与-unpacked-数组的区别？"><a href="#Q4：packed-与-unpacked-数组的区别？" class="headerlink" title="Q4：packed 与 unpacked 数组的区别？"></a>Q4：packed 与 unpacked 数组的区别？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] packed_arr [<span class="number">4</span>];   <span class="comment">// 4 个 8bit 元素，元素是 packed</span></span><br><span class="line"><span class="keyword">bit</span> unpacked_arr [<span class="number">4</span>];       <span class="comment">// 4 个 1bit 元素</span></span><br></pre></td></tr></table></figure>
+<h3 id="Q4：packed-与-unpacked-数组的区别？"><a href="#Q4：packed-与-unpacked-数组的区别？" class="headerlink" title="Q4：packed 与 unpacked 数组的区别？"></a>Q4：packed 与 unpacked 数组的区别？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] packed_arr;        <span class="comment">// 8 位 packed 向量，可整体赋值和位选</span></span><br><span class="line"><span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] unpacked_arr [<span class="number">4</span>];  <span class="comment">// 4 个 8 位元素的 unpacked 数组</span></span><br></pre></td></tr></table></figure>
 
 <p>packed 维度在变量名左侧，按位连续存储，可整体赋值和切片；unpacked 维度在右侧，元素独立。</p>
 <h3 id="Q5：四值类型中-X-和-Z-分别表示什么？"><a href="#Q5：四值类型中-X-和-Z-分别表示什么？" class="headerlink" title="Q5：四值类型中 X 和 Z 分别表示什么？"></a>Q5：四值类型中 X 和 Z 分别表示什么？</h3><ul>
@@ -622,15 +622,15 @@
 
           <div class="post-tags">
               <a href="/tags/SystemVerilog/" rel="tag"># SystemVerilog</a>
-              <a href="/tags/OOP/" rel="tag"># OOP</a>
               <a href="/tags/%E6%95%B0%E7%BB%84/" rel="tag"># 数组</a>
+              <a href="/tags/SVA/" rel="tag"># SVA</a>
+              <a href="/tags/OOP/" rel="tag"># OOP</a>
               <a href="/tags/%E6%95%B0%E6%8D%AE%E7%B1%BB%E5%9E%8B/" rel="tag"># 数据类型</a>
               <a href="/tags/%E7%BA%BF%E7%A8%8B/" rel="tag"># 线程</a>
               <a href="/tags/interface/" rel="tag"># interface</a>
               <a href="/tags/%E9%9D%A2%E8%AF%95/" rel="tag"># 面试</a>
               <a href="/tags/%E9%9A%8F%E6%9C%BA%E5%8C%96/" rel="tag"># 随机化</a>
               <a href="/tags/%E8%A6%86%E7%9B%96%E7%8E%87/" rel="tag"># 覆盖率</a>
-              <a href="/tags/SVA/" rel="tag"># SVA</a>
               <a href="/tags/testbench/" rel="tag"># testbench</a>
               <a href="/tags/%E7%BB%BC%E5%90%88/" rel="tag"># 综合</a>
           </div>
@@ -684,7 +684,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:56</span>
+    <span title="站点阅读时长">15:57</span>
   </span>
 </div>
 <div class="busuanzi-count">
