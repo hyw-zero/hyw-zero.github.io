@@ -299,14 +299,14 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.1k</span>
+      <span>3.3k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>11 分钟</span>
+      <span>12 分钟</span>
     </span>
 </div>
 
@@ -397,17 +397,17 @@
 <td>把权重平均分给区间内的每个值</td>
 </tr>
 </tbody></table>
-<p><code>dist</code> 不保证精确比例，权重是相对值，总和不必是 100。</p>
+<p><code>dist</code> 是硬约束的一部分：被选中的值只来自权重列表，并受其余约束共同限制；权重只影响相对概率，不表示“可以违反”。</p>
 <p>蕴含与 if-else：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_fast &#123;</span><br><span class="line">    (mode == FAST) -&gt; (len &lt;= <span class="number">4</span>);</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">constraint</span> c_mode &#123;</span><br><span class="line">    <span class="keyword">if</span> (mode == FAST) len &lt;= <span class="number">4</span>;</span><br><span class="line">    <span class="keyword">else</span>              len &gt;= <span class="number">8</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p><code>-&gt;</code> 是单向条件：前件为假时，后件不受任何约束。<code>if-else</code> 会约束两个分支。</p>
-<p><code>soft</code> 是“尽量满足”，与硬约束冲突时被丢弃：</p>
+<p><code>soft</code> 是“尽量满足”，与硬约束冲突时被丢弃。它对应“偏好”，不是可以违反的硬规则：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_default &#123;</span><br><span class="line">    <span class="keyword">soft</span> len == <span class="number">4</span>;</span><br><span class="line">    len <span class="keyword">inside</span> &#123;[<span class="number">1</span>:<span class="number">8</span>]&#125;;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">p<span class="variable">.randomize</span>() <span class="keyword">with</span> &#123; len == <span class="number">8</span>; &#125;;   <span class="comment">// soft len == 4 被丢弃</span></span><br></pre></td></tr></table></figure>
 
-<p><code>solve...before</code> 只影响求解顺序，不改变解空间：</p>
+<p><code>solve...before</code> 不改变解空间，也不保证第一个被选中的变量取到某个特定值；它调整求解顺序和最终解的概率分布，让指定变量先求解：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c_order &#123;</span><br><span class="line">    <span class="keyword">solve</span> mode <span class="keyword">before</span> len;</span><br><span class="line">    (mode == FAST) -&gt; (len &lt;= <span class="number">4</span>);</span><br><span class="line">    (mode == SLOW) -&gt; (len &gt;= <span class="number">8</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <table>
@@ -494,8 +494,9 @@
 </tbody></table>
 <p><code>randcase</code> 是过程语句，只能出现在 initial、always、task、function 中，不可综合。</p>
 <h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-AXI-风格事务"><a href="#2-1-AXI-风格事务" class="headerlink" title="2.1 AXI 风格事务"></a>2.1 AXI 风格事务</h3><p>把协议条款逐条翻译成约束：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> axi_txn;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>]  len;      <span class="comment">// AxLEN，实际拍数 = len + 1</span></span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">2</span>:<span class="number">0</span>]  size;     <span class="comment">// 每拍字节数 = 1 &lt;&lt; size</span></span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">1</span>:<span class="number">0</span>]  burst;    <span class="comment">// 0 FIXED, 1 INCR, 2 WRAP</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_burst &#123; burst <span class="keyword">inside</span> &#123;<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_len   &#123; len <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">15</span>]&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_size  &#123; size <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">3</span>]&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_align &#123; addr % (<span class="number">1</span> &lt;&lt; size) == <span class="number">0</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 一次突发不能跨 4 KB 边界</span></span><br><span class="line">    <span class="keyword">constraint</span> c_4k &#123;</span><br><span class="line">        (addr[<span class="number">11</span>:<span class="number">0</span>] + (len + <span class="number">1</span>) * (<span class="number">1</span> &lt;&lt; size)) &lt;= <span class="number">4096</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// WRAP 的拍数只能是 2、4、8、16</span></span><br><span class="line">    <span class="keyword">constraint</span> c_wrap_len &#123;</span><br><span class="line">        (burst == <span class="number">2</span>) -&gt; ((len + <span class="number">1</span>) <span class="keyword">inside</span> &#123;<span class="number">2</span>, <span class="number">4</span>, <span class="number">8</span>, <span class="number">16</span>&#125;);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// WRAP 的起始地址按整个传输大小对齐</span></span><br><span class="line">    <span class="keyword">constraint</span> c_wrap_align &#123;</span><br><span class="line">        (burst == <span class="number">2</span>) -&gt; (addr % ((len + <span class="number">1</span>) * (<span class="number">1</span> &lt;&lt; size)) == <span class="number">0</span>);</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> axi_txn;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">31</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>]  len;      <span class="comment">// AxLEN，实际拍数 = len + 1</span></span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">2</span>:<span class="number">0</span>]  size;     <span class="comment">// 每拍字节数 = 1 &lt;&lt; size</span></span><br><span class="line">    <span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">1</span>:<span class="number">0</span>]  burst;    <span class="comment">// 0 FIXED, 1 INCR, 2 WRAP</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">constraint</span> c_burst &#123; burst <span class="keyword">inside</span> &#123;<span class="number">0</span>, <span class="number">1</span>, <span class="number">2</span>&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_len   &#123; len <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">15</span>]&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_size  &#123; size <span class="keyword">inside</span> &#123;[<span class="number">0</span>:<span class="number">3</span>]&#125;; &#125;</span><br><span class="line">    <span class="keyword">constraint</span> c_align &#123; addr % (<span class="number">1</span> &lt;&lt; size) == <span class="number">0</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// FIXED 地址不递增，只检查单拍；INCR 按整个 burst 的字节数检查</span></span><br><span class="line">    <span class="keyword">constraint</span> c_4k &#123;</span><br><span class="line">        (burst == <span class="number">0</span>) -&gt; (addr[<span class="number">11</span>:<span class="number">0</span>] + (<span class="number">1</span> &lt;&lt; size) &lt;= <span class="number">4096</span>);</span><br><span class="line">        (burst == <span class="number">1</span>) -&gt; (addr[<span class="number">11</span>:<span class="number">0</span>] + (len + <span class="number">1</span>) * (<span class="number">1</span> &lt;&lt; size) &lt;= <span class="number">4096</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// WRAP 的拍数只能是 2、4、8、16</span></span><br><span class="line">    <span class="keyword">constraint</span> c_wrap_len &#123;</span><br><span class="line">        (burst == <span class="number">2</span>) -&gt; ((len + <span class="number">1</span>) <span class="keyword">inside</span> &#123;<span class="number">2</span>, <span class="number">4</span>, <span class="number">8</span>, <span class="number">16</span>&#125;);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// WRAP 的起始地址按传输宽度对齐，不是按整个 burst 大小对齐</span></span><br><span class="line">    <span class="keyword">constraint</span> c_wrap_align &#123;</span><br><span class="line">        (burst == <span class="number">2</span>) -&gt; (addr % (<span class="number">1</span> &lt;&lt; size) == <span class="number">0</span>);</span><br><span class="line">    &#125;</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
 
+<p>WRAP 的起始地址只要求按传输宽度 <code>1 &lt;&lt; size</code> 对齐；它回绕的块边界由“拍数 × 每拍字节数”决定。这个总大小最大 128 字节且整除 4 KB，所以按块对齐后不会跨 4 KB 边界，不需要再套用 INCR 的总字节检查。</p>
 <table>
 <thead>
 <tr>
@@ -521,7 +522,7 @@
 </tr>
 <tr>
 <td><code>c_4k</code></td>
-<td>突发不跨 4 KB 边界</td>
+<td>FIXED 只查单拍；INCR 按总字节不跨 4 KB；WRAP 由按块对齐保证</td>
 </tr>
 <tr>
 <td><code>c_wrap_len</code></td>
@@ -529,7 +530,7 @@
 </tr>
 <tr>
 <td><code>c_wrap_align</code></td>
-<td>WRAP 起始地址按总传输大小对齐</td>
+<td>WRAP 起始地址按传输宽度对齐</td>
 </tr>
 </tbody></table>
 <p>这些约束是“协议合法”的子集，不是全部。写完后先跑一次 <code>randomize()</code> 确认可满足，再逐步加入更细的规则。</p>
@@ -564,7 +565,7 @@
 <p>动态数组长度没有约束时，元素约束可能无意义或让求解器先随意定长度。先约束 <code>payload.size()</code>。</p>
 <h3 id="3-7-对大数组使用-unique"><a href="#3-7-对大数组使用-unique" class="headerlink" title="3.7 对大数组使用 unique"></a>3.7 对大数组使用 <code>unique</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">rand</span> <span class="keyword">bit</span> [<span class="number">7</span>:<span class="number">0</span>] data[<span class="number">256</span>];</span><br><span class="line"><span class="keyword">constraint</span> c &#123; <span class="keyword">unique</span> &#123;data&#125;; &#125;</span><br></pre></td></tr></table></figure>
 
-<p>256 个 8 位值互不相同已经接近无解，求解代价极高。缩小数组或扩大元素位宽。</p>
+<p>256 个 8 位值互不相同有解，因为恰好存在 256 个可能的 8 位值；但这是唯一的一组解，求解代价极高。缩小数组或扩大元素位宽。</p>
 <h3 id="3-8-在-post-randomize-中改随机值"><a href="#3-8-在-post-randomize-中改随机值" class="headerlink" title="3.8 在 post_randomize() 中改随机值"></a>3.8 在 <code>post_randomize()</code> 中改随机值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="keyword">void</span> post_randomize();</span><br><span class="line">    addr = <span class="number">32&#x27;h1000</span>;   <span class="comment">// 不会重新求解</span></span><br><span class="line"><span class="keyword">endfunction</span></span><br></pre></td></tr></table></figure>
 
 <p>修改后可能破坏其他约束，且不会重新求解。需要参与求解的字段放到约束里。</p>
@@ -686,13 +687,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

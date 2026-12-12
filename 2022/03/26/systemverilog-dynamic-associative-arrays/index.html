@@ -334,7 +334,7 @@
 <p><code>foreach</code> 自动使用数组当前范围，适合长度会变化的数组。手写 <code>for</code> 时要保证上界来自 <code>size()</code>，不要写死。</p>
 <h3 id="1-4-关联数组的声明与访问"><a href="#1-4-关联数组的声明与访问" class="headerlink" title="1.4 关联数组的声明与访问"></a>1.4 关联数组的声明与访问</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] mem [<span class="keyword">longint</span> <span class="keyword">unsigned</span>];   <span class="comment">// 以 64 位地址索引</span></span><br><span class="line"><span class="keyword">int</span>         score [<span class="keyword">string</span>];           <span class="comment">// 以字符串索引</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    mem[<span class="number">64&#x27;h1000</span>] = <span class="number">8&#x27;h5A</span>;</span><br><span class="line">    score[<span class="string">&quot;cpu0&quot;</span>] = <span class="number">100</span>;</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p>关联数组只保存实际写入的键，适合稀疏地址空间。读取不存在的键会返回元素类型的默认值，不会自动创建条目：</p>
+<p>关联数组只保存实际写入的键，适合稀疏地址空间。读取不存在的键不会自动创建条目，但会返回元素类型的默认值：<code>logic</code> 是 X，<code>bit</code> 才是 0：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (!mem<span class="variable">.exists</span>(<span class="number">64&#x27;h2000</span>))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;addr not written&quot;</span>);</span><br></pre></td></tr></table></figure>
 
 <h3 id="1-5-exists、delete-与遍历"><a href="#1-5-exists、delete-与遍历" class="headerlink" title="1.5 exists、delete 与遍历"></a>1.5 exists、delete 与遍历</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (mem<span class="variable">.exists</span>(addr))</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;mem[%0h] = %0h&quot;</span>, addr, mem[addr]);</span><br><span class="line"></span><br><span class="line">mem<span class="variable">.delete</span>(addr);     <span class="comment">// 删除一个键</span></span><br><span class="line">mem<span class="variable">.delete</span>();         <span class="comment">// 清空全部</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">longint</span> <span class="keyword">unsigned</span> key;</span><br><span class="line"><span class="keyword">if</span> (mem<span class="variable">.first</span>(key)) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">do</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;%0h = %0h&quot;</span>, key, mem[key]);</span><br><span class="line">    <span class="keyword">end</span> <span class="keyword">while</span> (mem<span class="variable">.next</span>(key));</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
@@ -394,15 +394,15 @@
 <p>需要保留旧内容时用 <code>new[5](a)</code>，它会复制前 <code>min(5, a.size())</code> 个元素。</p>
 <h3 id="3-3-扩容时源和目标相同"><a href="#3-3-扩容时源和目标相同" class="headerlink" title="3.3 扩容时源和目标相同"></a>3.3 扩容时源和目标相同</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">a = <span class="keyword">new</span>[<span class="number">8</span>](a);</span><br></pre></td></tr></table></figure>
 
-<p>某些工具允许这种写法，但语义容易让人担心“先分配还是先复制”。更清晰的写法是先复制到临时数组：</p>
+<p>标准允许这种写法：先按新长度分配，再复制原数组的前 <code>min(8, 旧长度)</code> 个元素。若觉得“先分配还是先复制”不够直观，也可以先复制到临时数组：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> tmp[] = a;</span><br><span class="line">a = <span class="keyword">new</span>[<span class="number">8</span>](tmp);</span><br></pre></td></tr></table></figure>
 
 <h3 id="3-4-把动态数组赋值当成引用共享"><a href="#3-4-把动态数组赋值当成引用共享" class="headerlink" title="3.4 把动态数组赋值当成引用共享"></a>3.4 把动态数组赋值当成引用共享</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[] = &#x27;&#123;<span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>&#125;;</span><br><span class="line"><span class="keyword">int</span> b[] = a;</span><br><span class="line">b[<span class="number">0</span>] = <span class="number">9</span>;</span><br><span class="line"><span class="built_in">$display</span>(<span class="string">&quot;%0d&quot;</span>, a[<span class="number">0</span>]);   <span class="comment">// 1，不是 9</span></span><br></pre></td></tr></table></figure>
 
 <p>动态数组赋值复制内容。若元素是类句柄，复制的是句柄，对象仍然共享；需要独立对象时逐个 <code>copy()</code>。</p>
-<h3 id="3-5-关联数组读取不存在的键"><a href="#3-5-关联数组读取不存在的键" class="headerlink" title="3.5 关联数组读取不存在的键"></a>3.5 关联数组读取不存在的键</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (mem[addr] == <span class="number">8&#x27;h00</span>)   <span class="comment">// 键不存在时返回默认值 0</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+<h3 id="3-5-关联数组读取不存在的键"><a href="#3-5-关联数组读取不存在的键" class="headerlink" title="3.5 关联数组读取不存在的键"></a>3.5 关联数组读取不存在的键</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (mem[addr] == <span class="number">8&#x27;h00</span>)   <span class="comment">// 键不存在时返回元素类型默认值</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
 
-<p>读取不存在的键不会创建条目，但会返回默认值，容易把“未写入”误判为“写入了 0”。需要区分时先 <code>exists(addr)</code>。</p>
+<p>读取不存在的键不会创建条目，但会返回元素类型的默认值：<code>logic</code> 是 X，<code>bit</code> 才是 0。上例的 <code>mem</code> 是 <code>logic [7:0]</code>，未写入时读到 <code>8&#39;hxx</code>，条件不成立，容易把“未写入”误判为“写入了 0”。需要区分时先 <code>exists(addr)</code>。</p>
 <h3 id="3-6-依赖关联数组的遍历顺序"><a href="#3-6-依赖关联数组的遍历顺序" class="headerlink" title="3.6 依赖关联数组的遍历顺序"></a>3.6 依赖关联数组的遍历顺序</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">foreach</span> (mem[addr])</span><br><span class="line">    compare_in_order(addr);</span><br></pre></td></tr></table></figure>
 
 <p>关联数组的遍历顺序不稳定，换工具或换版本可能变化。需要顺序时显式排序键，或维护键队列。</p>
@@ -509,13 +509,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

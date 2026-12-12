@@ -290,14 +290,14 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>2k</span>
+      <span>2.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>7 分钟</span>
+      <span>8 分钟</span>
     </span>
 </div>
 
@@ -321,7 +321,7 @@
 <li><code>slice_size</code>：可选，指定每次搬运的块大小，可以写简单类型（<code>byte</code>、<code>shortint</code>、<code>int</code>、<code>longint</code>）或常量表达式（<code>8</code>、<code>16</code>、<code>32</code>）。</li>
 <li>花括号内可以是一个表达式，也可以是多个表达式组成的拼接。</li>
 </ul>
-<p>流操作符必须出现在赋值号右边，或作为另一个流操作符的源。它不是算术移位，<code>&gt;&gt;</code> 在这里不表示“右移补零”。</p>
+<p>流操作符可以出现在赋值号右边做打包，也可以出现在左边做解包，还可以作为另一个流操作符的源。它不是算术移位，<code>&gt;&gt;</code> 在这里不表示“右移补零”。</p>
 <p>一个容易忽略的规则：<strong><code>&gt;&gt;</code> 会忽略 <code>slice_size</code>，不做任何分块重排</strong>；只有 <code>&lt;&lt;</code> 才按块大小从低位向高位重排。因此 <code>{&gt;&gt;byte{a}}</code> 与 <code>{&gt;&gt;{a}}</code> 完全等价。</p>
 <h3 id="1-2-方向与分块"><a href="#1-2-方向与分块" class="headerlink" title="1.2 方向与分块"></a>1.2 方向与分块</h3><p>以 32 位数 <code>a = 32&#39;h1234_5678</code> 为例：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] a = <span class="number">32&#x27;h1234_5678</span>;</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  b[<span class="number">4</span>];</span><br><span class="line"></span><br><span class="line">b = &#123;&gt;&gt;&#123;a&#125;&#125;;        <span class="comment">// b[0]=12, b[1]=34, b[2]=56, b[3]=78</span></span><br><span class="line">b = &#123;&lt;&lt;<span class="keyword">byte</span>&#123;a&#125;&#125;;    <span class="comment">// b[0]=78, b[1]=56, b[2]=34, b[3]=12</span></span><br></pre></td></tr></table></figure>
@@ -342,9 +342,9 @@
 </ul>
 <p>当目标是数组或队列时，流会按目标元素宽度切分。<code>&gt;&gt;</code> 忽略 <code>slice_size</code>，按元素宽度顺序填充；<code>&lt;&lt;</code> 才按 <code>slice_size</code> 分块并从低位向高位重排。需要字节序反转时必须用 <code>&lt;&lt;</code> 并显式写块大小，不能靠 <code>&gt;&gt;</code> 加块大小。</p>
 <h3 id="1-4-打包与解包是互逆操作"><a href="#1-4-打包与解包是互逆操作" class="headerlink" title="1.4 打包与解包是互逆操作"></a>1.4 打包与解包是互逆操作</h3><p>同一组数据，只要方向和块大小一致，打包与解包可以还原：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] src = <span class="number">32&#x27;hA1B2_C3D4</span>;</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  bytes[<span class="number">4</span>];</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] dst;</span><br><span class="line"></span><br><span class="line">bytes = &#123;&gt;&gt;&#123;src&#125;&#125;;       <span class="comment">// 打包</span></span><br><span class="line">dst   = &#123;&gt;&gt;&#123;bytes&#125;&#125;;     <span class="comment">// 解包，dst == src</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] src = <span class="number">32&#x27;hA1B2_C3D4</span>;</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  bytes[<span class="number">4</span>];</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] dst;</span><br><span class="line"></span><br><span class="line">&#123;&gt;&gt;&#123;bytes&#125;&#125; = src;        <span class="comment">// 解包：宽向量拆到数组元素</span></span><br><span class="line">dst         = &#123;&gt;&gt;&#123;bytes&#125;&#125;; <span class="comment">// 打包：数组收回宽向量，dst == src</span></span><br></pre></td></tr></table></figure>
 
-<p>注意解包时的方向要和打包时匹配。用 <code>{&gt;&gt;{...}}</code> 打包、再用 <code>{&lt;&lt;byte{...}}</code> 解包，得到的是字节序反转后的结果。</p>
+<p>写在赋值左侧的流操作符执行 unpack，把右侧的宽向量分配到数组元素；写在右侧的流操作符执行 pack，把聚合数据收进宽向量。注意解包时的方向要和打包时匹配。用 <code>{&gt;&gt;{...}}</code> 打包、再用 <code>{&lt;&lt;byte{...}}</code> 解包，得到的是字节序反转后的结果。</p>
 <h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-整数与字节数组互转"><a href="#2-1-整数与字节数组互转" class="headerlink" title="2.1 整数与字节数组互转"></a>2.1 整数与字节数组互转</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> stream_demo;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word = <span class="number">32&#x27;h1234_5678</span>;</span><br><span class="line">        <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  bytes[<span class="number">4</span>];</span><br><span class="line">        <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] restored;</span><br><span class="line"></span><br><span class="line">        bytes = &#123;&gt;&gt;&#123;word&#125;&#125;;</span><br><span class="line">        <span class="keyword">foreach</span> (bytes[i])</span><br><span class="line">            <span class="built_in">$display</span>(<span class="string">&quot;bytes[%0d] = %02h&quot;</span>, i, bytes[i]);</span><br><span class="line"></span><br><span class="line">        restored = &#123;&gt;&gt;&#123;bytes&#125;&#125;;</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;restored = %08h&quot;</span>, restored);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
 <p>输出：</p>
@@ -371,14 +371,14 @@
 <p>需要“大端转小端”时，先确定是按字节反转还是按位反转，再选块大小。</p>
 <h3 id="3-2-总位宽不匹配"><a href="#3-2-总位宽不匹配" class="headerlink" title="3.2 总位宽不匹配"></a>3.2 总位宽不匹配</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">15</span>:<span class="number">0</span>] half;</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  bytes[<span class="number">4</span>];</span><br><span class="line"></span><br><span class="line">bytes = &#123;&gt;&gt;&#123;half&#125;&#125;;   <span class="comment">// 源只有 16 位，目标有 32 位</span></span><br></pre></td></tr></table></figure>
 
-<p>源和目标的总位宽不一致时，标准的行为是确定的：目标比源宽时用 0 补齐到目标宽度，目标比源窄时直接报错，而不是静默截断。不同工具在补零的具体位置上可能有差异，工程上仍应先对齐两边宽度，不要依赖补齐。</p>
+<p>源和目标的总位宽不一致时，标准的行为是确定的：目标比源宽时，流左对齐、缺的位在右侧补 0；目标比源窄时直接报错，而不是静默截断。标准语义只有这一种，不要依赖个别工具在补齐位置上的不同实现；工程上仍应先对齐两边宽度。</p>
 <h3 id="3-3-packed-struct-的-padding"><a href="#3-3-packed-struct-的-padding" class="headerlink" title="3.3 packed struct 的 padding"></a>3.3 packed struct 的 padding</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] a;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>] b;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">2</span>:<span class="number">0</span>] c;    <span class="comment">// 总宽度 11 位</span></span><br><span class="line">&#125; s_t;</span><br><span class="line"></span><br><span class="line">s_t s;</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] bytes[$];</span><br><span class="line"></span><br><span class="line">bytes = &#123;&gt;&gt;&#123;s&#125;&#125;;      <span class="comment">// 11 位装入 8 位元素，必然产生补位</span></span><br></pre></td></tr></table></figure>
 
-<p>流本身不做 padding，也不做截断：最后一块如果不足一个块大小，就保持剩余位数。但赋给固定宽度的元素时，该元素缺少的高位补 0。因此 11 位装入 8 位元素会得到 2 个元素，第二个元素只有低 3 位来自流。协议字段应尽量按字节对齐，或在打包前显式补齐到 8 的倍数。</p>
+<p>流本身不按元素宽度补齐，但目标或目标元素比流宽时，流左对齐、右侧补 0。因此 11 位装入 8 位元素会得到 2 个元素：第一个元素是流的前 8 位，第二个元素的高 3 位是流的剩余 3 位，低 5 位为 0。协议字段应尽量按字节对齐，或在打包前显式补齐到 8 的倍数。</p>
 <h3 id="3-4-目标数组太小"><a href="#3-4-目标数组太小" class="headerlink" title="3.4 目标数组太小"></a>3.4 目标数组太小</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] bytes[<span class="number">2</span>];</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word = <span class="number">32&#x27;h1234_5678</span>;</span><br><span class="line"></span><br><span class="line">bytes = &#123;&gt;&gt;&#123;word&#125;&#125;;   <span class="comment">// 目标只能容纳 16 位</span></span><br></pre></td></tr></table></figure>
 
 <p>目标容量不足时，标准规定报错，而不是悄悄截断。不要用流操作符做隐式截断，先分配足够空间。</p>
-<h3 id="3-5-解包方向与打包方向不一致"><a href="#3-5-解包方向与打包方向不一致" class="headerlink" title="3.5 解包方向与打包方向不一致"></a>3.5 解包方向与打包方向不一致</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">bytes = &#123;&gt;&gt;&#123;word&#125;&#125;;</span><br><span class="line">word  = &#123;&lt;&lt;<span class="keyword">byte</span>&#123;bytes&#125;&#125;;   <span class="comment">// 得到的是字节反转后的值</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-5-解包方向与打包方向不一致"><a href="#3-5-解包方向与打包方向不一致" class="headerlink" title="3.5 解包方向与打包方向不一致"></a>3.5 解包方向与打包方向不一致</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] src = <span class="number">32&#x27;h1234_5678</span>;</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  bytes[<span class="number">4</span>];</span><br><span class="line"><span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word;</span><br><span class="line"></span><br><span class="line">&#123;&gt;&gt;&#123;bytes&#125;&#125; = src;          <span class="comment">// 解包</span></span><br><span class="line">word = &#123;&lt;&lt;<span class="keyword">byte</span>&#123;bytes&#125;&#125;;     <span class="comment">// 反方向打包，得到字节反转后的值</span></span><br></pre></td></tr></table></figure>
 
 <p>打包和解包必须使用匹配的方向和块大小。调试时先打印中间字节数组，比直接看最终 32 位数更容易定位。</p>
 <h3 id="3-6-对动态数组使用前未分配"><a href="#3-6-对动态数组使用前未分配" class="headerlink" title="3.6 对动态数组使用前未分配"></a>3.6 对动态数组使用前未分配</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] bytes[];</span><br><span class="line">bytes = &#123;&gt;&gt;&#123;<span class="number">32&#x27;h1234_5678</span>&#125;&#125;;   <span class="comment">// 目标动态数组会自动分配</span></span><br></pre></td></tr></table></figure>
@@ -395,7 +395,7 @@
 <ol>
 <li><strong>方向</strong>：<code>&gt;&gt;</code> 从高位到低位，<code>&lt;&lt;</code> 从低位到高位。</li>
 <li><strong>块大小</strong>：不写是逐位，写 <code>byte</code>、<code>int</code> 等是按块搬运。</li>
-<li><strong>目标宽度</strong>：源和目标总位宽要匹配，数组元素宽度要能整除。</li>
+<li><strong>目标宽度</strong>：目标比流宽时左对齐、右侧补 0；固定大小的目标比流窄时报错。元素宽度不必整除，最后一块不足时同样在右侧补 0。</li>
 </ol>
 <p>先画清楚“源字节顺序、目标字节顺序、每块多少位”，再写表达式。流操作符的调试成本主要来自方向与块大小的组合，而不是语法本身。</p>
 
@@ -478,13 +478,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

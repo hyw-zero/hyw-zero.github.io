@@ -299,14 +299,14 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>4.8k</span>
+      <span>4.9k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>17 分钟</span>
+      <span>18 分钟</span>
     </span>
 </div>
 
@@ -322,8 +322,8 @@
 <span id="more"></span>
 
 <h2 id="1-数据类型"><a href="#1-数据类型" class="headerlink" title="1. 数据类型"></a>1. 数据类型</h2><p>数据类型是面试的第一道门槛。下面这些问题几乎每场验证岗都会遇到，答法强调“区别 + 使用场景”。</p>
-<h3 id="Q1：logic-和-bit-的区别？"><a href="#Q1：logic-和-bit-的区别？" class="headerlink" title="Q1：logic 和 bit 的区别？"></a>Q1：logic 和 bit 的区别？</h3><p><code>logic</code> 是四值（0&#x2F;1&#x2F;X&#x2F;Z），<code>bit</code> 是二值（0&#x2F;1）。<code>logic</code> 可替代大多数 <code>reg</code>&#x2F;<code>wire</code>，但只能有一个驱动源；多驱动场景仍需 <code>wire</code>。</p>
-<h3 id="Q2：logic-能替代-wire-吗？"><a href="#Q2：logic-能替代-wire-吗？" class="headerlink" title="Q2：logic 能替代 wire 吗？"></a>Q2：logic 能替代 wire 吗？</h3><p>单驱动时可以；多驱动（如总线、三态）必须用 <code>wire</code>，因为 <code>logic</code> 不允许多驱动。</p>
+<h3 id="Q1：logic-和-bit-的区别？"><a href="#Q1：logic-和-bit-的区别？" class="headerlink" title="Q1：logic 和 bit 的区别？"></a>Q1：logic 和 bit 的区别？</h3><p><code>logic</code> 是四值（0&#x2F;1&#x2F;X&#x2F;Z），<code>bit</code> 是二值（0&#x2F;1）。<code>logic</code> 可替代大多数 <code>reg</code>&#x2F;<code>wire</code>，但变量整体只能有一个驱动源；不同进程可以分别驱动互不重叠的独立位或数组元素。多驱动场景仍需 <code>wire</code>。</p>
+<h3 id="Q2：logic-能替代-wire-吗？"><a href="#Q2：logic-能替代-wire-吗？" class="headerlink" title="Q2：logic 能替代 wire 吗？"></a>Q2：logic 能替代 wire 吗？</h3><p>单驱动时可以；多驱动（如总线、三态）必须用 <code>wire</code>。严格说，<code>logic</code> 禁止的是同一变量被重叠地多驱动；互不重叠的独立位或元素可以由不同进程分别驱动，但整体多驱动仍要用 <code>wire</code>。</p>
 <h3 id="Q3：int、integer、bit-31-0-的区别？"><a href="#Q3：int、integer、bit-31-0-的区别？" class="headerlink" title="Q3：int、integer、bit [31:0] 的区别？"></a>Q3：int、integer、bit [31:0] 的区别？</h3><table>
 <thead>
 <tr>
@@ -458,7 +458,7 @@
 <li>用 <code>with</code> 临时加约束复现。</li>
 </ol>
 <h3 id="Q4：soft-约束与硬约束的优先级？"><a href="#Q4：soft-约束与硬约束的优先级？" class="headerlink" title="Q4：soft 约束与硬约束的优先级？"></a>Q4：soft 约束与硬约束的优先级？</h3><p>硬约束优先。冲突时 soft 被丢弃，randomize 仍可成功。</p>
-<h3 id="Q5：solve-before-的作用？"><a href="#Q5：solve-before-的作用？" class="headerlink" title="Q5：solve before 的作用？"></a>Q5：solve before 的作用？</h3><p>提示求解器先确定某些变量，减少搜索空间，不改变解的合法性。</p>
+<h3 id="Q5：solve-before-的作用？"><a href="#Q5：solve-before-的作用？" class="headerlink" title="Q5：solve before 的作用？"></a>Q5：solve before 的作用？</h3><p>提示求解器先确定某些变量，改变求解顺序和最终解的概率分布，不改变合法解集合，也不保证该变量取到某个特定值。</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">constraint</span> c &#123; <span class="keyword">solve</span> mode <span class="keyword">before</span> addr; &#125;</span><br></pre></td></tr></table></figure>
 
 <h3 id="Q6：pre-randomize-与-post-randomize-的调用时机？"><a href="#Q6：pre-randomize-与-post-randomize-的调用时机？" class="headerlink" title="Q6：pre_randomize 与 post_randomize 的调用时机？"></a>Q6：pre_randomize 与 post_randomize 的调用时机？</h3><p><code>pre_randomize</code> 在求解前调用，可动态开关约束；<code>post_randomize</code> 在成功后调用，randomize 失败时不执行。</p>
@@ -584,7 +584,7 @@
 <h3 id="Q8：case-与-casez-casex-的区别？"><a href="#Q8：case-与-casez-casex-的区别？" class="headerlink" title="Q8：case 与 casez&#x2F;casex 的区别？"></a>Q8：case 与 casez&#x2F;casex 的区别？</h3><p><code>case</code> 精确匹配；<code>casez</code> 把 z 当通配；<code>casex</code> 把 x&#x2F;z 都当通配。<code>casex</code> 容易掩盖 X，谨慎使用。</p>
 <h3 id="Q9：unique-priority-的作用？"><a href="#Q9：unique-priority-的作用？" class="headerlink" title="Q9：unique&#x2F;priority 的作用？"></a>Q9：unique&#x2F;priority 的作用？</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">case</span> (state) ... <span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
 
-<p>告诉工具分支应互斥&#x2F;完整，违反时仿真报错，帮助发现 case 漏洞。</p>
+<p>告诉工具分支应互斥&#x2F;完整。违反时产生运行时违规报告，通常是警告并继续执行第一个匹配分支；工具可配置为致命错误，但这不是默认语义。<code>unique0</code> 只检查“至多一个匹配”，不报告一个都不匹配。</p>
 <h3 id="Q10：-display-与-write-的区别？"><a href="#Q10：-display-与-write-的区别？" class="headerlink" title="Q10：$display 与 $write 的区别？"></a>Q10：$display 与 $write 的区别？</h3><p><code>$display</code> 自动换行，<code>$write</code> 不换行；格式化语法相同。</p>
 <h3 id="Q11：如何检查未初始化信号？"><a href="#Q11：如何检查未初始化信号？" class="headerlink" title="Q11：如何检查未初始化信号？"></a>Q11：如何检查未初始化信号？</h3><p>四值类型中 X 可暴露未初始化；二值类型无法表达，需靠断言或 lint。</p>
 <h3 id="答题要点-9"><a href="#答题要点-9" class="headerlink" title="答题要点"></a>答题要点</h3><p>综合与陷阱题考“工程直觉”。记住三条：时序用非阻塞、组合防 latch、TB 用时钟块。</p>
@@ -678,13 +678,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

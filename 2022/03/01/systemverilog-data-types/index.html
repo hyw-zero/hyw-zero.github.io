@@ -295,14 +295,14 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>2.8k</span>
+      <span>3k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>10 分钟</span>
+      <span>11 分钟</span>
     </span>
 </div>
 
@@ -437,15 +437,15 @@
 </tr>
 <tr>
 <td><code>integer</code></td>
-<td>至少 32</td>
+<td>32</td>
 <td>有</td>
 <td>四态</td>
 <td>Verilog 遗留代码</td>
 </tr>
 <tr>
 <td><code>time</code></td>
-<td>至少 64</td>
-<td>通常无</td>
+<td>64</td>
+<td>无</td>
 <td>四态</td>
 <td>仿真时间</td>
 </tr>
@@ -467,7 +467,7 @@
 <p>要获得真正的“不同类型”，需要使用 <code>enum</code>、<code>struct</code>、<code>union</code> 或 <code>class</code>：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;IDLE, RUN, DONE&#125; state_t;</span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">struct</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] addr;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] data;</span><br><span class="line">&#125; item_t;</span><br></pre></td></tr></table></figure>
 
-<p><code>state_t</code> 和 <code>item_t</code> 不是随便一个 <code>logic</code> 向量就能隐式赋值的，编译器会做类型检查。</p>
+<p><code>state_t</code> 是 enum，不能拿任意 <code>logic</code> 向量隐式赋值，需要显式转换；<code>item_t</code> 是 packed struct，本质上是位向量，可以与同宽或不同宽的整型向量隐式互赋，按截断或补零规则处理。编译器都会做类型检查，但两者的严格程度不同。</p>
 <h3 id="1-6-typedef-与-package"><a href="#1-6-typedef-与-package" class="headerlink" title="1.6 typedef 与 package"></a>1.6 typedef 与 package</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> types_pkg;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] addr_t;</span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">63</span>:<span class="number">0</span>] data_t;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;</span><br><span class="line">        IDLE, READ, WRITE</span><br><span class="line">    &#125; state_t;</span><br><span class="line"><span class="keyword">endpackage</span></span><br></pre></td></tr></table></figure>
 
 <p>跨文件共享类型时放 package，端口写全限定名：</p>
@@ -528,9 +528,9 @@
 <h3 id="2-5-符号性与扩展"><a href="#2-5-符号性与扩展" class="headerlink" title="2.5 符号性与扩展"></a>2.5 符号性与扩展</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> sign_demo;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">byte</span>        a = <span class="number">8&#x27;hFF</span>;   <span class="comment">// -1</span></span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>] b = <span class="number">8&#x27;hFF</span>;   <span class="comment">// 255</span></span><br><span class="line">    <span class="keyword">int</span>         c;</span><br><span class="line">    <span class="keyword">int</span>         d;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        c = a;               <span class="comment">// -1</span></span><br><span class="line">        d = b;               <span class="comment">// 255</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;a=%0d b=%0d c=%0d d=%0d&quot;</span>, a, b, c, d);</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;signed(b)=%0d&quot;</span>, <span class="built_in">$signed</span>(b));</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;unsigned(a)=%0d&quot;</span>, <span class="built_in">$unsigned</span>(a));</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
 <p><code>byte</code> 的符号性会影响扩展和比较。协议字节流建议用 <code>logic [7:0]</code>，避免 <code>0xFF</code> 被当成 <code>-1</code>。</p>
-<h3 id="2-6-二态与四态的差异"><a href="#2-6-二态与四态的差异" class="headerlink" title="2.6 二态与四态的差异"></a>2.6 二态与四态的差异</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> state_demo;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">logic</span> l;</span><br><span class="line">    <span class="keyword">bit</span>   b;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        l = <span class="number">1&#x27;bx</span>;</span><br><span class="line">        b = l;               <span class="comment">// X 转成二态，通常变成 0</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;l=%b b=%b&quot;</span>, l, b);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
+<h3 id="2-6-二态与四态的差异"><a href="#2-6-二态与四态的差异" class="headerlink" title="2.6 二态与四态的差异"></a>2.6 二态与四态的差异</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> state_demo;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">logic</span> l;</span><br><span class="line">    <span class="keyword">bit</span>   b;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        l = <span class="number">1&#x27;bx</span>;</span><br><span class="line">        b = l;               <span class="comment">// X 转成二态，固定变成 0</span></span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;l=%b b=%b&quot;</span>, l, b);</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
-<p>四态转二态会丢失 X&#x2F;Z 信息。RTL 中大量使用 <code>bit</code> 会把未初始化问题掩盖成 0，调试时很难发现。</p>
+<p>四态转二态会把 X&#x2F;Z 一律变成 0，信息彻底丢失。RTL 中大量使用 <code>bit</code> 会把未初始化问题掩盖成 0，调试时很难发现。</p>
 <h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-把-logic-当万能-wire"><a href="#3-1-把-logic-当万能-wire" class="headerlink" title="3.1 把 logic 当万能 wire"></a>3.1 把 logic 当万能 wire</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">logic</span> y;</span><br><span class="line"><span class="keyword">assign</span> y = a;</span><br><span class="line"><span class="keyword">assign</span> y = b;      <span class="comment">// 多驱动</span></span><br></pre></td></tr></table></figure>
 
 <p><code>logic</code> 是变量，只允许一个驱动源。多驱动、三态总线要用 <code>wire</code>&#x2F;<code>tri</code>，并明确分辨率。</p>
@@ -550,13 +550,13 @@
 <h3 id="3-7-int-溢出"><a href="#3-7-int-溢出" class="headerlink" title="3.7 int 溢出"></a>3.7 int 溢出</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> x = <span class="number">32&#x27;h7FFF_FFFF</span>;</span><br><span class="line">x = x + <span class="number">1</span>;          <span class="comment">// 回绕为负数</span></span><br></pre></td></tr></table></figure>
 
 <p><code>int</code> 是 32 位有符号，溢出会静默回绕。需要更大范围时用 <code>longint</code>，并在算法上检查边界。</p>
-<h3 id="3-8-byte-的符号性"><a href="#3-8-byte-的符号性" class="headerlink" title="3.8 byte 的符号性"></a>3.8 byte 的符号性</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">byte</span> data = <span class="number">8&#x27;hFF</span>;</span><br><span class="line"><span class="keyword">if</span> (data == <span class="number">255</span>)    <span class="comment">// 可能不成立，data 是 -1</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
+<h3 id="3-8-byte-的符号性"><a href="#3-8-byte-的符号性" class="headerlink" title="3.8 byte 的符号性"></a>3.8 byte 的符号性</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">byte</span> data = <span class="number">8&#x27;hFF</span>;</span><br><span class="line"><span class="keyword">if</span> (data == <span class="number">255</span>)    <span class="comment">// 恒不成立：data 是 -1，比较时符号扩展成 0xFFFF_FFFF</span></span><br><span class="line">    ...</span><br></pre></td></tr></table></figure>
 
-<p><code>byte</code> 是有符号的。协议字节流用 <code>logic [7:0]</code>，或比较时显式转换。</p>
+<p><code>byte</code> 是有符号的，<code>8&#39;hFF</code> 赋给 <code>byte</code> 后是 -1。与整数字面量 <code>255</code> 比较时，<code>data</code> 先符号扩展为 32 位 <code>0xFFFF_FFFF</code>，结果恒为假。协议字节流用 <code>logic [7:0]</code>，或比较时显式转换。</p>
 <h3 id="3-9-integer-与-int-混用"><a href="#3-9-integer-与-int-混用" class="headerlink" title="3.9 integer 与 int 混用"></a>3.9 integer 与 int 混用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">integer</span> i;          <span class="comment">// 四态，初值 X</span></span><br><span class="line"><span class="keyword">int</span>     j;          <span class="comment">// 二态，初值 0</span></span><br></pre></td></tr></table></figure>
 
 <p><code>integer</code> 是四态，做循环变量时未初始化会是 X；<code>int</code> 是二态，初值 0。新代码优先用 <code>int</code> 做循环变量，RTL 端口用 <code>logic</code>。</p>
-<h3 id="3-10-time-的位宽和符号"><a href="#3-10-time-的位宽和符号" class="headerlink" title="3.10 time 的位宽和符号"></a>3.10 time 的位宽和符号</h3><p><code>time</code> 的宽度和符号性依赖工具实现。需要精确算术时，用 <code>longint unsigned</code> 保存时间戳，避免溢出或符号问题。</p>
+<h3 id="3-10-time-的位宽和符号"><a href="#3-10-time-的位宽和符号" class="headerlink" title="3.10 time 的位宽和符号"></a>3.10 time 的位宽和符号</h3><p><code>time</code> 是 64 位无符号四态整数，宽度和符号性由标准定义，不是工具相关。真正受限的是可表示的时间范围和精度，取决于 timescale。跨工具传递时间戳时，用 <code>longint unsigned</code> 表达意图更明确。</p>
 <h3 id="3-11-把-typedef-当成强类型"><a href="#3-11-把-typedef-当成强类型" class="headerlink" title="3.11 把 typedef 当成强类型"></a>3.11 把 typedef 当成强类型</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] word_t;</span><br><span class="line"><span class="keyword">typedef</span> <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] addr_t;</span><br><span class="line"></span><br><span class="line">word_t w;</span><br><span class="line">addr_t a;</span><br><span class="line">a = w;              <span class="comment">// 合法，不是错误</span></span><br></pre></td></tr></table></figure>
 
 <p><code>typedef</code> 是别名，不会阻止同底层类型的赋值。要获得类型隔离，用 <code>enum</code>、<code>struct</code>、<code>class</code> 等真正不同的类型。</p>
@@ -574,7 +574,7 @@
 <p>实数转整数是截断，不是四舍五入。<code>real</code> 通常不可综合，RTL 中不要用它做数据通路。</p>
 <h3 id="3-16-enum-位宽不足"><a href="#3-16-enum-位宽不足" class="headerlink" title="3.16 enum 位宽不足"></a>3.16 enum 位宽不足</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;A, B, C, D, E&#125; state_t;   <span class="comment">// E 放不下</span></span><br></pre></td></tr></table></figure>
 
-<p>枚举底层位宽必须能容纳所有成员。成员数量超过 <code>2^N</code> 时，工具会报错或产生不可预测的编码。</p>
+<p>枚举底层位宽必须能容纳所有成员。成员数量超过 <code>2^N</code> 时是编译错误，工具必须报错，不存在“产生不可预测编码”这种合法结果；应加宽基类型或减少成员。</p>
 <h3 id="3-17-用-case-比较含-X-的四态值"><a href="#3-17-用-case-比较含-X-的四态值" class="headerlink" title="3.17 用 case 比较含 X 的四态值"></a>3.17 用 case 比较含 X 的四态值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">case</span> (state)</span><br><span class="line">    <span class="number">2&#x27;b00</span>: ...</span><br><span class="line">    <span class="keyword">default</span>: ...</span><br><span class="line"><span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
 
 <p>普通 <code>case</code> 使用四态精确匹配，<code>state</code> 含 X 时可能落到 <code>default</code>。需要处理 X 时用 <code>casez</code>&#x2F;<code>casex</code> 要非常谨慎，优先在检查器里显式报告 X。</p>
@@ -670,13 +670,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

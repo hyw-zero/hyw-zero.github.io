@@ -291,7 +291,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.6k</span>
+      <span>1.7k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -321,7 +321,7 @@
 <li>不写赋值时，从 0 开始按声明顺序递增。</li>
 <li>只给第一个成员赋值时，后续继续递增。</li>
 <li>显式赋值适合与协议编码、旧版 RTL 保持一致。</li>
-<li>基类型建议显式写 <code>logic [n:0]</code>，便于综合与波形查看。</li>
+<li>基类型建议显式写 <code>logic [N-1:0]</code>，便于综合与波形查看。</li>
 </ul>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">2</span>:<span class="number">0</span>] &#123;</span><br><span class="line">    S0 = <span class="number">3&#x27;b001</span>,</span><br><span class="line">    S1 = <span class="number">3&#x27;b010</span>,</span><br><span class="line">    S2 = <span class="number">3&#x27;b100</span></span><br><span class="line">&#125; onehot_t;</span><br></pre></td></tr></table></figure>
 
@@ -384,10 +384,10 @@
 <p><code>next()</code> 和 <code>prev()</code> 在两端循环，因此遍历要用 <code>do...while</code> 判断是否回到起点。若成员编码不连续，遍历仍按声明顺序进行。</p>
 <h3 id="1-4-enum-与-case"><a href="#1-4-enum-与-case" class="headerlink" title="1.4 enum 与 case"></a>1.4 enum 与 case</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_comb</span> <span class="keyword">begin</span></span><br><span class="line">    next_state = state;</span><br><span class="line">    <span class="keyword">case</span> (state)</span><br><span class="line">        IDLE:  <span class="keyword">if</span> (start) next_state = READ;</span><br><span class="line">        READ:  next_state = WRITE;</span><br><span class="line">        WRITE: next_state = DONE;</span><br><span class="line">        DONE:  next_state = IDLE;</span><br><span class="line">        <span class="keyword">default</span>: next_state = IDLE;</span><br><span class="line">    <span class="keyword">endcase</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p>配 <code>unique case</code> 可以让工具检查分支是否互斥、是否覆盖全部成员：</p>
+<p>配 <code>unique case</code> 可以在运行时检查是否有多个分支同时匹配，以及当前值是否一个分支都不匹配；它不会在编译期枚举所有成员做覆盖检查：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">case</span> (state)</span><br><span class="line">    IDLE:  ...</span><br><span class="line">    READ:  ...</span><br><span class="line">    WRITE: ...</span><br><span class="line">    DONE:  ...</span><br><span class="line"><span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
 
-<p>某个成员漏写时，仿真会报错，而不是静默保持原状态。</p>
+<p>如果仿真中真的出现漏写成员的值，<code>unique case</code> 会报“无分支匹配”；该成员从未出现时不会报错。完整性要靠 <code>default</code>、断言或覆盖率来保证。</p>
 <h3 id="1-5-编码策略"><a href="#1-5-编码策略" class="headerlink" title="1.5 编码策略"></a>1.5 编码策略</h3><table>
 <thead>
 <tr>
@@ -436,7 +436,7 @@
 <p>端口类型必须在使用前可见。把 typedef 放在模块前，或放进 package 统一共享。</p>
 <h3 id="3-2-对枚举做算术运算"><a href="#3-2-对枚举做算术运算" class="headerlink" title="3.2 对枚举做算术运算"></a>3.2 对枚举做算术运算</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">next_state = state + <span class="number">1</span>;      <span class="comment">// 不是合法的状态转移表达</span></span><br></pre></td></tr></table></figure>
 
-<p>枚举的算术运算会得到整数，绕过类型检查。状态推进用 <code>next()</code> 或显式赋值。</p>
+<p>枚举的算术运算本身合法，结果按整数处理；把结果赋回枚举变量时不做隐式转换，才违反类型检查。RTL 的状态推进要用显式次态逻辑；<code>next()</code>&#x2F;<code>prev()</code> 只用于 TB 遍历和调试，不应写进可综合代码。</p>
 <h3 id="3-3-复位值不在成员集合内"><a href="#3-3-复位值不在成员集合内" class="headerlink" title="3.3 复位值不在成员集合内"></a>3.3 复位值不在成员集合内</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (!rst_n) state &lt;= <span class="number">2&#x27;b11</span>;   <span class="comment">// 绕过类型检查</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p>复位必须赋某个成员。绕过类型检查的复位值可能让 <code>unique case</code> 直接报错。</p>
@@ -448,17 +448,17 @@
 <p><code>name()</code>、<code>num()</code> 只用于仿真与调试。RTL 需要输出编码时，用 <code>int&#39;(state)</code> 或直接连线。</p>
 <h3 id="3-6-枚举位宽不足"><a href="#3-6-枚举位宽不足" class="headerlink" title="3.6 枚举位宽不足"></a>3.6 枚举位宽不足</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;A, B, C, D, E&#125; state_t;   <span class="comment">// E 放不下</span></span><br></pre></td></tr></table></figure>
 
-<p>枚举底层位宽必须能容纳所有成员。成员数量超过 <code>2^N</code> 时，工具会报错或产生不可预测的编码。</p>
+<p>枚举底层位宽必须能容纳所有成员。成员数量超过 <code>2^N</code> 时是编译错误，工具必须报错，不存在“产生不可预测编码”这种合法结果；应加宽基类型或减少成员。</p>
 <h3 id="3-7-枚举成员重名或编码重复"><a href="#3-7-枚举成员重名或编码重复" class="headerlink" title="3.7 枚举成员重名或编码重复"></a>3.7 枚举成员重名或编码重复</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> <span class="keyword">logic</span> [<span class="number">1</span>:<span class="number">0</span>] &#123;IDLE = <span class="number">2&#x27;b00</span>, RUN = <span class="number">2&#x27;b00</span>&#125; state_t;</span><br></pre></td></tr></table></figure>
 
-<p>同一作用域内成员名必须唯一；两个成员编码相同会让 <code>unique case</code> 无法区分，遍历也会重复。显式编码时要逐项核对。</p>
+<p>同一作用域内成员名必须唯一，同一枚举内的编码也必须唯一；<code>IDLE = 2&#39;b00, RUN = 2&#39;b00</code> 是编译错误，不会进入仿真。显式编码时要逐项核对。</p>
 <h3 id="3-8-在-case-中漏写成员"><a href="#3-8-在-case-中漏写成员" class="headerlink" title="3.8 在 case 中漏写成员"></a>3.8 在 <code>case</code> 中漏写成员</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">unique</span> <span class="keyword">case</span> (state)</span><br><span class="line">    IDLE:  next = READ;</span><br><span class="line">    READ:  next = WRITE;</span><br><span class="line">    <span class="comment">// WRITE、DONE 漏写</span></span><br><span class="line"><span class="keyword">endcase</span></span><br></pre></td></tr></table></figure>
 
 <p><code>unique case</code> 会在仿真时报“无分支匹配”。新增成员时同步补齐分支，或加 <code>default</code> 兜底并单独检查。</p>
 <h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>enum 带来三件事：</p>
 <ol>
 <li><strong>可读的名字</strong>：波形和日志直接显示成员名。</li>
-<li><strong>编译期的类型检查</strong>：非法赋值和算术运算会被拦住。</li>
+<li><strong>编译期的类型检查</strong>：非法赋值会被拦住；算术运算合法，但结果会退化成整数，赋回 enum 需要显式转换。</li>
 <li><strong>运行期的遍历与打印</strong>：<code>first/last/next/prev/num/name</code> 覆盖常见需求。</li>
 </ol>
 <p>把状态集合、编码方式和复位值一起定义清楚，状态机才既好调试又不容易写错。需要输出编码时用显式转换，不要用 <code>name()</code> 进 RTL。</p>
@@ -543,13 +543,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

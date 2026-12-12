@@ -296,7 +296,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>2.4k</span>
+      <span>2.5k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -333,7 +333,7 @@
 <li>索引变量隐式声明，作用域仅限循环体。</li>
 <li>遍历范围来自数组声明，不需要手写上界。</li>
 <li>多维数组用 <code>foreach (grid[i,j])</code>，索引顺序与声明顺序一致。</li>
-<li>可以固定某一维，只遍历其他维：<code>foreach (matrix[2,j])</code>。</li>
+<li>可以固定某一维，只遍历其他维：<code>foreach (matrix[,j])</code>，循环体内访问 <code>matrix[2][j]</code>。<code>foreach</code> 的索引位只能写变量名或留空，不能直接写常数 <code>2</code>。</li>
 </ul>
 <p><code>foreach</code> 适合定长数组和动态数组。关联数组也能遍历，但顺序不稳定。</p>
 <h3 id="1-3-while-与-do-while"><a href="#1-3-while-与-do-while" class="headerlink" title="1.3 while 与 do-while"></a>1.3 while 与 do-while</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (!done) <span class="keyword">begin</span></span><br><span class="line">    @(<span class="keyword">posedge</span> clk);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
@@ -435,7 +435,7 @@
 <p><code>len</code> 在进入 <code>repeat</code> 时求值一次。循环体里再修改 <code>len</code> 不会改变次数。</p>
 <h3 id="2-7-forever：时钟生成"><a href="#2-7-forever：时钟生成" class="headerlink" title="2.7 forever：时钟生成"></a>2.7 forever：时钟生成</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> tb_top;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">logic</span> clk;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">        clk = <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">forever</span> #<span class="number">5</span> clk = ~clk;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
-<p>周期为 10 个时间单位，占空比 50%。时钟初值必须显式赋值，否则第一个半周期可能是 X。</p>
+<p>周期为 10 个时间单位，占空比 50%。时钟初值必须显式赋值；<code>logic clk</code> 未初始化时是 X，<code>~clk</code> 始终是 X，不只是第一个半周期。</p>
 <h3 id="2-8-break-continue：带重试的发送"><a href="#2-8-break-continue：带重试的发送" class="headerlink" title="2.8 break&#x2F;continue：带重试的发送"></a>2.8 break&#x2F;continue：带重试的发送</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">repeat</span> (<span class="number">3</span>) <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">if</span> (send_packet())</span><br><span class="line">            <span class="keyword">break</span>;          <span class="comment">// 成功即停止重试</span></span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">            <span class="keyword">continue</span>;       <span class="comment">// 失败则进入下一轮</span></span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p><code>repeat (3)</code> 天然限制重试次数，<code>break</code> 表达“成功即停”。比手写计数器更简洁。</p>
@@ -447,22 +447,22 @@
 <p>RTL 循环描述的是空间展开，不是时间顺序。需要时序行为时，用时钟和寄存器，而不是在循环里加延时。</p>
 <h3 id="3-3-在循环体中修改循环变量"><a href="#3-3-在循环体中修改循环变量" class="headerlink" title="3.3 在循环体中修改循环变量"></a>3.3 在循环体中修改循环变量</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    i += <span class="number">2</span>;                   <span class="comment">// 展开和仿真语义都容易混乱</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p>RTL 中修改循环变量会破坏展开规则；TB 中也会让循环次数难以预测。需要跳过元素时用 <code>continue</code>。</p>
+<p>RTL 中修改循环变量会破坏展开规则；TB 中也会让循环次数难以预测。TB 需要跳过元素时用 <code>continue</code>；RTL 不支持 <code>continue</code>，应在循环体内用 <code>if</code> 条件包住要执行的语句。</p>
 <h3 id="3-4-while-没有推进时间"><a href="#3-4-while-没有推进时间" class="headerlink" title="3.4 while 没有推进时间"></a>3.4 while 没有推进时间</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (!done) <span class="keyword">begin</span></span><br><span class="line">    <span class="comment">// 没有任何 @ 或 #</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p>条件不变、时间不推进，仿真会停在同一个时间步，形成零延时死循环。等待类循环必须包含事件控制或延时。</p>
 <h3 id="3-5-while-条件依赖-X"><a href="#3-5-while-条件依赖-X" class="headerlink" title="3.5 while 条件依赖 X"></a>3.5 while 条件依赖 X</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (ready !== <span class="number">1&#x27;b1</span>) <span class="keyword">begin</span></span><br><span class="line">    @(<span class="keyword">posedge</span> clk);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p>用 <code>!==</code>&#x2F;<code>===</code> 明确处理 X&#x2F;Z；普通 <code>!ready</code> 在 <code>ready</code> 为 X 时可能按假处理，导致循环提前退出或行为与预期不符。</p>
-<h3 id="3-6-repeat-次数为-0-或负数"><a href="#3-6-repeat-次数为-0-或负数" class="headerlink" title="3.6 repeat 次数为 0 或负数"></a>3.6 repeat 次数为 0 或负数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">repeat</span> (<span class="number">0</span>) drive();       <span class="comment">// 一次也不执行</span></span><br><span class="line"><span class="keyword">repeat</span> (-<span class="number">1</span>) drive();      <span class="comment">// 不要依赖工具行为</span></span><br></pre></td></tr></table></figure>
+<p>用 <code>!==</code>&#x2F;<code>===</code> 明确处理 X&#x2F;Z；普通 <code>!ready</code> 在 <code>ready</code> 为 X 时结果为 X，条件判断按假处理，会导致循环提前退出或行为与预期不符。</p>
+<h3 id="3-6-repeat-次数为-0-或负数"><a href="#3-6-repeat-次数为-0-或负数" class="headerlink" title="3.6 repeat 次数为 0 或负数"></a>3.6 repeat 次数为 0 或负数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">repeat</span> (<span class="number">0</span>) drive();       <span class="comment">// 一次也不执行</span></span><br><span class="line"><span class="keyword">repeat</span> (-<span class="number">1</span>) drive();      <span class="comment">// 1800-2023 按 0 次处理</span></span><br></pre></td></tr></table></figure>
 
-<p>次数为 0 是合法的“空循环”；负数没有实际意义，使用前先检查。</p>
+<p>次数为 0 是合法的“空循环”。1800-2023 规定负次数按 0 次处理，但旧工具行为不保证，使用前仍应检查并避免负数。</p>
 <h3 id="3-7-以为-repeat-会重新求值次数"><a href="#3-7-以为-repeat-会重新求值次数" class="headerlink" title="3.7 以为 repeat 会重新求值次数"></a>3.7 以为 repeat 会重新求值次数</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> n = <span class="number">3</span>;</span><br><span class="line"><span class="keyword">repeat</span> (n) <span class="keyword">begin</span></span><br><span class="line">    n++;                  <span class="comment">// 不会让循环变长</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p><code>repeat</code> 在进入时只读一次 <code>n</code>。需要动态次数时用 <code>while</code> 或 <code>for</code>。</p>
 <h3 id="3-8-break-只跳出最近一层"><a href="#3-8-break-只跳出最近一层" class="headerlink" title="3.8 break 只跳出最近一层"></a>3.8 break 只跳出最近一层</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++)</span><br><span class="line">    <span class="keyword">for</span> (<span class="keyword">int</span> j = <span class="number">0</span>; j &lt; <span class="number">4</span>; j++)</span><br><span class="line">        <span class="keyword">if</span> (error) <span class="keyword">break</span>;   <span class="comment">// 只跳出 j 循环</span></span><br></pre></td></tr></table></figure>
 
-<p>要跳出多层，用命名块加 <code>disable</code>，或把内层循环封装成任务并用 <code>return</code>。</p>
+<p>要跳出多层，用命名块加 <code>disable</code>，或把整个嵌套循环封装成任务并用 <code>return</code>；只封装内层循环时，<code>return</code> 只会退出该任务，外层循环仍会继续。</p>
 <h3 id="3-9-continue-跳过了时钟推进"><a href="#3-9-continue-跳过了时钟推进" class="headerlink" title="3.9 continue 跳过了时钟推进"></a>3.9 continue 跳过了时钟推进</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> (<span class="keyword">int</span> i = <span class="number">0</span>; i &lt; <span class="number">4</span>; i++) <span class="keyword">begin</span></span><br><span class="line">    <span class="keyword">if</span> (skip(i)) <span class="keyword">continue</span>;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk);       <span class="comment">// 被跳过的迭代不推进时间</span></span><br><span class="line">    drive(i);</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p><code>continue</code> 会跳过循环体剩余部分。如果时钟推进在 <code>continue</code> 之后，某些迭代可能在同一时间步连续执行，导致激励挤在一起。</p>
@@ -574,13 +574,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

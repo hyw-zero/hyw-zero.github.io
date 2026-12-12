@@ -327,12 +327,12 @@
 <tbody><tr>
 <td><code>push_back(x)</code></td>
 <td>队尾插入</td>
-<td>有界队列满时丢弃队首</td>
+<td>有界队列满时丢弃新元素，队列不变</td>
 </tr>
 <tr>
 <td><code>push_front(x)</code></td>
 <td>队首插入</td>
-<td>有界队列满时丢弃队尾</td>
+<td>有界队列满时丢弃原队尾</td>
 </tr>
 <tr>
 <td><code>pop_back()</code></td>
@@ -352,7 +352,7 @@
 <tr>
 <td><code>delete(i)</code></td>
 <td>删除索引 i</td>
-<td>越界非法</td>
+<td>越界无效果，可能告警</td>
 </tr>
 <tr>
 <td><code>delete()</code></td>
@@ -370,8 +370,8 @@
 <p><code>insert(i, x)</code> 插在索引 i <strong>之前</strong>，<code>i == size()</code> 才是追加。</p>
 <h3 id="1-3-有界队列"><a href="#1-3-有界队列" class="headerlink" title="1.3 有界队列"></a>1.3 有界队列</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$:<span class="number">3</span>];        <span class="comment">// 最多 4 个元素</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    q<span class="variable">.push_back</span>(<span class="number">1</span>);</span><br><span class="line">    q<span class="variable">.push_back</span>(<span class="number">2</span>);</span><br><span class="line">    q<span class="variable">.push_back</span>(<span class="number">3</span>);</span><br><span class="line">    q<span class="variable">.push_back</span>(<span class="number">4</span>);</span><br><span class="line">    q<span class="variable">.push_back</span>(<span class="number">5</span>);   <span class="comment">// 队列已满</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
-<p>有界队列的容量是“最大索引 + 1”。写满后继续 <code>push_back</code>，标准规定丢弃另一端的元素，但不同工具在边界上的告警行为可能不同。工程上显式检查 <code>size()</code>，不要依赖溢出行为。</p>
-<h3 id="1-4-队列也支持数组方法"><a href="#1-4-队列也支持数组方法" class="headerlink" title="1.4 队列也支持数组方法"></a>1.4 队列也支持数组方法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$] = &#x27;&#123;<span class="number">5</span>, <span class="number">3</span>, <span class="number">9</span>, <span class="number">1</span>&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    q<span class="variable">.sort</span>();                       <span class="comment">// &#123;1,3,5,9&#125;</span></span><br><span class="line">    q<span class="variable">.reverse</span>();                    <span class="comment">// &#123;9,5,3,1&#125;</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;max=%0d&quot;</span>, q<span class="variable">.max</span>());   <span class="comment">// 9</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;sum=%0d&quot;</span>, q<span class="variable">.sum</span>());   <span class="comment">// 18</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">int</span> evens[$];</span><br><span class="line">    evens = q<span class="variable">.find</span> <span class="keyword">with</span> (item % <span class="number">2</span> == <span class="number">0</span>);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;evens=%0d&quot;</span>, evens<span class="variable">.size</span>());</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<p>有界队列的容量是“最大索引 + 1”。写满后继续 <code>push_back</code>，标准规定新元素被丢弃、队列保持不变；<code>push_front</code> 满时则丢弃原队尾。不同工具在边界上的告警行为可能不同，工程上仍应显式检查 <code>size()</code>，不要依赖溢出行为。</p>
+<h3 id="1-4-队列也支持数组方法"><a href="#1-4-队列也支持数组方法" class="headerlink" title="1.4 队列也支持数组方法"></a>1.4 队列也支持数组方法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$] = &#x27;&#123;<span class="number">5</span>, <span class="number">3</span>, <span class="number">9</span>, <span class="number">1</span>&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    q<span class="variable">.sort</span>();                       <span class="comment">// &#123;1,3,5,9&#125;</span></span><br><span class="line">    q<span class="variable">.reverse</span>();                    <span class="comment">// &#123;9,5,3,1&#125;</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;max=%0d&quot;</span>, q<span class="variable">.max</span>()[<span class="number">0</span>]);   <span class="comment">// 9</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;sum=%0d&quot;</span>, q<span class="variable">.sum</span>());   <span class="comment">// 18</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">int</span> evens[$];</span><br><span class="line">    evens = q<span class="variable">.find</span> <span class="keyword">with</span> (item % <span class="number">2</span> == <span class="number">0</span>);</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;evens=%0d&quot;</span>, evens<span class="variable">.size</span>());</span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <p><code>find</code> 返回新队列，不修改原队列；<code>sort/reverse/shuffle</code> 原地修改。</p>
 <h3 id="1-5-队列与动态数组、关联数组的分工"><a href="#1-5-队列与动态数组、关联数组的分工" class="headerlink" title="1.5 队列与动态数组、关联数组的分工"></a>1.5 队列与动态数组、关联数组的分工</h3><table>
@@ -424,15 +424,15 @@
 <h3 id="3-4-把队列当关联数组用"><a href="#3-4-把队列当关联数组用" class="headerlink" title="3.4 把队列当关联数组用"></a>3.4 把队列当关联数组用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$];</span><br><span class="line">q[<span class="number">100</span>] = <span class="number">1</span>;          <span class="comment">// 索引必须连续</span></span><br></pre></td></tr></table></figure>
 
 <p>队列索引必须从 0 开始连续。稀疏索引用关联数组。</p>
-<h3 id="3-5-依赖有界队列的溢出行为"><a href="#3-5-依赖有界队列的溢出行为" class="headerlink" title="3.5 依赖有界队列的溢出行为"></a>3.5 依赖有界队列的溢出行为</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$:<span class="number">1</span>];</span><br><span class="line">q<span class="variable">.push_back</span>(<span class="number">1</span>);</span><br><span class="line">q<span class="variable">.push_back</span>(<span class="number">2</span>);</span><br><span class="line">q<span class="variable">.push_back</span>(<span class="number">3</span>);      <span class="comment">// 标准规定丢弃另一端，工具告警不同</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-5-依赖有界队列的溢出行为"><a href="#3-5-依赖有界队列的溢出行为" class="headerlink" title="3.5 依赖有界队列的溢出行为"></a>3.5 依赖有界队列的溢出行为</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$:<span class="number">1</span>];</span><br><span class="line">q<span class="variable">.push_back</span>(<span class="number">1</span>);</span><br><span class="line">q<span class="variable">.push_back</span>(<span class="number">2</span>);</span><br><span class="line">q<span class="variable">.push_back</span>(<span class="number">3</span>);      <span class="comment">// 满时丢弃新元素，队列仍为 &#123;1,2&#125;</span></span><br></pre></td></tr></table></figure>
 
 <p>显式检查容量更可靠。需要背压时，用 <code>push</code> 前判断 <code>size() &gt;= DEPTH</code>，或改用有界 mailbox。</p>
 <h3 id="3-6-队列赋值是内容拷贝"><a href="#3-6-队列赋值是内容拷贝" class="headerlink" title="3.6 队列赋值是内容拷贝"></a>3.6 队列赋值是内容拷贝</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> a[$] = &#x27;&#123;<span class="number">1</span>, <span class="number">2</span>&#125;;</span><br><span class="line"><span class="keyword">int</span> b[$] = a;</span><br><span class="line">b[<span class="number">0</span>] = <span class="number">9</span>;</span><br><span class="line"><span class="built_in">$display</span>(<span class="string">&quot;%0d&quot;</span>, a[<span class="number">0</span>]);   <span class="comment">// 1</span></span><br></pre></td></tr></table></figure>
 
 <p>队列赋值复制内容。元素是类句柄时，复制的是句柄，对象仍共享。</p>
-<h3 id="3-7-对空队列调用-min-max"><a href="#3-7-对空队列调用-min-max" class="headerlink" title="3.7 对空队列调用 min/max"></a>3.7 对空队列调用 <code>min/max</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$];</span><br><span class="line"><span class="keyword">int</span> m = q<span class="variable">.max</span>();     <span class="comment">// 空队列结果不应依赖</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-7-对空队列调用-min-max"><a href="#3-7-对空队列调用-min-max" class="headerlink" title="3.7 对空队列调用 min/max"></a>3.7 对空队列调用 <code>min/max</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> q[$];</span><br><span class="line"><span class="keyword">int</span> m = q<span class="variable">.size</span>() ? q<span class="variable">.max</span>()[<span class="number">0</span>] : <span class="number">0</span>;   <span class="comment">// 空队列先判空</span></span><br></pre></td></tr></table></figure>
 
-<p>调用前判断 <code>size() == 0</code>。<code>sum</code> 返回 0、<code>product</code> 返回 1 是定义好的，<code>min/max</code> 不是。</p>
+<p><code>sum</code> 返回 0、<code>product</code> 返回 1 是定义好的；空队列的 <code>min/max</code> 返回空队列，直接取 <code>[0]</code> 会越界。</p>
 <h3 id="3-8-在-RTL-中使用队列"><a href="#3-8-在-RTL-中使用队列" class="headerlink" title="3.8 在 RTL 中使用队列"></a>3.8 在 RTL 中使用队列</h3><p>队列不可综合。RTL 需要可变长度缓冲时，用固定最大深度加有效长度指针，或使用 FIFO 接口。</p>
 <h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>队列的核心方法是“两端增删 + 容量判断”：</p>
 <ol>
@@ -522,13 +522,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

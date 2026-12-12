@@ -357,8 +357,8 @@
 </tr>
 <tr>
 <td>随机化</td>
-<td>支持 rand 与 constraint</td>
-<td>不能声明 rand，但可作为 rand 成员整体随机</td>
+<td>支持 rand&#x2F;constraint、randomize()</td>
+<td>unpacked struct 的成员可声明 rand&#x2F;randc，可用 <code>std::randomize()</code> 加内联约束整体随机；constraint 块只能写在 class 中</td>
 </tr>
 <tr>
 <td>综合</td>
@@ -601,7 +601,7 @@
 <h3 id="2-4-参数化-FIFO"><a href="#2-4-参数化-FIFO" class="headerlink" title="2.4 参数化 FIFO"></a>2.4 参数化 FIFO</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> fifo <span class="variable">#(type T = int, int DEPTH = 8)</span>;</span><br><span class="line">    <span class="keyword">local</span> T q[$];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">bit</span> push(T t);</span><br><span class="line">        <span class="keyword">if</span> (q<span class="variable">.size</span>() &gt;= DEPTH) <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">        q<span class="variable">.push_back</span>(t);</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">bit</span> pop(<span class="keyword">output</span> T t);</span><br><span class="line">        <span class="keyword">if</span> (q<span class="variable">.size</span>() == <span class="number">0</span>) <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">        t = q<span class="variable">.pop_front</span>();</span><br><span class="line">        <span class="keyword">return</span> <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line">fifo <span class="variable">#(transaction, 16) txn_fifo = new()</span>;</span><br></pre></td></tr></table></figure>
 
 <p>同一套代码适配不同元素类型和深度。</p>
-<h3 id="2-5-工厂创建"><a href="#2-5-工厂创建" class="headerlink" title="2.5 工厂创建"></a>2.5 工厂创建</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> base_txn;</span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">function</span> base_txn create(<span class="keyword">string</span> kind);</span><br><span class="line">        base_txn t;</span><br><span class="line">        <span class="keyword">case</span> (kind)</span><br><span class="line">            <span class="string">&quot;err&quot;</span>:  t = <span class="keyword">new</span> err_txn();</span><br><span class="line">            <span class="keyword">default</span>: t = <span class="keyword">new</span> base_txn();</span><br><span class="line">        <span class="keyword">endcase</span></span><br><span class="line">        <span class="keyword">return</span> t;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+<h3 id="2-5-工厂创建"><a href="#2-5-工厂创建" class="headerlink" title="2.5 工厂创建"></a>2.5 工厂创建</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">class</span> err_txn;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> base_txn;</span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">function</span> base_txn create(<span class="keyword">string</span> kind);</span><br><span class="line">        base_txn t;</span><br><span class="line">        <span class="keyword">case</span> (kind)</span><br><span class="line">            <span class="string">&quot;err&quot;</span>:  t = <span class="keyword">new</span> err_txn();</span><br><span class="line">            <span class="keyword">default</span>: t = <span class="keyword">new</span> base_txn();</span><br><span class="line">        <span class="keyword">endcase</span></span><br><span class="line">        <span class="keyword">return</span> t;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
 
 <p>运行时决定创建哪种对象时，用工厂方法而不是在构造函数里做类型分支。</p>
 <h2 id="3-异常情况"><a href="#3-异常情况" class="headerlink" title="3. 异常情况"></a>3. 异常情况</h2><h3 id="3-1-把句柄赋值当对象拷贝"><a href="#3-1-把句柄赋值当对象拷贝" class="headerlink" title="3.1 把句柄赋值当对象拷贝"></a>3.1 把句柄赋值当对象拷贝</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">packet b = a;</span><br><span class="line">b<span class="variable">.data</span> = <span class="number">8&#x27;hFF</span>;</span><br><span class="line"><span class="built_in">$display</span>(<span class="string">&quot;%0h&quot;</span>, a<span class="variable">.data</span>);   <span class="comment">// FF</span></span><br></pre></td></tr></table></figure>
@@ -625,9 +625,9 @@
 <h3 id="3-7-用继承表达“拥有”"><a href="#3-7-用继承表达“拥有”" class="headerlink" title="3.7 用继承表达“拥有”"></a>3.7 用继承表达“拥有”</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> driver <span class="keyword">extends</span> transaction;   <span class="comment">// 语义错误</span></span><br></pre></td></tr></table></figure>
 
 <p>应该用组合：<code>class driver; transaction tr; endclass</code>。</p>
-<h3 id="3-8-向下转型不用-cast"><a href="#3-8-向下转型不用-cast" class="headerlink" title="3.8 向下转型不用 $cast"></a>3.8 向下转型不用 <code>$cast</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">err_txn e = b;      <span class="comment">// 编译报错或行为未定义</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-8-向下转型不用-cast"><a href="#3-8-向下转型不用-cast" class="headerlink" title="3.8 向下转型不用 $cast"></a>3.8 向下转型不用 <code>$cast</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">err_txn e = b;      <span class="comment">// 编译报错：基类句柄不能隐式赋给派生类句柄</span></span><br></pre></td></tr></table></figure>
 
-<p>静态转换不做运行时检查。向下转型用 <code>$cast</code> 并检查返回值。</p>
+<p>向下转型必须用 <code>$cast</code> 并检查返回值；静态转换 <code>type&#39;()</code> 不做运行时检查，用错会得到错误的句柄解释。</p>
 <h3 id="3-9-忽略-cast-返回值"><a href="#3-9-忽略-cast-返回值" class="headerlink" title="3.9 忽略 $cast 返回值"></a>3.9 忽略 <code>$cast</code> 返回值</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">$cast</span>(e, b);</span><br><span class="line">e<span class="variable">.print</span>();          <span class="comment">// 失败时 e 仍是 null</span></span><br></pre></td></tr></table></figure>
 
 <p>失败时目标句柄保持不变。必须 <code>if (!$cast(...))</code> 处理失败分支。</p>
@@ -744,13 +744,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

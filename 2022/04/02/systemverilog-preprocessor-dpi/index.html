@@ -292,7 +292,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>2.5k</span>
+      <span>2.6k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -492,7 +492,7 @@
 <h3 id="3-3-续行符后多了空格"><a href="#3-3-续行符后多了空格" class="headerlink" title="3.3 续行符后多了空格"></a>3.3 续行符后多了空格</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> FOO(a) \</span></span><br><span class="line">    a + <span class="number">1</span>     <span class="comment">// 反斜杠后有空格，续行失败</span></span><br></pre></td></tr></table></figure>
 
 <p>反斜杠必须是行尾最后一个字符。编辑器显示不可见空格时，宏展开会莫名其妙地截断。</p>
-<h3 id="3-4-宏名与变量名冲突"><a href="#3-4-宏名与变量名冲突" class="headerlink" title="3.4 宏名与变量名冲突"></a>3.4 宏名与变量名冲突</h3><p>预处理器直接替换 token，宏名会污染所有同名标识符。宏名用大写前缀，例如 <code>TB_CHECK</code>、<code>AXI_ASSERT</code>，减少冲突。</p>
+<h3 id="3-4-宏名与变量名冲突"><a href="#3-4-宏名与变量名冲突" class="headerlink" title="3.4 宏名与变量名冲突"></a>3.4 宏名与变量名冲突</h3><p>宏名位于全局预处理命名空间，重复 <code>define</code> 会覆盖或冲突；但宏只有在被反引号调用时才会展开，不会替换普通同名标识符。宏名仍建议用大写前缀，例如 <code>TB_CHECK</code>、<code>AXI_ASSERT</code>，减少宏与宏之间的冲突。</p>
 <h3 id="3-5-用宏定义类型"><a href="#3-5-用宏定义类型" class="headerlink" title="3.5 用宏定义类型"></a>3.5 用宏定义类型</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">`<span class="keyword">define</span> WORD logic [31:0]   </span><span class="comment">// 不推荐</span></span><br></pre></td></tr></table></figure>
 
 <p>宏没有类型检查，也不能参与 package 作用域。类型定义用 <code>typedef</code>，需要跨文件共享时放 package。</p>
@@ -515,7 +515,7 @@
 <p><code>svSize</code> 返回当前维度大小，索引范围是 0 到 n-1。多维数组还要用 <code>svLow</code>&#x2F;<code>svHigh</code> 查询上下界。</p>
 <h3 id="3-15-packed-向量按错类型解释"><a href="#3-15-packed-向量按错类型解释" class="headerlink" title="3.15 packed 向量按错类型解释"></a>3.15 packed 向量按错类型解释</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> <span class="string">&quot;DPI-C&quot;</span> <span class="keyword">function</span> <span class="keyword">void</span> c_take(<span class="keyword">input</span> <span class="keyword">bit</span> [<span class="number">63</span>:<span class="number">0</span>] data);</span><br></pre></td></tr></table></figure>
 
-<p>C 侧如果声明成 <code>unsigned int</code>，只拿到低 32 位。宽向量应使用 <code>svBitVecVal</code> 数组，并按 <code>svSize</code>&#x2F;字长处理。</p>
+<p>C 侧如果声明成 <code>unsigned int</code>，只拿到低 32 位。宽 packed 向量应使用 <code>svBitVecVal</code> 数组，字数按 <code>(W+31)/32</code> 计算；<code>svSize</code> 只适用于 open array 句柄，不能用来查询 packed 向量的位宽。</p>
 <h3 id="3-16-export-函数名冲突"><a href="#3-16-export-函数名冲突" class="headerlink" title="3.16 export 函数名冲突"></a>3.16 export 函数名冲突</h3><p>多个 SV 函数 export 成同名 C 符号，或与 C 库中的符号重名，链接时会冲突。export 名称应带模块前缀，保持全局唯一。</p>
 <h3 id="3-17-忘记链接共享库"><a href="#3-17-忘记链接共享库" class="headerlink" title="3.17 忘记链接共享库"></a>3.17 忘记链接共享库</h3><p>DPI 代码需要编译成共享库，并在仿真时通过 <code>-sv_lib</code> 等选项加载。只编译 SV 不链接 C，会报“undefined symbol”。具体选项随仿真器不同。</p>
 <h3 id="3-18-DPI-不可综合"><a href="#3-18-DPI-不可综合" class="headerlink" title="3.18 DPI 不可综合"></a>3.18 DPI 不可综合</h3><p><code>import &quot;DPI-C&quot;</code>、<code>export &quot;DPI-C&quot;</code> 只用于仿真。RTL 综合时不能依赖 C 函数，参考模型和算法复用应放在验证侧。</p>
@@ -609,13 +609,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

@@ -322,7 +322,7 @@
 <li>敏感列表由工具自动推导，包含块内读取的信号，以及通过函数间接触发的信号。</li>
 <li>仿真时间 0 自动执行一次，保证输出在第一个时钟沿之前就是确定值。</li>
 <li>块内不能出现 <code>#</code>、<code>@</code>、<code>wait</code> 等时序控制；并发结构（<code>fork...join</code>）也不符合组合逻辑意图，工具通常会直接报错。</li>
-<li>被赋值的变量只能由这一个过程块驱动，不能同时被 <code>assign</code> 或另一个 <code>always</code> 块驱动。</li>
+<li>被赋值的变量整体只能由这一个过程块驱动；不同过程可以分别驱动同一变量互不重叠的独立位或数组元素，重叠部分仍属多驱动。</li>
 <li>赋值使用阻塞赋值 <code>=</code>，让语句按书写顺序立即生效。</li>
 <li>工具会检查块内是否可能推断出锁存器。</li>
 </ul>
@@ -513,13 +513,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

@@ -408,7 +408,7 @@
 <p>并发断言在时钟沿的 <strong>preponed 区域</strong>采样，拿到的是沿到来前已经稳定的值，然后才轮到 <code>always</code> 块和 NBA 更新：</p>
 <figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">时间轴：   ... ── 上一拍 NBA 更新 ──&gt; [preponed 采样] ──&gt; [active: always 执行] ──&gt; [NBA 更新] ──&gt; ...</span><br></pre></td></tr></table></figure>
 
-<p>理解这一点，才能解释两个常见现象：为什么 <code>##1</code> 正好对应“下一个时钟沿”；为什么 TB 在 <code>posedge</code> 用阻塞赋值驱动，断言会采到新旧不定值。TB 侧要消除这种竞争，应使用 clocking block，而不是在断言里“加延迟补救”。</p>
+<p>理解这一点，才能解释两个常见现象：为什么 <code>##1</code> 正好对应“下一个时钟沿”；为什么 TB 在 <code>posedge</code> 用阻塞赋值驱动会让 DUT 的 <code>always</code> 块采到新旧不定值。注意竞争发生在 Active 区的 DUT 与 TB 之间；并发断言在 preponed 区已经完成采样，拿到的始终是沿前值。TB 侧要消除驱动竞争，应使用 clocking block，而不是在断言里“加延迟补救”。</p>
 <p><code>disable iff</code> 是<strong>异步</strong>的：条件一旦为真，立即终止当前所有尝试，不报告成功也不报告失败。</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n || test_mode)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
 
@@ -780,7 +780,7 @@
 <h3 id="3-6-n-与-n-选错"><a href="#3-6-n-与-n-选错" class="headerlink" title="3.6 [*n] 与 [-&gt;n] 选错"></a>3.6 <code>[*n]</code> 与 <code>[-&gt;n]</code> 选错</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">busy[-&gt;<span class="number">3</span>];    <span class="comment">// 本意是连续 3 拍</span></span><br></pre></td></tr></table></figure>
 
 <p>一个要求连续，一个允许间隔，语义完全不同。先问“必须连续吗”，再选运算符。</p>
-<h3 id="3-7-在时钟块外手工加-1-躲竞争"><a href="#3-7-在时钟块外手工加-1-躲竞争" class="headerlink" title="3.7 在时钟块外手工加 #1 躲竞争"></a>3.7 在时钟块外手工加 <code>#1</code> 躲竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">@(<span class="keyword">posedge</span> clk);</span><br><span class="line">#<span class="number">1</span>;</span><br><span class="line"><span class="keyword">assert</span> (req |-&gt; ack);   <span class="comment">// 延迟依赖精度，换工具就失效</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-7-在时钟块外手工加-1-躲竞争"><a href="#3-7-在时钟块外手工加-1-躲竞争" class="headerlink" title="3.7 在时钟块外手工加 #1 躲竞争"></a>3.7 在时钟块外手工加 <code>#1</code> 躲竞争</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">@(<span class="keyword">posedge</span> clk);</span><br><span class="line">#<span class="number">1</span>;</span><br><span class="line"><span class="keyword">assert</span> (!req || ack);   <span class="comment">// 用固定延迟躲竞争</span></span><br></pre></td></tr></table></figure>
 
 <p>延迟值依赖仿真器精度和调度，换工具或换版本就可能失效。用 clocking block 固化采样与驱动时刻。</p>
 <h3 id="3-8-断言里修改设计信号"><a href="#3-8-断言里修改设计信号" class="headerlink" title="3.8 断言里修改设计信号"></a>3.8 断言里修改设计信号</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">assert</span> <span class="keyword">property</span> (...) <span class="keyword">else</span> <span class="keyword">begin</span></span><br><span class="line">    err_count++;      <span class="comment">// 有副作用</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
@@ -899,13 +899,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

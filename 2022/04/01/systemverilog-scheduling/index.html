@@ -407,7 +407,7 @@
 <p>非阻塞赋值分两步：语句执行时在 Active 区求出右值，左值更新推迟到 NBA 区。</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">always_ff</span> @(<span class="keyword">posedge</span> clk) <span class="keyword">begin</span></span><br><span class="line">    q &lt;= d;       <span class="comment">// 右值 d 在 Active 读取</span></span><br><span class="line"><span class="keyword">end</span>               <span class="comment">// 左值 q 在 NBA 更新</span></span><br></pre></td></tr></table></figure>
 
-<p>NBA 更新可能唤醒下一拍的 <code>always</code> 块，也可能唤醒 <code>always_comb</code>，从而产生新的 delta cycle，但仿真时间不变。</p>
+<p>NBA 更新发生在当前时间槽的 NBA 区，可唤醒同一时刻后续 delta 的 <code>always</code> 块或 <code>always_comb</code>，但仿真时间不变。</p>
 <p>Observed 区用 preponed 采到的值评估并发断言，不执行用户过程代码：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">property</span> p_req_ack;</span><br><span class="line">    @(<span class="keyword">posedge</span> clk) <span class="keyword">disable</span> <span class="keyword">iff</span> (!rst_n)</span><br><span class="line">    req |-&gt; ##[<span class="number">1</span>:<span class="number">3</span>] ack;</span><br><span class="line"><span class="keyword">endproperty</span></span><br></pre></td></tr></table></figure>
 
@@ -688,13 +688,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

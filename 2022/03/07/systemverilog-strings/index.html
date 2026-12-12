@@ -363,12 +363,12 @@
 <tr>
 <td><code>compare(s)</code></td>
 <td>字典序比较</td>
-<td>-1 &#x2F; 0 &#x2F; 1</td>
+<td>负数 &#x2F; 0 &#x2F; 正数</td>
 </tr>
 <tr>
 <td><code>icompare(s)</code></td>
 <td>忽略大小写比较</td>
-<td>-1 &#x2F; 0 &#x2F; 1</td>
+<td>负数 &#x2F; 0 &#x2F; 正数</td>
 </tr>
 <tr>
 <td><code>atoi()</code></td>
@@ -422,7 +422,7 @@
 </tr>
 </tbody></table>
 <p><code>substr(i, j)</code> 的 <code>j</code> 是包含的；越界行为由工具决定，使用前先检查 <code>len()</code>。</p>
-<h3 id="1-3-截取与修改"><a href="#1-3-截取与修改" class="headerlink" title="1.3 截取与修改"></a>1.3 截取与修改</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">string</span> s = <span class="string">&quot;systemverilog&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;%s&quot;</span>, s<span class="variable">.substr</span>(<span class="number">0</span>, <span class="number">5</span>));   <span class="comment">// system</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;%s&quot;</span>, s<span class="variable">.substr</span>(<span class="number">6</span>, <span class="number">11</span>));  <span class="comment">// verilog</span></span><br><span class="line"></span><br><span class="line">    s<span class="variable">.putc</span>(<span class="number">0</span>, <span class="string">&quot;S&quot;</span>);                   <span class="comment">// Systemverilog</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;%c&quot;</span>, s<span class="variable">.getc</span>(<span class="number">0</span>));        <span class="comment">// S</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<h3 id="1-3-截取与修改"><a href="#1-3-截取与修改" class="headerlink" title="1.3 截取与修改"></a>1.3 截取与修改</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">string</span> s = <span class="string">&quot;systemverilog&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;%s&quot;</span>, s<span class="variable">.substr</span>(<span class="number">0</span>, <span class="number">5</span>));   <span class="comment">// system</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;%s&quot;</span>, s<span class="variable">.substr</span>(<span class="number">6</span>, <span class="number">12</span>));  <span class="comment">// verilog</span></span><br><span class="line"></span><br><span class="line">    s<span class="variable">.putc</span>(<span class="number">0</span>, <span class="string">&quot;S&quot;</span>);                   <span class="comment">// Systemverilog</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;%c&quot;</span>, s<span class="variable">.getc</span>(<span class="number">0</span>));        <span class="comment">// S</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
 <h3 id="1-4-大小写与比较"><a href="#1-4-大小写与比较" class="headerlink" title="1.4 大小写与比较"></a>1.4 大小写与比较</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">string</span> a = <span class="string">&quot;Hello&quot;</span>;</span><br><span class="line"><span class="keyword">string</span> b = <span class="string">&quot;hello&quot;</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">initial</span> <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;%s&quot;</span>, a<span class="variable">.toupper</span>());          <span class="comment">// HELLO</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;%s&quot;</span>, a<span class="variable">.tolower</span>());          <span class="comment">// hello</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;compare=%0d&quot;</span>, a<span class="variable">.compare</span>(b));   <span class="comment">// 非 0</span></span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;icompare=%0d&quot;</span>, a<span class="variable">.icompare</span>(b)); <span class="comment">// 0</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
@@ -480,7 +480,7 @@
 <h3 id="3-8-认为-string-可综合"><a href="#3-8-认为-string-可综合" class="headerlink" title="3.8 认为 string 可综合"></a>3.8 认为 string 可综合</h3><p><code>string</code>、<code>$sformatf</code>、<code>atoi</code> 都只用于仿真。RTL 需要处理固定文本时，用 packed 向量和显式拼接，不要依赖字符串方法。</p>
 <h3 id="3-9-字符串比较的隐式长度差异"><a href="#3-9-字符串比较的隐式长度差异" class="headerlink" title="3.9 字符串比较的隐式长度差异"></a>3.9 字符串比较的隐式长度差异</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">string</span> a = <span class="string">&quot;abc&quot;</span>;</span><br><span class="line"><span class="keyword">string</span> b = <span class="string">&quot;abc &quot;</span>;</span><br><span class="line"><span class="keyword">if</span> (a == b) ...     <span class="comment">// 不相等，长度不同</span></span><br></pre></td></tr></table></figure>
 
-<p><code>==</code> 比较内容和长度。需要忽略尾部空白时，先显式处理，或用 <code>compare</code> 后判断返回 0。</p>
+<p><code>==</code> 比较内容和长度。需要忽略尾部空白时，必须自己先去掉尾部空白再比较；<code>compare</code> 同样比较内容与长度，<code>&quot;abc&quot;.compare(&quot;abc &quot;)</code> 并不为 0，不能拿它代替 trim。</p>
 <h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>string 的方法可以分为四组：</p>
 <ol>
 <li><strong>长度与索引</strong>：<code>len()</code>、<code>getc()</code>、<code>putc()</code>。</li>
@@ -569,13 +569,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

@@ -436,7 +436,7 @@
 <p>必需参数用 <code>if (!...) $fatal</code>，不要让默认值掩盖配置错误。</p>
 <h3 id="3-4-格式串与命令行不匹配"><a href="#3-4-格式串与命令行不匹配" class="headerlink" title="3.4 格式串与命令行不匹配"></a>3.4 格式串与命令行不匹配</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">$value$plusargs</span>(<span class="string">&quot;SEED=%d&quot;</span>, seed);   <span class="comment">// 命令行给 +SEED=0x10</span></span><br></pre></td></tr></table></figure>
 
-<p><code>%d</code> 只按十进制解析，<code>0x10</code> 可能只匹配到 <code>0</code> 或直接失败。十六进制用 <code>%h</code>，字符串用 <code>%s</code>，类型要一致。</p>
+<p><code>%d</code> 只按十进制解析，<code>0x10</code> 只会读出开头的 <code>0</code>，后面的 <code>x10</code> 不会被当成十六进制；十六进制用 <code>%h</code>，字符串用 <code>%s</code>，类型要一致，并检查返回值与剩余字符。</p>
 <h3 id="3-5-fopen-返回-0-未检查"><a href="#3-5-fopen-返回-0-未检查" class="headerlink" title="3.5 $fopen 返回 0 未检查"></a>3.5 <code>$fopen</code> 返回 0 未检查</h3><p>路径错误、目录不存在、权限不足都会返回 0。后续 <code>$fdisplay(0, ...)</code> 可能写到标准输出或直接无效，日志看起来“少了内容”。打开后立即检查。</p>
 <h3 id="3-6-while-feof-fd-的重复读"><a href="#3-6-while-feof-fd-的重复读" class="headerlink" title="3.6 while (!$feof(fd)) 的重复读"></a>3.6 <code>while (!$feof(fd))</code> 的重复读</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">while</span> (!<span class="built_in">$feof</span>(fd)) <span class="keyword">begin</span></span><br><span class="line">    <span class="built_in">$fscanf</span>(fd, <span class="string">&quot;%h %h&quot;</span>, addr, data);</span><br><span class="line">    drive(addr, data);           <span class="comment">// EOF 时可能重复驱动上一行</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
 
@@ -449,8 +449,8 @@
 <p>两者都返回整数，但语义不同。把普通 fd 当 MCD 组合，或把 MCD 传给只接受单通道的函数，结果可能不符合预期。MCD 只用于 <code>$fdisplay</code>&#x2F;<code>$fwrite</code> 等多通道输出。</p>
 <h3 id="3-11-文件描述符耗尽"><a href="#3-11-文件描述符耗尽" class="headerlink" title="3.11 文件描述符耗尽"></a>3.11 文件描述符耗尽</h3><p>每个 <code>$fopen</code> 都占用描述符。循环里反复打开不关闭，最终会返回 0。打开的文件应在使用完后及时关闭。</p>
 <h3 id="3-12-相对路径依赖启动目录"><a href="#3-12-相对路径依赖启动目录" class="headerlink" title="3.12 相对路径依赖启动目录"></a>3.12 相对路径依赖启动目录</h3><p><code>$fopen(&quot;vectors.txt&quot;, &quot;r&quot;)</code> 相对于仿真启动目录，而不是源文件目录。回归脚本切换工作目录后可能找不到文件。使用绝对路径、<code>+INC</code> 约定或统一在运行目录下执行。</p>
-<h3 id="3-13-readmemh-数据不足或格式错误"><a href="#3-13-readmemh-数据不足或格式错误" class="headerlink" title="3.13 $readmemh 数据不足或格式错误"></a>3.13 <code>$readmemh</code> 数据不足或格式错误</h3><p><code>$readmemh</code> 遇到非法字符、数据行不足或地址越界时通常只给警告，不会终止仿真。加载后检查数组内容或使用返回状态（工具相关），关键向量不要静默缺失。</p>
-<h3 id="3-14-文件-I-O-不可综合"><a href="#3-14-文件-I-O-不可综合" class="headerlink" title="3.14 文件 I&#x2F;O 不可综合"></a>3.14 文件 I&#x2F;O 不可综合</h3><p><code>$fopen</code>、<code>$fscanf</code>、<code>$fdisplay</code>、<code>$readmemh</code> 都只用于仿真。不要把它们放进 RTL 的可综合分支；需要初始化 RAM 时使用综合工具支持的 <code>$readmemh</code> 子集或独立的初始化文件。</p>
+<h3 id="3-13-readmemh-数据不足或格式错误"><a href="#3-13-readmemh-数据不足或格式错误" class="headerlink" title="3.13 $readmemh 数据不足或格式错误"></a>3.13 <code>$readmemh</code> 数据不足或格式错误</h3><p><code>$readmemh</code> 遇到非法字符、数据行不足或地址越界时通常只给警告，不会终止仿真；标准任务本身没有返回值。加载后应检查数组内容或事务计数，关键向量不要静默缺失；部分工具提供带状态的扩展。</p>
+<h3 id="3-14-文件-I-O-不可综合"><a href="#3-14-文件-I-O-不可综合" class="headerlink" title="3.14 文件 I&#x2F;O 不可综合"></a>3.14 文件 I&#x2F;O 不可综合</h3><p><code>$fopen</code>、<code>$fscanf</code>、<code>$fdisplay</code> 等文件读写任务只用于仿真；<code>$readmemh</code> 则有一部分子集被综合工具支持，常用于 ROM&#x2F;RAM 初始化。不要把仿真专用的文件 I&#x2F;O 放进 RTL 可综合分支，初始化 RAM 时按综合工具支持的 <code>$readmemh</code> 子集或独立初始化文件处理。</p>
 <h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>plusargs 和文件 I&#x2F;O 都可以按“打开检查、读取检查、关闭刷新”处理：</p>
 <ol>
 <li><strong>plusargs</strong>：<code>$test$plusargs</code> 判存在，<code>$value$plusargs</code> 取值；必需参数必须检查返回值。</li>
@@ -539,13 +539,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">

@@ -292,7 +292,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>1.8k</span>
+      <span>1.9k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -342,8 +342,8 @@
 </tr>
 <tr>
 <td>算术&#x2F;比较</td>
-<td>可以按向量</td>
-<td>只能逐成员</td>
+<td>算术可按向量；比较可整体或逐成员</td>
+<td>算术需逐成员；同类型可整体 <code>==</code> &#x2F; <code>!=</code></td>
 </tr>
 <tr>
 <td>可综合</td>
@@ -353,7 +353,7 @@
 <tr>
 <td><code>$bits()</code></td>
 <td>返回总位宽</td>
-<td>返回成员位宽之和（工具相关）</td>
+<td>返回成员位宽之和（内存布局仍由工具决定）</td>
 </tr>
 </tbody></table>
 <h3 id="1-2-packed-struct-的位布局"><a href="#1-2-packed-struct-的位布局" class="headerlink" title="1.2 packed struct 的位布局"></a>1.2 packed struct 的位布局</h3><p>packed struct 的<strong>第一个成员占最高位</strong>，依次向低位排列：</p>
@@ -427,7 +427,7 @@
 <h2 id="2-示例"><a href="#2-示例" class="headerlink" title="2. 示例"></a>2. 示例</h2><h3 id="2-1-packed-struct-做模块端口"><a href="#2-1-packed-struct-做模块端口" class="headerlink" title="2.1 packed struct 做模块端口"></a>2.1 packed struct 做模块端口</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">module</span> pipe (</span><br><span class="line">    <span class="keyword">input</span>  packet_t in,</span><br><span class="line">    <span class="keyword">output</span> packet_t out</span><br><span class="line">);</span><br><span class="line">    <span class="keyword">always_comb</span> out = in;</span><br><span class="line"><span class="keyword">endmodule</span></span><br></pre></td></tr></table></figure>
 
 <p>端口从十几个信号压缩成两个 struct，位宽仍然明确，综合后就是一根 37 位总线。</p>
-<h3 id="2-2-多格式载荷"><a href="#2-2-多格式载荷" class="headerlink" title="2.2 多格式载荷"></a>2.2 多格式载荷</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">union</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>] raw;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">7</span>:<span class="number">0</span>]  bytes[<span class="number">4</span>];</span><br><span class="line">&#125; word_u_t;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> driver;</span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> send(word_u_t w);</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;raw=%08h bytes=%0h %0h %0h %0h&quot;</span>,</span><br><span class="line">                 w<span class="variable">.raw</span>, w<span class="variable">.bytes</span>[<span class="number">0</span>], w<span class="variable">.bytes</span>[<span class="number">1</span>], w<span class="variable">.bytes</span>[<span class="number">2</span>], w<span class="variable">.bytes</span>[<span class="number">3</span>]);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
+<h3 id="2-2-多格式载荷"><a href="#2-2-多格式载荷" class="headerlink" title="2.2 多格式载荷"></a>2.2 多格式载荷</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">union</span> <span class="keyword">packed</span> &#123;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">31</span>:<span class="number">0</span>]       raw;</span><br><span class="line">    <span class="keyword">logic</span> [<span class="number">3</span>:<span class="number">0</span>][<span class="number">7</span>:<span class="number">0</span>]   bytes;   <span class="comment">// packed 数组，每个元素 8 位</span></span><br><span class="line">&#125; word_u_t;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> driver;</span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> send(word_u_t w);</span><br><span class="line">        <span class="built_in">$display</span>(<span class="string">&quot;raw=%08h bytes=%0h %0h %0h %0h&quot;</span>,</span><br><span class="line">                 w<span class="variable">.raw</span>, w<span class="variable">.bytes</span>[<span class="number">0</span>], w<span class="variable">.bytes</span>[<span class="number">1</span>], w<span class="variable">.bytes</span>[<span class="number">2</span>], w<span class="variable">.bytes</span>[<span class="number">3</span>]);</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
 
 <p>同一组比特按字或按字节解释，适合协议里“有时按字节、有时按字”的字段。</p>
 <h3 id="2-3-tagged-union-保存配置"><a href="#2-3-tagged-union-保存配置" class="headerlink" title="2.3 tagged union 保存配置"></a>2.3 tagged union 保存配置</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">union</span> <span class="keyword">tagged</span> &#123;</span><br><span class="line">    <span class="keyword">int</span>     INT;</span><br><span class="line">    <span class="keyword">real</span>    REAL;</span><br><span class="line">    <span class="keyword">string</span>  STR;</span><br><span class="line">&#125; cfg_value_t;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="keyword">config</span>;</span><br><span class="line">    cfg_value_t items[<span class="keyword">string</span>];</span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">void</span> set_int(<span class="keyword">string</span> key, <span class="keyword">int</span> v);</span><br><span class="line">        items[key] = <span class="keyword">tagged</span> INT v;</span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">function</span> <span class="keyword">int</span> get_int(<span class="keyword">string</span> key);</span><br><span class="line">        <span class="keyword">case</span> (items[key]<span class="variable">.tag</span>)</span><br><span class="line">            INT: <span class="keyword">return</span> items[key]<span class="variable">.INT</span>;</span><br><span class="line">            <span class="keyword">default</span>: <span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">        <span class="keyword">endcase</span></span><br><span class="line">    <span class="keyword">endfunction</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
@@ -457,9 +457,9 @@
 <h3 id="3-8-对-struct-使用-比较含-X-的字段"><a href="#3-8-对-struct-使用-比较含-X-的字段" class="headerlink" title="3.8 对 struct 使用 == 比较含 X 的字段"></a>3.8 对 struct 使用 <code>==</code> 比较含 X 的字段</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">packet_t a, b;</span><br><span class="line"><span class="keyword">if</span> (a == b) ...      <span class="comment">// 字段含 X 时结果为 X</span></span><br></pre></td></tr></table></figure>
 
 <p>四态字段含 X 时，<code>==</code> 得到 X，<code>if</code> 按假处理。需要显式比较时用 <code>===</code>，或在检查器里先报告 X。</p>
-<h3 id="3-9-bits-对-unpacked-struct-的结果"><a href="#3-9-bits-对-unpacked-struct-的结果" class="headerlink" title="3.9 $bits 对 unpacked struct 的结果"></a>3.9 <code>$bits</code> 对 unpacked struct 的结果</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pkt_u_t p;</span><br><span class="line"><span class="built_in">$display</span>(<span class="string">&quot;%0d&quot;</span>, <span class="built_in">$bits</span>(p));   <span class="comment">// 工具相关</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-9-bits-对-unpacked-struct-的结果"><a href="#3-9-bits-对-unpacked-struct-的结果" class="headerlink" title="3.9 $bits 对 unpacked struct 的结果"></a>3.9 <code>$bits</code> 对 unpacked struct 的结果</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pkt_u_t p;</span><br><span class="line"><span class="built_in">$display</span>(<span class="string">&quot;%0d&quot;</span>, <span class="built_in">$bits</span>(p));   <span class="comment">// 37：各成员位宽之和</span></span><br></pre></td></tr></table></figure>
 
-<p>unpacked struct 的 <code>$bits</code> 结果依赖工具。需要固定位宽时改用 packed struct。</p>
+<p>LRM 定义 <code>$bits</code> 为位流宽度：unpacked struct 返回成员位宽之和，本例是 1 + 4 + 32 &#x3D; 37。工具相关的只是内存布局和对齐，不是 <code>$bits</code> 的结果。需要连续的位向量语义时仍应改用 packed struct。</p>
 <h2 id="4-小结"><a href="#4-小结" class="headerlink" title="4. 小结"></a>4. 小结</h2><p>struct 解决“字段太多”，union 解决“格式太多”：</p>
 <ol>
 <li><strong>struct</strong>：字段并列。packed 可整体位选、可综合；unpacked 只用于 TB。</li>
@@ -550,13 +550,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">263k</span>
+    <span title="站点总字数">266k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">15:57</span>
+    <span title="站点阅读时长">16:06</span>
   </span>
 </div>
 <div class="busuanzi-count">
