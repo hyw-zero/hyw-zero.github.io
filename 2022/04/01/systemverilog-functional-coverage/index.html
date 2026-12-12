@@ -295,7 +295,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>3.8k</span>
+      <span>3.9k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -380,8 +380,8 @@
 <p><code>iff</code> 只控制某个 coverpoint 是否采样，不影响同一个 covergroup 里的其他 coverpoint：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">covergroup</span> cg_bus @(<span class="keyword">posedge</span> clk);</span><br><span class="line">    cp_addr: <span class="keyword">coverpoint</span> addr <span class="keyword">iff</span> (valid &amp;&amp; ready) &#123;</span><br><span class="line">        <span class="keyword">bins</span> low  = &#123;[<span class="number">0</span>:<span class="number">1023</span>]&#125;;</span><br><span class="line">        <span class="keyword">bins</span> high = &#123;[<span class="number">1024</span>:$]&#125;;</span><br><span class="line">    &#125;</span><br><span class="line">    cp_len: <span class="keyword">coverpoint</span> len;</span><br><span class="line"><span class="keyword">endgroup</span></span><br></pre></td></tr></table></figure>
 
-<p><code>start()</code> &#x2F; <code>stop()</code> 只对带采样事件的 covergroup 有意义：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cg_bus<span class="variable">.stop</span>();     <span class="comment">// 暂停自动采样</span></span><br><span class="line">cg_bus<span class="variable">.start</span>();    <span class="comment">// 恢复自动采样</span></span><br></pre></td></tr></table></figure>
+<p><code>start()</code> &#x2F; <code>stop()</code> 控制整个 covergroup 是否收集覆盖率，自动采样和手动 <code>sample()</code> 都受它控制：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">cg_bus<span class="variable">.stop</span>();     <span class="comment">// 暂停收集，之后的 sample() 不再累计命中</span></span><br><span class="line">cg_bus<span class="variable">.start</span>();    <span class="comment">// 恢复收集</span></span><br></pre></td></tr></table></figure>
 
 <p>采样时机应该在“一个完整事务已经组装好、字段稳定”之后：</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="keyword">void</span> write(transaction tr);</span><br><span class="line">    cov<span class="variable">.sample</span>(tr<span class="variable">.addr</span>, tr<span class="variable">.len</span>, tr<span class="variable">.is_write</span>);</span><br><span class="line"><span class="keyword">endfunction</span></span><br></pre></td></tr></table></figure>
@@ -428,7 +428,7 @@
 </tr>
 <tr>
 <td><code>A[=3]</code></td>
-<td>A 出现 3 次，尾部可继续为其他值</td>
+<td>A 出现 3 次，尾部可继续为非 A 值</td>
 </tr>
 </tbody></table>
 <p>transition bins 的采样间隔必须与协议节拍一致。一个事务只在 <code>sample()</code> 时采样一次，就不可能观察到事务内部的节拍跳转。</p>
@@ -440,8 +440,8 @@
 <li><code>ignore_bins</code>：表达“不关心 &#x2F; 协议未定义”，从分母中排除。</li>
 </ul>
 <p>不要把“暂时没激励到”写成 <code>ignore_bins</code>，那只是把空洞藏起来。</p>
-<p>没有显式 bins 时，工具会为每个可能值自动建 bin。地址这种 32 位变量会产生巨量 bin：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">coverpoint</span> addr &#123;</span><br><span class="line">    option<span class="variable">.auto_bin_max</span> = <span class="number">16</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p>没有显式 bins 时，工具会自动划分 bin，默认最多 64 个（<code>auto_bin_max</code>）。地址这种 32 位变量，自动划分的边界没有语义，命中情况也很难解释：</p>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">coverpoint</span> addr &#123;</span><br><span class="line">    option<span class="variable">.auto_bin_max</span> = <span class="number">16</span>;   <span class="comment">// 仍然是按值域均分，语义有限</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <p>更推荐显式划分区间，让覆盖率模型与验证意图一致。</p>
 <h3 id="1-4-cross-语法"><a href="#1-4-cross-语法" class="headerlink" title="1.4 cross 语法"></a>1.4 cross 语法</h3><p>单个 coverpoint 只能说明“每个维度被覆盖”，cross 才能说明“维度组合被覆盖”。</p>
@@ -719,7 +719,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">16:06</span>
+    <span title="站点阅读时长">16:07</span>
   </span>
 </div>
 <div class="busuanzi-count">

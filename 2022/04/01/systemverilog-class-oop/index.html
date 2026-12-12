@@ -297,7 +297,7 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>4.1k</span>
+      <span>4.2k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
@@ -484,7 +484,7 @@
 <li><code>pure virtual</code> 方法没有实现，派生类必须全部实现，否则派生类仍是抽象类。</li>
 <li>抽象类适合定义 driver、monitor、scoreboard 的公共接口。</li>
 </ul>
-<p>构造期间不要调用虚方法：对象构造过程中派生类部分还没有完成初始化，分派结果可能不是最终类型。需要在构造后完成的工作，放到单独的 <code>build()</code> 或 <code>configure()</code> 方法里。</p>
+<p>构造期间不要调用虚方法：虚调用仍会分派到最终覆盖版本，但派生类字段还没初始化，方法读到的是默认值。需要在构造后完成的工作，放到单独的 <code>build()</code> 或 <code>configure()</code> 方法里。</p>
 <p>静态方法不能是虚方法：它属于类，没有 <code>this</code>，也不参与动态分派，通过 <code>类名::方法名()</code> 调用。</p>
 <h3 id="1-7-interface-class-与-implements"><a href="#1-7-interface-class-与-implements" class="headerlink" title="1.7 interface class 与 implements"></a>1.7 interface class 与 implements</h3><p>SystemVerilog 只支持单继承。需要表达“具备某种能力”时，用 <code>interface class</code>。</p>
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="keyword">class</span> printable;</span><br><span class="line">    <span class="keyword">pure</span> <span class="keyword">virtual</span> <span class="keyword">function</span> <span class="keyword">void</span> print();</span><br><span class="line"><span class="keyword">endclass</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">interface</span> <span class="keyword">class</span> comparable;</span><br><span class="line">    <span class="keyword">pure</span> <span class="keyword">virtual</span> <span class="keyword">function</span> <span class="keyword">bit</span> equals(comparable rhs);</span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
@@ -538,7 +538,7 @@
 <figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="keyword">enum</span> &#123;RED, GREEN, BLUE&#125; color_t;</span><br><span class="line">color_t c;</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> (!<span class="built_in">$cast</span>(c, <span class="number">2</span>)) ...    <span class="comment">// 2 是 BLUE，成功</span></span><br><span class="line"><span class="keyword">if</span> (!<span class="built_in">$cast</span>(c, <span class="number">7</span>)) ...    <span class="comment">// 7 不是合法枚举值，失败</span></span><br></pre></td></tr></table></figure>
 
 <p>静态转换 <code>type&#39;(expr)</code> 只改变类型解释，不做运行时检查：</p>
-<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> i = <span class="keyword">int</span>&#x27;(<span class="number">8&#x27;hFF</span>);              <span class="comment">// 255</span></span><br><span class="line"><span class="keyword">logic</span> <span class="keyword">signed</span> [<span class="number">7</span>:<span class="number">0</span>] s = <span class="number">8</span>&#x27;(<span class="number">8&#x27;h80</span>); <span class="comment">// -128</span></span><br><span class="line">color_t c = color_t&#x27;(<span class="number">1</span>);          <span class="comment">// 不检查 1 是否合法</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">int</span> i = <span class="keyword">int</span>&#x27;(<span class="number">8&#x27;hFF</span>);              <span class="comment">// 255</span></span><br><span class="line"><span class="keyword">logic</span> <span class="keyword">signed</span> [<span class="number">7</span>:<span class="number">0</span>] s = <span class="number">8</span>&#x27;(<span class="number">8&#x27;h80</span>); <span class="comment">// -128</span></span><br><span class="line">color_t c = color_t&#x27;(<span class="number">7</span>);          <span class="comment">// 7 不是合法编码，静态转换不报错</span></span><br></pre></td></tr></table></figure>
 
 <table>
 <thead>
@@ -610,18 +610,18 @@
 <h3 id="3-2-用-比较对象内容"><a href="#3-2-用-比较对象内容" class="headerlink" title="3.2 用 == 比较对象内容"></a>3.2 用 <code>==</code> 比较对象内容</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">if</span> (a == b) ...     <span class="comment">// 比较句柄身份</span></span><br></pre></td></tr></table></figure>
 
 <p>要比较字段值，逐字段比较或写 <code>equals()</code>。</p>
-<h3 id="3-3-浅拷贝后修改嵌套对象"><a href="#3-3-浅拷贝后修改嵌套对象" class="headerlink" title="3.3 浅拷贝后修改嵌套对象"></a>3.3 浅拷贝后修改嵌套对象</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">packet q = <span class="keyword">new</span> p;</span><br><span class="line">q<span class="variable">.payload</span><span class="variable">.bytes</span>[<span class="number">0</span>] = <span class="number">8&#x27;hFF</span>;   <span class="comment">// p 的 payload 也变了</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-3-浅拷贝后修改嵌套对象"><a href="#3-3-浅拷贝后修改嵌套对象" class="headerlink" title="3.3 浅拷贝后修改嵌套对象"></a>3.3 浅拷贝后修改嵌套对象</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">packet q = <span class="keyword">new</span> p;</span><br><span class="line">q<span class="variable">.p</span><span class="variable">.bytes</span>[<span class="number">0</span>] = <span class="number">8&#x27;hFF</span>;   <span class="comment">// p 的 payload 也变了</span></span><br></pre></td></tr></table></figure>
 
 <p><code>new obj</code> 只做成员级浅拷贝，嵌套句柄仍共享。需要深拷贝时递归复制。</p>
 <h3 id="3-4-覆盖方法忘记调用-super"><a href="#3-4-覆盖方法忘记调用-super" class="headerlink" title="3.4 覆盖方法忘记调用 super"></a>3.4 覆盖方法忘记调用 <code>super</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="keyword">void</span> print();</span><br><span class="line">    <span class="built_in">$display</span>(<span class="string">&quot;err=%0b&quot;</span>, err_inject);   <span class="comment">// 父类字段没打印</span></span><br><span class="line"><span class="keyword">endfunction</span></span><br></pre></td></tr></table></figure>
 
 <p>父类的公共行为丢失。覆盖时先 <code>super.print()</code>，再追加派生类内容。</p>
-<h3 id="3-5-需要多态却没写-virtual"><a href="#3-5-需要多态却没写-virtual" class="headerlink" title="3.5 需要多态却没写 virtual"></a>3.5 需要多态却没写 <code>virtual</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">base_txn b = <span class="keyword">new</span> err_txn();</span><br><span class="line">b<span class="variable">.print</span>();     <span class="comment">// 调用 base_txn::print</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-5-需要多态却没写-virtual"><a href="#3-5-需要多态却没写-virtual" class="headerlink" title="3.5 需要多态却没写 virtual"></a>3.5 需要多态却没写 <code>virtual</code></h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 假设 base_txn::print 没有声明 virtual</span></span><br><span class="line">base_txn b = <span class="keyword">new</span> err_txn();</span><br><span class="line">b<span class="variable">.print</span>();     <span class="comment">// 调用 base_txn::print</span></span><br></pre></td></tr></table></figure>
 
-<p>调用按句柄的静态类型分派。要动态分派，基类方法必须声明 <code>virtual</code>。</p>
+<p>非虚方法按句柄的静态类型分派。要动态分派，基类方法必须声明 <code>virtual</code>。</p>
 <h3 id="3-6-在构造函数里调用虚方法"><a href="#3-6-在构造函数里调用虚方法" class="headerlink" title="3.6 在构造函数里调用虚方法"></a>3.6 在构造函数里调用虚方法</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> <span class="keyword">new</span>();</span><br><span class="line">    print();       <span class="comment">// 派生类部分还没初始化</span></span><br><span class="line"><span class="keyword">endfunction</span></span><br></pre></td></tr></table></figure>
 
-<p>分派可能不符合预期，字段也可能是默认值。构造后完成的工作放到 <code>build()</code>。</p>
+<p>虚调用会分派到最终覆盖版本，但此时派生类字段还没初始化，读到的是默认值。构造后完成的工作放到 <code>build()</code>。</p>
 <h3 id="3-7-用继承表达“拥有”"><a href="#3-7-用继承表达“拥有”" class="headerlink" title="3.7 用继承表达“拥有”"></a>3.7 用继承表达“拥有”</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> driver <span class="keyword">extends</span> transaction;   <span class="comment">// 语义错误</span></span><br></pre></td></tr></table></figure>
 
 <p>应该用组合：<code>class driver; transaction tr; endclass</code>。</p>
@@ -637,9 +637,9 @@
 <h3 id="3-11-静态变量初始化顺序"><a href="#3-11-静态变量初始化顺序" class="headerlink" title="3.11 静态变量初始化顺序"></a>3.11 静态变量初始化顺序</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> a;</span><br><span class="line">    <span class="keyword">static</span> <span class="keyword">int</span> x = b::y + <span class="number">1</span>;   <span class="comment">// 依赖另一个类的静态变量</span></span><br><span class="line"><span class="keyword">endclass</span></span><br></pre></td></tr></table></figure>
 
 <p>静态变量的初始化顺序不应依赖。需要有序初始化时，放到 <code>initial</code> 或工厂函数里显式完成。</p>
-<h3 id="3-12-多线程修改静态变量"><a href="#3-12-多线程修改静态变量" class="headerlink" title="3.12 多线程修改静态变量"></a>3.12 多线程修改静态变量</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">fork</span></span><br><span class="line">    packet::count++;</span><br><span class="line">    packet::count++;</span><br><span class="line"><span class="keyword">join</span></span><br></pre></td></tr></table></figure>
+<h3 id="3-12-多线程修改静态变量"><a href="#3-12-多线程修改静态变量" class="headerlink" title="3.12 多线程修改静态变量"></a>3.12 多线程修改静态变量</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">fork</span></span><br><span class="line">    <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">int</span> tmp = packet::count;</span><br><span class="line">        #<span class="number">1</span>;</span><br><span class="line">        packet::count = tmp + <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line">    <span class="keyword">begin</span></span><br><span class="line">        <span class="keyword">int</span> tmp = packet::count;</span><br><span class="line">        #<span class="number">1</span>;</span><br><span class="line">        packet::count = tmp + <span class="number">1</span>;</span><br><span class="line">    <span class="keyword">end</span></span><br><span class="line"><span class="keyword">join</span></span><br></pre></td></tr></table></figure>
 
-<p>两个线程同时读改写，结果可能是 1。用 semaphore 保护，或改成单线程更新。</p>
+<p>两个线程都读到旧值再写回，结果可能是 1。用 semaphore 保护，或改成单线程更新。</p>
 <h3 id="3-13-空句柄解引用"><a href="#3-13-空句柄解引用" class="headerlink" title="3.13 空句柄解引用"></a>3.13 空句柄解引用</h3><figure class="highlight verilog"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">packet p;</span><br><span class="line">p<span class="variable">.addr</span> = <span class="number">32&#x27;h10</span>;    <span class="comment">// p 是 null</span></span><br></pre></td></tr></table></figure>
 
 <p>使用前 <code>new()</code>，或检查 <code>if (p == null) ...</code>。</p>
@@ -750,7 +750,7 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">16:06</span>
+    <span title="站点阅读时长">16:07</span>
   </span>
 </div>
 <div class="busuanzi-count">
