@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" width="1100" height="650" role="img" aria-labelledby="title desc">
+<title id="title">DDR4 多 Rank 切换与 ODT</title>
+<desc id="desc">Rank0 写到 Rank1 读的共享总线切换，以及 CS、DQ/DQS 与 RTT 配置的验证关系</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="650" fill="#fff"/>
+<text x="40" y="40" class="title">DDR4 多 Rank 切换：CS、ODT 与 RTT 配合</text><text x="1060" y="40" class="s" text-anchor="end">第三阶段 · DDR4</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="40" y="84" width="1020" height="302" class="panel" rx="8"/><text x="60" y="116" class="t2">共享 DQ 总线上的控制与数据方向</text><text x="76" y="176" class="t2">控制器</text><rect x="250" y="142" width="260" height="78" class="box4" rx="8"/><text x="380" y="174" class="m">Rank 0 · CS0</text><text x="380" y="199" class="s" text-anchor="middle">WR：控制器驱动 DQ</text><rect x="700" y="142" width="260" height="78" class="box2" rx="8"/><text x="830" y="174" class="m">Rank 1 · CS1</text><text x="830" y="199" class="s" text-anchor="middle">RD：Rank 1 驱动 DQ</text><line x1="510" y1="180" x2="700" y2="180" class="arrow"/><text x="605" y="162" class="m2" text-anchor="middle">先写 → 周转 → 再读</text><rect x="250" y="244" width="260" height="56" class="box3" rx="8"/><text x="380" y="269" class="s" text-anchor="middle">目标写：RTT_WR 按配置生效</text><rect x="700" y="244" width="260" height="56" class="box3" rx="8"/><text x="830" y="269" class="s" text-anchor="middle">切换时按规则更新 RTT 状态</text><line x1="520" y1="272" x2="690" y2="272" class="arrow" marker-end="url(#a)"/><text x="605" y="312" class="bluet" text-anchor="middle">Rank 切换时检查 ODT 时序与端接组合</text><text x="60" y="350" class="s">CS 选择驱动 Rank；ODT 引脚与各 Rank 的 RTT 模式共同决定总线端接。</text><rect x="40" y="408" width="1020" height="164" class="panel" rx="8"/><text x="60" y="440" class="t2">验证时把切换窗口拆成三个观察点</text><text x="78" y="474" class="bluet">CS</text><text x="198" y="474" class="s">任一时刻只选择预期 Rank</text><text x="78" y="502" class="bluet">DQ / DQS</text><text x="198" y="502" class="s">写后等待 tWTR；读后等待 tRTW 与 postamble</text><text x="78" y="530" class="bluet">ODT / RTT</text><text x="198" y="530" class="s">检查 RTT_WR、RTT_NOM、RTT_PARK 与 ODT 时序表</text><text x="40" y="614" class="mut">ODT 取值与切换窗口受 Rank 数、拓扑和模式寄存器影响；此图表达检查关系，不代表固定电阻配置。</text>
+</svg>

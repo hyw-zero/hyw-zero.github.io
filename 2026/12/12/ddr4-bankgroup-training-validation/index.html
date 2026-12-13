@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
+  <link rel="preload" href="/css/main.css" as="style">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon.ico">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+
+<link rel="stylesheet" href="/css/fontawesome-subset.css?v=e4300ea3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.css" integrity="sha256-mdaMxrItEW6hMIVJJNPKuX0B7KCSJQVEv3mVY4N2we4=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"hyw-zero.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"hide","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"stackoverflow-dark","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":"livere","storage":true,"lazyload":true,"nav":null,"activeClass":"livere"},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.json","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="本文检查 DDR4 的 Bank Group 规则、写均衡、读训练和总线周转。文中组织图以 x4&#x2F;x8 常见颗粒为示例；DDR4 x16 颗粒的 Bank Group 数不同。训练步骤、扫描策略及端接配置取决于 PHY、拓扑和器件，不应脱离平台资料当成固定流程。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DDR4 验证实战：Bank Group、训练与 ODT">
+<meta property="og:url" content="https://hyw-zero.github.io/2026/12/12/ddr4-bankgroup-training-validation/index.html">
+<meta property="og:site_name" content="NEMO">
+<meta property="og:description" content="本文检查 DDR4 的 Bank Group 规则、写均衡、读训练和总线周转。文中组织图以 x4&#x2F;x8 常见颗粒为示例；DDR4 x16 颗粒的 Bank Group 数不同。训练步骤、扫描策略及端接配置取决于 PHY、拓扑和器件，不应脱离平台资料当成固定流程。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-12T12:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T12:00:00.000Z">
+<meta property="article:author" content="nemo">
+<meta property="article:tag" content="Bank Group">
+<meta property="article:tag" content="DDR4">
+<meta property="article:tag" content="ODT">
+<meta property="article:tag" content="训练">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://hyw-zero.github.io/2026/12/12/ddr4-bankgroup-training-validation/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://hyw-zero.github.io/2026/12/12/ddr4-bankgroup-training-validation/","path":"2026/12/12/ddr4-bankgroup-training-validation/","title":"DDR4 验证实战：Bank Group、训练与 ODT"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>DDR4 验证实战：Bank Group、训练与 ODT | NEMO</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fancyapps-ui/6.1.14/fancybox/fancybox.umd.js" integrity="sha256-QnJV4HT5r8i89ovZGRD86iynZqHerEbT2xt69vDM36I=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+
+
+  <script src="/js/third-party/fancybox.js" defer></script>
+
+
+
+  
+  <script defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+  
+
+  <script class="next-config" data-name="enableMath" type="application/json">false</script><script class="next-config" data-name="mathjax" type="application/json">{"enable":true,"tags":"none","display_overflow":"scroll","js":{"url":"https://cdnjs.cloudflare.com/ajax/libs/mathjax/4.1.3/tex-mml-chtml.js","integrity":"sha256-ihPtDDm7pTmSF9ViEsItlvsrBTsNkz0MOXMchzOwCQw="}}</script>
+<script src="/js/third-party/math/mathjax.js" defer></script>
+
+
+<link rel="preconnect" href="https://busuanzi.ibruce.info">
+<link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
+<link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NEMO</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">keep  learning, be  curious !</p>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-pdf"><a href="/pdf/" rel="section"><i class="fa fa-book fa-fw"></i>图书</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-overview-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="nemo"
+      src="/uploads/avatar.jpg">
+  <p class="site-author-name" itemprop="name">nemo</p>
+  <div class="site-description" itemprop="description">NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">64</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">11</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">170</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/hyw-zero" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;hyw-zero" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i></a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:hyw33666@gmail.com" title="E-Mail → mailto:hyw33666@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i></a>
+      </span>
+  </div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://hyw-zero.github.io/2026/12/12/ddr4-bankgroup-training-validation/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/uploads/avatar.jpg">
+      <meta itemprop="name" content="nemo">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NEMO">
+      <meta itemprop="description" content="NEMO 的个人博客，记录编程、Linux、Python、C++ 与前端开发的学习笔记。">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="DDR4 验证实战：Bank Group、训练与 ODT | NEMO">
+      <meta itemprop="description" content="本文检查 DDR4 的 Bank Group 规则、写均衡、读训练和总线周转。文中组织图以 x4&#x2F;x8 常见颗粒为示例；DDR4 x16 颗粒的 Bank Group 数不同。训练步骤、扫描策略及端接配置取决于 PHY、拓扑和器件，不应脱离平台资料当成固定流程。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          DDR4 验证实战：Bank Group、训练与 ODT
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-12 12:00:00" itemprop="dateCreated datePublished" datetime="2026-12-12T12:00:00Z">2026-12-12</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/IC%E9%AA%8C%E8%AF%81/" itemprop="url" rel="index"><span itemprop="name">IC验证</span></a>
+        </span>
+          ，
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/IC%E9%AA%8C%E8%AF%81/DDR/" itemprop="url" rel="index"><span itemprop="name">DDR</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+    <span class="post-meta-break"></span>
+    <span class="post-meta-item" title="本文字数">
+      <span class="post-meta-item-icon">
+        <i class="far fa-file-lines"></i>
+      </span>
+      <span class="post-meta-item-text">本文字数：</span>
+      <span>1.6k</span>
+    </span>
+    <span class="post-meta-item" title="阅读时长">
+      <span class="post-meta-item-icon">
+        <i class="far fa-clock"></i>
+      </span>
+      <span class="post-meta-item-text">阅读时长 &asymp;</span>
+      <span>6 分钟</span>
+    </span>
+</div>
+
+            <div class="post-description">本文检查 DDR4 的 Bank Group 规则、写均衡、读训练和总线周转。文中组织图以 x4/x8 常见颗粒为示例；DDR4 x16 颗粒的 Bank Group 数不同。训练步骤、扫描策略及端接配置取决于 PHY、拓扑和器件，不应脱离平台资料当成固定流程。</div>
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody">
+<div class="pdf-gate post-gate" data-post-gate>
+  <section class="pdf-gate-lock" aria-labelledby="post-gate-title">
+    <span class="pdf-gate-kicker"><i class="fa fa-lock" aria-hidden="true"></i> NEMO PRIVATE</span>
+    <span class="pdf-gate-icon" aria-hidden="true"><i class="fa fa-book-open"></i></span>
+    <p class="pdf-gate-title" id="post-gate-title">文章已加密</p>
+    <p class="pdf-gate-copy">私人笔记 · 输入访问密码后阅读</p>
+    <form class="pdf-gate-form" novalidate>
+      <label class="pdf-gate-label" for="post-gate-input">密码</label>
+      <div class="pdf-gate-row">
+        <input class="pdf-gate-input" id="post-gate-input" name="password" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="12" autocomplete="off" spellcheck="false" placeholder="输入密码">
+        <button class="pdf-gate-submit" type="submit"><i class="fa fa-unlock-alt" aria-hidden="true"></i><span>解锁</span></button>
+      </div>
+      <p class="pdf-gate-error" role="alert" aria-live="polite"></p>
+    </form>
+    <p class="pdf-gate-status" data-state="loading" aria-live="polite"><span class="pdf-gate-dot" aria-hidden="true"></span><span class="pdf-gate-status-text">正在准备…</span></p>
+    <noscript><p class="pdf-gate-noscript">需要启用 JavaScript 才能解锁文章。</p></noscript>
+  </section>
+  <div class="pdf-gate-content" hidden></div>
+  <script type="application/octet-stream" class="pdf-gate-payload">PHA+5pys5paH5qOA5p+lIEREUjQg55qEIEJhbmsgR3JvdXAg6KeE5YiZ44CB5YaZ5Z2H6KGh44CB6K+76K6t57uD5ZKM5oC757q/5ZGo6L2s44CC5paH5Lit57uE57uH5Zu+5LulIHg0JiN4MkY7eDgg5bi46KeB6aKX57KS5Li656S65L6L77ybRERSNCB4MTYg6aKX57KS55qEIEJhbmsgR3JvdXAg5pWw5LiN5ZCM44CC6K6t57uD5q2l6aqk44CB5omr5o+P562W55Wl5Y+K56uv5o6l6YWN572u5Y+W5Yaz5LqOIFBIWeOAgeaLk+aJkeWSjOWZqOS7tu+8jOS4jeW6lOiEseemu+W5s+WPsOi1hOaWmeW9k+aIkOWbuuWumua1geeoi+OAgjwvcD4KPHNwYW4gaWQ9Im1vcmUiPjwvc3Bhbj4KCjxwPkREUjQg5LiN5piv566A5Y2V55qE4oCcRERSMyDmj5DpgJ/igJ3jgILlroPmlLnkuobkvpvnlLXjgIHmlLnkuobnq6/mjqXjgIHmlLnkuoYgQmFuayDnu4Tnu4fvvIzov5jlvJXlhaXkuoYgQ0EgcGFyaXR5IOWSjOWGmSBDUkPjgILmioogRERSMyDnmoTml7bluo/ooajnm7TmjqXlpZfliLAgRERSNCDkuIrvvIzkvJrlkIzml7bplJnlnKjlj4LmlbDnu4Tlkoznq6/mjqXnlLXljovkuKTlpITjgII8L3A+CjxoMiBpZD0iRERSNC3kuI4tRERSMy3nmoTlhbPplK7lt67lvIIiPjxhIGhyZWY9IiNERFI0LeS4ji1ERFIzLeeahOWFs+mUruW3ruW8giIgY2xhc3M9ImhlYWRlcmxpbmsiIHRpdGxlPSJERFI0IOS4jiBERFIzIOeahOWFs+mUruW3ruW8giI+PC9hPkREUjQg5LiOIEREUjMg55qE5YWz6ZSu5beu5byCPC9oMj48cD48aW1nIHNyYz0iL3VwbG9hZHMvZGRyLzEwLWRkcjQtY2hhbmdlLnN2ZyIgYWx0PSJERFIzIOS4jiBERFI0IOeahOWFs+mUruW3ruW8giIgbG9hZGluZz0ibGF6eSI+PC9wPgo8dGFibGU+Cjx0aGVhZD4KPHRyPgo8dGg+57u05bqmPC90aD4KPHRoPkREUjM8L3RoPgo8dGg+RERSNDwvdGg+CjwvdHI+CjwvdGhlYWQ+Cjx0Ym9keT48dHI+Cjx0ZD7kvpvnlLU8L3RkPgo8dGQ+MS41IFbvvIxWREQmI3gyRjtWRERRIOWQjOWOizwvdGQ+Cjx0ZD4xLjIgVu+8jFZQUCAyLjUgViDlj6bkvpvvvIxWRERRIOWPr+eLrOerizwvdGQ+CjwvdHI+Cjx0cj4KPHRkPkJhbmsg57uE57uHPC90ZD4KPHRkPjgg5Liq54us56uLIEJhbms8L3RkPgo8dGQ+eDQmI3gyRjt4OO+8mjQgQkfDlzQmI3gzRDsxNu+8m3gxNu+8mjIgQkfDlzQmI3gzRDs4PC90ZD4KPC90cj4KPHRyPgo8dGQ+6aKE5Y+WICYjeDJGOyDnqoHlj5E8L3RkPgo8dGQ+OG7vvIxCTDgg5oiWIEJDNDwvdGQ+Cjx0ZD44bu+8jEJMOCYjeDJGO0JDNO+8jOaWsOWiniAzRFMg5Y+Y5L2TPC90ZD4KPC90cj4KPHRyPgo8dGQ+5ZG95LukJiN4MkY75Zyw5Z2APC90ZD4KPHRkPuaXoOagoemqjDwvdGQ+Cjx0ZD5DQSBwYXJpdHnvvIzlj6/phY0gQUxFUlQjPC90ZD4KPC90cj4KPHRyPgo8dGQ+5pWw5o2u5oC757q/PC90ZD4KPHRkPlNTVEwtMTXvvIzkuK3lv4Pmir3lpLTnq6/mjqU8L3RkPgo8dGQ+UE9EMTLvvIjkvKrlvIDmvI/vvInvvIxEUSDnq6/mjqXoh7MgVkREUSYjeDNEOzEuMiBW77yMVlJFRkRRJiN4M0Q7MC42IFY8L3RkPgo8L3RyPgo8dHI+Cjx0ZD7lj6/pnaDmgKc8L3RkPgo8dGQ+4oCUPC90ZD4KPHRkPuWGmSBDUkPvvIg4IGJpdO+8ieOAgUNBIHBhcml0eeOAgTNEUyDloIblj6A8L3RkPgo8L3RyPgo8dHI+Cjx0ZD7pgJ/njoc8L3RkPgo8dGQ+ODAw4oCTMjEzMyBNVCYjeDJGO3M8L3RkPgo8dGQ+MTYwMOKAkzMyMDAgTVQmI3gyRjtzPC90ZD4KPC90cj4KPC90Ym9keT48L3RhYmxlPgo8cD7mnIDlrrnmmJPooqvlv73nlaXnmoTkuKTngrnvvJrkuIDmmK8gQmFuayBHcm91cCDorqnigJzlkIznu4TigJ3lkozigJzot6jnu4TigJ3nmoQgdFJSRCYjeDJGO3RDQ0QmI3gyRjt0V1RSIOWIhuaIkCBMJiN4MkY7UyDkuKTlpZfvvJvkuozmmK8gUE9EMTIg5pS55Y+Y5LqGIE9EVCDnmoTnq6/mjqXnlLXljovvvIzorq3nu4PkuI7kv6Hlj7flrozmlbTmgKfpg73pmo/kuYvlj5jljJbjgII8L3A+CjxoMiBpZD0iQmFuay1Hcm91cC3kuI4tdENDRC1MLXRDQ0QtUyI+PGEgaHJlZj0iI0JhbmstR3JvdXAt5LiOLXRDQ0QtTC10Q0NELVMiIGNsYXNzPSJoZWFkZXJsaW5rIiB0aXRsZT0iQmFuayBHcm91cCDkuI4gdENDRF9MICYjeDJGOyB0Q0NEX1MiPjwvYT5CYW5rIEdyb3VwIOS4jiB0Q0NEX0wgJiN4MkY7IHRDQ0RfUzwvaDI+PHA+PGltZyBzcmM9Ii91cGxvYWRzL2Rkci8xMS1iYW5rZ3JvdXAuc3ZnIiBhbHQ9IkJhbmsgR3JvdXAg57uT5p6E5LiO5ZCM57uEJiN4MkY76Leo57uE5YiX5ZG95Luk6Ze06ZqUIiBsb2FkaW5nPSJsYXp5Ij48L3A+CjxwPuW4uOingSBERFI0IHg0JiN4MkY7eDgg5Zmo5Lu25pyJIDQg5LiqIEJhbmsgR3JvdXDjgIHmr4/nu4QgNCDkuKogQmFua++8m3gxNiDlmajku7bliJnluLjop4EgMiDkuKogQmFuayBHcm91cOOAgeavj+e7hCA0IOS4qiBCYW5r44CC5LiL5pa55pe25bqP5Zu+5oyJIHg0JiN4MkY7eDgg55qEIDQg57uE57uT5p6E55S756S65oSP44CCTCYjeDJGO1Mg5pe25bqP6YCC55So5oCn5LiO5pWw5YC85LuN6KaB5oyJ55uu5qCH5Zmo5Lu255qE5L2N5a6944CB6YCf5bqm5qGj5ZKM5pWw5o2u5omL5YaM56Gu6K6k44CCPC9wPgo8dGFibGU+Cjx0aGVhZD4KPHRyPgo8dGg+5Y+C5pWwPC90aD4KPHRoPumAgueUqDwvdGg+Cjx0aD7lhbjlnovlhbPns7s8L3RoPgo8dGg+6aqM6K+B5YWz5rOoPC90aD4KPC90cj4KPC90aGVhZD4KPHRib2R5Pjx0cj4KPHRkPnRDQ0RfTDwvdGQ+Cjx0ZD7lkIzkuIAgQmFuayBHcm91cCDov57nu63liJflkb3ku6Q8L3RkPgo8dGQ+6L6D6ZW/PC90ZD4KPHRkPuiDjOmdoOiDjOivu+aYr+WQpuiiq+i/h+W6puS4suihjOWMljwvdGQ+CjwvdHI+Cjx0cj4KPHRkPnRDQ0RfUzwvdGQ+Cjx0ZD7kuI3lkIwgQmFuayBHcm91cCDov57nu63liJflkb3ku6Q8L3RkPgo8dGQ+6L6D55+tPC90ZD4KPHRkPui3qOe7hOW5tuihjOaYr+WQpuecn+eahOWPkeeUnzwvdGQ+CjwvdHI+Cjx0cj4KPHRkPnRSUkRfTDwvdGQ+Cjx0ZD7lkIznu4QgQUNUIOmXtOmalDwvdGQ+Cjx0ZD7ovoPplb88L3RkPgo8dGQ+5ZCM57uE6L+e57ut5byA6KGMPC90ZD4KPC90cj4KPHRyPgo8dGQ+dFJSRF9TPC90ZD4KPHRkPui3qOe7hCBBQ1Qg6Ze06ZqUPC90ZD4KPHRkPui+g+efrTwvdGQ+Cjx0ZD7nu4Tpl7TkuqTplJk8L3RkPgo8L3RyPgo8dHI+Cjx0ZD50V1RSX0wmI3gyRjtTPC90ZD4KPHRkPuWGmei9rOivuzwvdGQ+Cjx0ZD7liIYgTCYjeDJGO1M8L3RkPgo8dGQ+5pa55ZCR5YiH5o2iPC90ZD4KPC90cj4KPHRyPgo8dGQ+dEZBVzwvdGQ+Cjx0ZD7ku7vmhI/lm5vkuKogQUNUIOeahOa7keWKqOeql+WPozwvdGQ+Cjx0ZD7kuI7nu4Tml6DlhbM8L3RkPgo8dGQ+5aSaIEJhbmsg6L+e57ut5r+A5rS7PC90ZD4KPC90cj4KPC90Ym9keT48L3RhYmxlPgo8cD7ms6jmhI8gdENDRF9TIOS5i+WQjuS7jeimgea7oei2syB0UlJEX0wmI3gyRjtTIOS4jiB0RkFX77yM6Leo57uE5bm26KGM5LiN5piv5peg6ZmQ5Yi255qE44CCQmFuayDmqKHlvI/phY3plJnml7bvvIxjaGVja2VyIOS8mumAiemUmeWPguaVsOe7hO+8jOaKiuato+W4uOihjOS4uuaKpeaIkOi/neS+i+OAgjwvcD4KPGgyIGlkPSJXcml0ZS1MZXZlbGluZ++8muihpeWBvy1mbHktYnkt6LWw57q/5YGP5pacIj48YSBocmVmPSIjV3JpdGUtTGV2ZWxpbmfvvJrooaXlgb8tZmx5LWJ5Lei1sOe6v+WBj+aWnCIgY2xhc3M9ImhlYWRlcmxpbmsiIHRpdGxlPSJXcml0ZSBMZXZlbGluZ++8muihpeWBvyBmbHktYnkg6LWw57q/5YGP5pacIj48L2E+V3JpdGUgTGV2ZWxpbmfvvJrooaXlgb8gZmx5LWJ5IOi1sOe6v+WBj+aWnDwvaDI+PHA+PGltZyBzcmM9Ii91cGxvYWRzL2Rkci8xMi13cml0ZS1sZXZlbGluZy5zdmciIGFsdD0iV3JpdGUgTGV2ZWxpbmcg55qE5Y6f55CG5LiO6YCQ5a2X6IqC5omr5o+PIiBsb2FkaW5nPSJsYXp5Ij48L3A+CjxwPkREUjQgRElNTSDluLjop4EgZmx5LWJ5IOi1sOe6v+S8muiuqSBDSyDliLDovr7lkITpopcgRFJBTSDnmoTml7bliLvkuI3lkIzjgIJXcml0ZSBMZXZlbGluZyDkuK3mjqfliLblmajpqbHliqggRFFT77yMRFJBTSDlnKggQ0sg6YeH5qC354K55a+5IERRUyDlj5bmoLfvvIzlubbpgJrov4cgRFEg6L+U5Zue5Y+N6aaI77yb5o6n5Yi25Zmo6YCQIERRUyBsYW5lIOiwg+aVtOW7tui/n++8jOebtOWIsOWPjemmiOWPkeeUn+inhOWumueahOeKtuaAgei9rOaNou+8jOS7peS8sOiuoeivpSBsYW5lIOeahCBDSyYjeDJGO0RRUyDnm7jlr7nlgY/mlpzjgILovazmjaLngrnlkI7nmoTnm67moIflu7bov5/miJbkvZnph4/nlLEgUEhZJiN4MkY75Zmo5Lu26K6t57uD5rWB56iL5Yaz5a6a77yM5LiN6IO95oqK6K+755y85Zu+55qE4oCc6YCa6L+H56qX5Y+j5Lit54K54oCd5pa55rOV55u05o6l5aWX55So5YiwIFdyaXRlIExldmVsaW5n44CCPC9wPgo8dGFibGU+Cjx0aGVhZD4KPHRyPgo8dGg+6KeC5a+f54K5PC90aD4KPHRoPuato+W4uOeOsOixoTwvdGg+Cjx0aD7lvILluLjlkKvkuYk8L3RoPgo8L3RyPgo8L3RoZWFkPgo8dGJvZHk+PHRyPgo8dGQ+5q+P5Liq5a2X6IqC6YCa6YGT54us56uL5pS25pWbPC90ZD4KPHRkPjgmI3gyRjsxNiDmnaEgbGFuZSDlkIToh6rmnInlu7bov5/lgLw8L3RkPgo8dGQ+5Y+q6K6t57uD5LqG5LiA6YOo5YiGIGxhbmU8L3RkPgo8L3RyPgo8dHI+Cjx0ZD7ot7Plj5jnqpflj6PmnInlrr3luqY8L3RkPgo8dGQ+5a2Y5Zyo5LiA5q6156iz5a6a55qEIDAg5ZKMIDE8L3RkPgo8dGQ+56qX5Y+j5aSq56qE6K+05piO5L2Z6YeP5LiN6LazPC90ZD4KPC90cj4KPHRyPgo8dGQ+5aSaIFJhbmsg5YiG5Yir6K6t57uDPC90ZD4KPHRkPuavj+S4qiBDUyDkuIDnu4Tnu5Pmnpw8L3RkPgo8dGQ+5YWx55So5LiA57uE5YC85a+86Ie06auYIFJhbmsg5YaZ6ZSZPC90ZD4KPC90cj4KPC90Ym9keT48L3RhYmxlPgo8cD5SYW5r44CB6YCf5bqm5qGj44CB5ouT5omR5oiWIFBWVCDmnaHku7blj5jljJblkI7mmK/lkKbph43orq3vvIznlLHlubPlj7Dorq3nu4PnrZbnlaXlkowgUEhZIOiDveWKm+WGs+Wumu+8m+S4jeimgeWBh+iuvuavj+S4gOenjeWPmOWMlumDveW/hemhu+aXoOadoeS7tuaJp+ihjOWFqOWll+WIneWni+WMluiuree7g+OAgjwvcD4KPGgyIGlkPSJSZWFkLVRyYWluaW5n77ya55y85Zu+5omr5o+P5LiO6YCQ5L2N5Y675YGP5pacIj48YSBocmVmPSIjUmVhZC1UcmFpbmluZ++8muecvOWbvuaJq+aPj+S4jumAkOS9jeWOu+WBj+aWnCIgY2xhc3M9ImhlYWRlcmxpbmsiIHRpdGxlPSJSZWFkIFRyYWluaW5n77ya55y85Zu+5omr5o+P5LiO6YCQ5L2N5Y675YGP5pacIj48L2E+UmVhZCBUcmFpbmluZ++8muecvOWbvuaJq+aPj+S4jumAkOS9jeWOu+WBj+aWnDwvaDI+PHA+PGltZyBzcmM9Ii91cGxvYWRzL2Rkci8xMy1yZWFkLXRyYWluaW5nLnN2ZyIgYWx0PSLor7vorq3nu4PnmoTnnLzlm77miavmj4/kuI7pgJDkvY3lgY/mlpzooaXlgb8iIGxvYWRpbmc9ImxhenkiPjwvcD4KPHA+6K+75pa55ZCR55qE6Zq+54K55Zyo5LqO5pWw5o2u55SxIERSQU0g5Y+R5Ye677yM5o6n5Yi25Zmo5Y+q6IO96KKr5Yqo6YeH5qC344CC6K6t57uD6YCa5bi45Lul5bu26L+f5ZKMIFZyZWYg5Li66L205omr5o+P77yM57uf6K6h5q+P5Liq5qC854K555qE6YCa6L+H5oOF5Ya177yM5om+6YCa6L+H5Yy65Z+f77yI55y85Zu+77yJ55qE5Lit5b+D5L2c5Li66YeH5qC354K544CCPC9wPgo8cD7kuInnp43luLjop4Hlrp7njrDvvJo8L3A+Cjx1bD4KPGxpPk1QUiDmqKHlvI/vvJpEUkFNIOWGhemDqOS6p+eUn+WbuuWumuWbvuahiO+8iOWmgiAwMTAx4oCm77yJ77yM5o6n5Yi25Zmo5omr5o+P5bu26L+f5LiOIFZyZWbjgIJERFI0IOW4uOeUqOOAgjwvbGk+CjxsaT7or7vlhpnnjq/ot6/vvJrlhpnlhaXlt7Lnn6Xlm77moYjlho3or7vlm57vvIznlKjor6/noIHnjofmib7nnLzkuK3lv4PjgILpgILnlKjkuo7msqHmnIkgTVBSIOeahOWZqOS7tuOAgjwvbGk+CjxsaT7pgJDkvY3ljrvlgY/mlpzvvJpEUTDigJNEUTcg5ZCE6Ieq5Yiw6L6+5pe25Yi75LiN5ZCM77yM6K6t57uD5ZCO5q+P5p2hIGxhbmUg5L2/55So54us56uL5bu26L+f44CCPC9saT4KPC91bD4KPHA+6aqM6K+B5pe26KaB5YWz5rOo77ya5omr5o+P6IyD5Zu05piv5ZCm6KaG55uWIFBWVCDovrnnlYzjgIHorq3nu4PlpLHotKXmmK/lkKbmnInph43or5XjgIHliIfpopHlkI7mmK/lkKbph43mlrDorq3nu4PjgIHmr48gUmFuayDmmK/lkKbni6znq4vorq3nu4PjgII8L3A+CjxoMiBpZD0i6K+75YaZ5ZGo6L2s5LiO5aSaLVJhbmstT0RUIj48YSBocmVmPSIj6K+75YaZ5ZGo6L2s5LiO5aSaLVJhbmstT0RUIiBjbGFzcz0iaGVhZGVybGluayIgdGl0bGU9Iuivu+WGmeWRqOi9rOS4juWkmiBSYW5rIE9EVCI+PC9hPuivu+WGmeWRqOi9rOS4juWkmiBSYW5rIE9EVDwvaDI+PHA+PGltZyBzcmM9Ii91cGxvYWRzL2Rkci8yNy1kZHI0LXJ3LXR1cm5hcm91bmQuc3ZnIiBhbHQ9IkREUjQg6K+75YaZ5pa55ZCR5YiH5o2i5LiOIERR44CBRFFTIOaAu+e6v+WRqOi9rCIgbG9hZGluZz0ibGF6eSI+PC9wPgo8cD48aW1nIHNyYz0iL3VwbG9hZHMvZGRyLzI4LWRkcjQtbXVsdGlyYW5rLW9kdC5zdmciIGFsdD0iRERSNCDlpJogUmFuayDliIfmjaLml7bnmoQgQ1PjgIFPRFQg5LiOIFJUVCDphY3lkIgiIGxvYWRpbmc9ImxhenkiPjwvcD4KPHA+6K+75ZKM5YaZ5YWx55SoIERR77yM5pa55ZCR5YiH5o2i6ZyA6KaB5pe26Ze077yaPC9wPgo8dGFibGU+Cjx0aGVhZD4KPHRyPgo8dGg+5Zy65pmvPC90aD4KPHRoPue6puadnzwvdGg+Cjx0aD7ms6LlvaLnibnlvoE8L3RoPgo8L3RyPgo8L3RoZWFkPgo8dGJvZHk+PHRyPgo8dGQ+5YaZ6L2s6K+7PC90ZD4KPHRkPnRXVFJfTCYjeDJGO1M8L3RkPgo8dGQ+UkQg5LiN6IO96JC95Zyo5YaZIGJ1cnN0IOWGhTwvdGQ+CjwvdHI+Cjx0cj4KPHRkPuivu+i9rOWGmTwvdGQ+Cjx0ZD50UlRXPC90ZD4KPHRkPuimgeetiSBEUVMg5ZCO5a+877yIcG9zdGFtYmxl77yJ5LiOIERRIOmHiuaUvu+8m0REUjQg5rKh5pyJIFJEUVM8L3RkPgo8L3RyPgo8dHI+Cjx0ZD7og4zpnaDog4zor7s8L3RkPgo8dGQ+dENDRF9MJiN4MkY7UzwvdGQ+Cjx0ZD7mlbDmja7lj6/ku6Xov57nu63ovpPlh7o8L3RkPgo8L3RyPgo8dHI+Cjx0ZD7lpJogUmFuayDliIfmjaI8L3RkPgo8dGQ+Q1MgKyBPRFQmI3gyRjtSVFRfUEFSSzwvdGQ+Cjx0ZD5EUSDluYXluqbooqvmi4nkvY7jgIHnnLzlm77pl63lkIg8L3RkPgo8L3RyPgo8L3Rib2R5PjwvdGFibGU+CjxwPkREUjQgRFEg5L2/55SoIFBPRDEyIEkmI3gyRjtP77ybRFEg56uv5o6l44CBVlJFRkRRIOS7peWPiiBDQSYjeDJGO0NLIOaOpeaUtuerr+e7iOerr+aYr+S4jeWQjOamguW/te+8jOWunumZheeUteW5s+WSjOerr+aOpeaLk+aJkemcgOaMieWZqOS7tuS4juaooeWdl+iuvuiuoei1hOaWmeaguOWvueOAglJUVF9OT00mI3gyRjtSVFRfV1ImI3gyRjtSVFRfUEFSSyDkuI4gT0RUIOaXtuW6j+WPlyBSYW5rIOmFjee9ruOAgeivu+WGmeaWueWQkeWSjCBESU1NIOaLk+aJkeaOp+WItu+8jOS4jeiDveamguaLrOS4uuKAnOWGmeaXtuebruaghyBSYW5rIOS4gOWumuaJk+W8gOKAneOAguazouW9ouS4iuWmguaenOeci+WIsCBEUSDluYXluqblvILluLjmiJbor7vmlbDmja7lnKggUmFuayDliIfmjaLpmYTov5Hpmo/mnLrlh7rplJnvvIzlhYjmn6UgT0RUIOWSjCBDU+OAgjwvcD4KPGgyIGlkPSLpmLbmrrXoh6rmo4AiPjxhIGhyZWY9IiPpmLbmrrXoh6rmo4AiIGNsYXNzPSJoZWFkZXJsaW5rIiB0aXRsZT0i6Zi25q616Ieq5qOAIj48L2E+6Zi25q616Ieq5qOAPC9oMj48dGFibGU+Cjx0aGVhZD4KPHRyPgo8dGg+6IO95Yqb6aG5PC90aD4KPHRoPuiHquajgOmXrumimDwvdGg+Cjx0aD7ovr7moIfmoIflh4Y8L3RoPgo8L3RyPgo8L3RoZWFkPgo8dGJvZHk+PHRyPgo8dGQ+5Luj6ZmF5beu5byCPC90ZD4KPHRkPkREUjQg5Li65LuA5LmI6KaB5byV5YWlIEJhbmsgR3JvdXDvvJ88L3RkPgo8dGQ+6IO96IGU57O7IHRDQ0RfTCYjeDJGO1Mg5LiO5bm26KGM5bqmPC90ZD4KPC90cj4KPHRyPgo8dGQ+QmFuayBHcm91cDwvdGQ+Cjx0ZD50Q0NEX0wg5ZKMIHRDQ0RfUyDliIbliKvnuqbmnZ/ku4DkuYjvvJ88L3RkPgo8dGQ+6IO955S75Ye65Lik56eN6IOM6Z2g6IOM5bqP5YiXPC90ZD4KPC90cj4KPHRyPgo8dGQ+5YaZ5Z2H6KGhPC90ZD4KPHRkPuS4uuS7gOS5iOW/hemhu+mAkOWtl+iKgumAmumBk+WBmu+8nzwvdGQ+Cjx0ZD7og73op6Pph4ogZmx5LWJ5IOWBj+aWnDwvdGQ+CjwvdHI+Cjx0cj4KPHRkPuivu+iuree7gzwvdGQ+Cjx0ZD7nnLzlm77kuK3lv4PmmK/mgI7kuYjnoa7lrprnmoTvvJ88L3RkPgo8dGQ+6IO95o+P6L+w5bu26L+fICsgVnJlZiDmiavmj488L3RkPgo8L3RyPgo8dHI+Cjx0ZD5PRFQ8L3RkPgo8dGQ+UE9EMTIg5LiLIERRIOeahCBPRFQg56uv5o6l55S15Y6L5piv5aSa5bCR77yfPC90ZD4KPHRkPuiDveivtOWHuiBWRERRJiN4M0Q7MS4yIFbvvIzlubbljLrliIYgVlJFRkRRJiN4M0Q7MC42IFY8L3RkPgo8L3RyPgo8dHI+Cjx0ZD7pqozor4E8L3RkPgo8dGQ+5ZOq5Lqb546w6LGh6K+05piO4oCcQmFuayDmqKHlvI/phY3plJnkuobigJ3vvJ88L3RkPgo8dGQ+6IO95Li+5Ye65Zyw5Z2A5Yir5ZCN5LiO5pe25bqP6K+v5oqlPC90ZD4KPC90cj4KPC90Ym9keT48L3RhYmxlPgo8aDIgaWQ9IuWPguiAg+i1hOaWmSI+PGEgaHJlZj0iI+WPguiAg+i1hOaWmSIgY2xhc3M9ImhlYWRlcmxpbmsiIHRpdGxlPSLlj4LogIPotYTmlpkiPjwvYT7lj4LogIPotYTmlpk8L2gyPjx1bD4KPGxpPjxhIGhyZWY9Imh0dHBzOi8vd3d3Lm1vdXNlci5jb20vcGRmRG9jcy90bl80MDAzX2RkcjRfbmV0d29ya19kZXNpZ25fZ3VpZGUucGRmIj5NaWNyb24gRERSNCBOZXR3b3JraW5nIERlc2lnbiBHdWlkZe+8iHg0JiN4MkY7eDgg5LiOIHgxNiBCYW5rIEdyb3Vw77yJPC9hPjwvbGk+CjxsaT48YSBocmVmPSJodHRwczovL3d3dy5tb3VzZXIuY29tL2RhdGFzaGVldC8yLzY3MS9NaWNyb25fOGdiX2RkcjRfc2RyYW0tMzIzOTk4MS5wZGYjcGFnZT0xODciPk1pY3JvbiA4R2IgRERSNCBTRFJBTSDmlbDmja7miYvlhow8L2E+PC9saT4KPC91bD4KPGhyPgo8cD7kuIrkuIDnr4fvvJo8YSBocmVmPSIvMjAyNi8xMi8xMi9kZHIzLWNvbW1hbmQtaW5pdC10aW1pbmcvIj5ERFIzIOWNj+iuruivpuino++8muWIneWni+WMluOAgeWRveS7pOS4juaXtuW6j+mqjOivgTwvYT4gwrcg6L+U5Zue77yaPGEgaHJlZj0iLzIwMjYvMTEvMzAvbHBkZHI1LXZlcmlmaWNhdGlvbi1zdnQtdmlwLyI+RERSIOezu+WIl+ebruW9lTwvYT4gwrcg5LiL5LiA56+H77yaPGEgaHJlZj0iLzIwMjYvMTIvMTIvZGRyNS1zdWJjaGFubmVscy1lY2MtcmVmcmVzaC8iPkREUjUg5Y2P6K6u6K+m6Kej77ya5a2Q6YCa6YGT44CB5Yi35paw5LiOIE9uLWRpZSBFQ0M8L2E+PC9wPgo=</script>
+</div>
+
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer"><div class="passage-end-tag">
+  ------------- 本文结束 <i class="fa fa-paw"></i> 感谢阅读 -------------
+</div>
+
+
+
+          <div class="reward-container">
+  <div>请我一杯咖啡吧！</div>
+  <button>
+    赞赏
+  </button>
+  <div class="post-reward">
+      <div>
+        <img src="/images/wx.png" alt="nemo 微信">
+        <span>微信</span>
+      </div>
+      <div>
+        <img src="/images/alipay.png" alt="nemo 支付宝">
+        <span>支付宝</span>
+      </div>
+
+  </div>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/DDR4/" rel="tag"># DDR4</a>
+              <a href="/tags/Bank-Group/" rel="tag"># Bank Group</a>
+              <a href="/tags/%E8%AE%AD%E7%BB%83/" rel="tag"># 训练</a>
+              <a href="/tags/ODT/" rel="tag"># ODT</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/12/12/ddr3-command-init-timing/" rel="prev" title="DDR3 协议详解：初始化、命令与时序验证">
+                  <i class="fa fa-angle-left"></i> DDR3 协议详解：初始化、命令与时序验证
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/12/ddr5-subchannels-ecc-refresh/" rel="next" title="DDR5 协议详解：子通道、刷新与 On-die ECC">
+                  DDR5 协议详解：子通道、刷新与 On-die ECC <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments" id="lv-container" data-id="city" data-uid="MTAyMC80MzU4NC8yMDEyMw=="></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2019 – 
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">nemo</span>
+  </div>
+<div class="wordcount">
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-chart-line"></i>
+    </span>
+    <span title="站点总字数">271k</span>
+  </span>
+  <span class="post-meta-item">
+    <span class="post-meta-item-icon">
+      <i class="fa fa-coffee"></i>
+    </span>
+    <span title="站点阅读时长">16:27</span>
+  </span>
+</div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button" tabindex="0" aria-label="切换侧栏">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script src="/js/third-party/comments/livere.js" defer></script>
+<script src="/js/clicklove.js?v=2"></script>
+<script src="/js/a11y.js?v=3"></script>
+<script src="/js/live2d-autoload.js?v=12"></script>
+
+<script src="/js/pdf-gate.js?v=10"></script>
+
+<script src="/js/busuanzi.js?v=1"></script>
+
+<div class="sidebar-music" id="sidebar-music">
+  <div class="sidebar-music-head">
+    <span class="sidebar-music-brand"><i class="fa fa-headphones"></i> NEMO FM</span>
+    <button type="button" class="sidebar-music-status" id="nemo-music-status" aria-live="polite">连接中</button>
+  </div>
+  <div class="nemo-player" id="nemo-player">
+    <div class="nemo-player-loading">正在连接音乐源…</div>
+  </div>
+</div>
+<script src="/js/nemo-player.js?v=8"></script>
+
+</body>
+</html>

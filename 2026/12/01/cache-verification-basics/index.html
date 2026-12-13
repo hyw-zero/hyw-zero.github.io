@@ -102,9 +102,6 @@
 
 <link rel="preconnect" href="https://busuanzi.ibruce.info">
 <link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
-<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
-<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
-<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
 <link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 
@@ -208,18 +205,18 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">56</span>
+          <span class="site-state-item-count">64</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
       <div class="site-state-item site-state-categories">
           <a href="/categories/">
-        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-count">11</span>
         <span class="site-state-item-name">分类</span></a>
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">151</span>
+        <span class="site-state-item-count">170</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -491,11 +488,11 @@
 <li><strong>空间局部性</strong>：地址 A 被访问后，其相邻地址可能随即被访问，典型来源为数组顺序遍历与顺序取指。</li>
 </ul>
 <p>空间局部性解释了 Cache 以行为单位、而非以字节为单位搬运数据的原因。一次缺失将整行装入，后续相邻访问即可命中。若程序访存本身接近随机，较大的行宽反而会浪费带宽并挤占有效数据。</p>
-<p>用一个最直观的例子说明：对 <code>int arr[10][128]</code> 全部写 1，下面两种循环在 C 语言层完全等价，但对 Cache 的代价相差一个数量级。</p>
-<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/* 行优先：地址连续 +1，一次 fill 的 16 个 int 都会被用到 */</span></span><br><span class="line"><span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++)</span><br><span class="line">        <span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; <span class="number">128</span>; j++)</span><br><span class="line">                arr[i][j] = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">/* 列优先：地址步进 128 × 4 B = 512 B，每行只取 1 个数 */</span></span><br><span class="line"><span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; <span class="number">128</span>; j++)</span><br><span class="line">        <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">10</span>; i++)</span><br><span class="line">                arr[j][i] = <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
+<p>用一个最直观的例子说明：对 <code>int arr[1024][128]</code> 全部写 1，下面两种循环在 C 语言层完全等价，但对 Cache 的代价相差约一个数量级（16 倍）。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">/* 行优先：地址连续 +1，一次 fill 的 16 个 int 都会被用到 */</span></span><br><span class="line"><span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">1024</span>; i++)</span><br><span class="line">        <span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; <span class="number">128</span>; j++)</span><br><span class="line">                arr[i][j] = <span class="number">1</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">/* 列优先：地址步进 128 × 4 B = 512 B，每行只取 1 个数 */</span></span><br><span class="line"><span class="keyword">for</span> (j = <span class="number">0</span>; j &lt; <span class="number">128</span>; j++)</span><br><span class="line">        <span class="keyword">for</span> (i = <span class="number">0</span>; i &lt; <span class="number">1024</span>; i++)</span><br><span class="line">                arr[i][j] = <span class="number">1</span>;</span><br></pre></td></tr></table></figure>
 
 <p><img src="/uploads/cache/17-locality.svg" alt="局部性：行优先与列优先遍历的访存差异" loading="lazy"></p>
-<p>假设 <code>int</code> 为 4 B、cache line 为 64 B，一行可容纳 16 个元素：行优先约需 1280&#x2F;16 &#x3D; 80 次行填充；列优先每次访问都落在不同行，最多可达 1280 次缺失。这也是“为什么 cache line 不做成 1 字节”的答案：若一字节一个 tag，tag 阵列面积会吞掉容量收益；整行搬运正是以少量 tag 管理一段连续数据的折中。</p>
+<p>假设 <code>int</code> 为 4 B、cache line 为 64 B，一行可容纳 16 个元素：行优先约需 131072&#x2F;16 &#x3D; 8192 次行填充；列优先每次访问都落在不同行，最多可达 131072 次缺失。该数组为 512 KB，已超过常见 32 KB L1，因此列优先无法依靠 Cache 容量把整列留在片上。这也是“为什么 cache line 不做成 1 字节”的答案：若一字节一个 tag，tag 阵列面积会吞掉容量收益；整行搬运正是以少量 tag 管理一段连续数据的折中。</p>
 <table>
 <thead>
 <tr>
@@ -549,7 +546,7 @@
 </tr>
 <tr>
 <td>存储单元</td>
-<td>6 管触发器结构</td>
+<td>6 管双稳态单元</td>
 <td>1 管 1 电容</td>
 <td>由 SRAM 阵列构成</td>
 </tr>
@@ -1020,7 +1017,7 @@
 </tr>
 </tbody></table>
 <p><img src="/uploads/cache/20-set-associative.svg" alt="2-way 组相联：同一 index 的两路如何分担冲突" loading="lazy"></p>
-<p>三次访问在直接映射下全部缺失，在 2-way 下只有前两次缺失。这就是组相联降低<strong>冲突缺失</strong>的本质：给 index 相同的地址提供更多可放置位置，而不是增加 Cache 总容量。</p>
+<p>三次访问在直接映射下全部缺失。在 2-way 下，0x00 与 0x40 可共存于同一组，第三次访问 0x80 仍会缺失并淘汰一行；若随后再次访问 0x00 或 0x40，2-way 可命中，而直接映射仍需替换。这就是组相联降低<strong>冲突缺失</strong>的本质：给 index 相同的地址提供更多可放置位置，而不是增加 Cache 总容量。</p>
 <h4 id="2-4-2-查找路径与硬件代价"><a href="#2-4-2-查找路径与硬件代价" class="headerlink" title="2.4.2 查找路径与硬件代价"></a>2.4.2 查找路径与硬件代价</h4><p>一次组相联查找包含六步：拆出 offset&#x2F;index → 按 index 读出该组全部 W 路的 tag 与 data → W 个 tag 与地址 tag 并行比较 → <code>valid &amp;&amp; tag_match</code> 产生 hit → MUX 选出命中路的数据 → 若 miss 则由替换状态选出 victim 并发起填充。</p>
 <p>代价随 W 增长：</p>
 <table>
@@ -1385,7 +1382,7 @@
 <p>部分写需要特别注意。若一次写仅覆盖行内若干字节，实现必须依据字节使能更新对应字节，而未覆盖的字节应保持原值。若实现以整行覆盖方式处理部分写，将破坏同一行内的其他数据，且该错误往往在后续读取相邻变量时才暴露。</p>
 <h3 id="3-3-Write-Through-与-Write-Back"><a href="#3-3-Write-Through-与-Write-Back" class="headerlink" title="3.3 Write Through 与 Write Back"></a>3.3 Write Through 与 Write Back</h3><p>两种写策略的差异在于何时将修改传播至下级：</p>
 <ul>
-<li><strong>write-through（写直达）</strong>：每次写命中同时更新 Cache 与下级。实现简单，任意时刻主存均为最新值；代价是每次写都占用下级带宽。</li>
+<li><strong>write-through（写直达）</strong>：每次写命中同时更新 Cache 与下级。实现简单，写缓冲排空后主存即为最新值；代价是每次写都占用下级带宽。</li>
 <li><strong>write-back（写回）</strong>：写命中仅修改 Cache，并将该行标记为 dirty；直至该行被替换或显式 clean 才写回下级。该方式可显著节省带宽，但引入主存可能为旧值的窗口期。</li>
 </ul>
 <table>
@@ -1408,7 +1405,7 @@
 </tr>
 <tr>
 <td>主存一致性</td>
-<td>始终为最新值</td>
+<td>最终为最新值（经写缓冲）</td>
 <td>可能滞后</td>
 </tr>
 <tr>
@@ -1494,7 +1491,7 @@
 <tr>
 <td>WT + WA</td>
 <td>先填充再修改并写下级</td>
-<td>主存始终为最新值</td>
+<td>主存最终为最新值</td>
 <td>带宽消耗翻倍</td>
 </tr>
 <tr>
@@ -1542,10 +1539,10 @@
 </tbody></table>
 <p>判断依据为数据的新旧归属：处理器写入、设备读取时，最新数据位于 Cache，必须执行 clean；设备写入、处理器读取时，最新数据位于主存，必须执行 invalidate。</p>
 <p>多数缺陷并非源于遗漏 clean，而是未等待其完成。维护指令通常为异步操作，执行完毕仅表示请求已发出。因此中间必须插入 barrier：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">写 buffer</span><br><span class="line">DC CVAC   buffer, size     // clean</span><br><span class="line">DSB                        // 等待 clean 实际完成</span><br><span class="line">启动 DMA                   // 此时主存中才是新值</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">写 buffer</span><br><span class="line">clean_cache_range(buffer, size)   // 逐行执行 DC CVAC</span><br><span class="line">DSB                              // 等待 clean 实际完成</span><br><span class="line">启动 DMA                         // 此时主存中才是新值</span><br></pre></td></tr></table></figure>
 
 <p>设备写入、处理器读取方向的顺序为：</p>
-<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">等待 DMA 完成（中断或轮询）</span><br><span class="line">DC IVAC   buffer, size     // invalidate</span><br><span class="line">DSB</span><br><span class="line">读 buffer</span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">等待 DMA 完成（中断或轮询）</span><br><span class="line">invalidate_cache_range(buffer, size)   // 逐行执行 DC IVAC</span><br><span class="line">DSB</span><br><span class="line">读 buffer</span><br></pre></td></tr></table></figure>
 
 <p>此外，维护指令以行为粒度生效，若缓冲区未按行对齐，将影响相邻变量：</p>
 <table>
@@ -1579,7 +1576,7 @@
 </tbody></table>
 <p>下图对比正确与错误两种流程：未执行 clean 时，DMA 读取到主存中的旧数据，且处理器后续仍可能命中 Cache 中的新副本，导致双方长期不一致。</p>
 <p><a href="/uploads/cache/16-dma-maintenance.svg"><img src="/uploads/cache/16-dma-maintenance.svg" alt="DMA 与 Cache 维护：clean 与 invalidate 的正确用法，以及遗漏 clean 时的过期数据" loading="lazy"></a></p>
-<p>还有一种容易被忽略的一致性场景：指令 Cache（iCache）与数据 Cache（dCache）并不共享同一份副本。自修改代码、JIT 生成代码或加载动态补丁时，处理器通过 dCache 写入新指令，取指却可能仍从 iCache 命中旧指令。正确流程是写指令后执行数据同步与指令同步屏障（例如 ARM 的 <code>DC CVAC</code> + <code>DSB</code> + <code>IC IVAU</code> + <code>ISB</code>），再跳转到新代码。验证时应覆盖“写入后立即取指”“跨核取指”“iCache 已缓存旧行”三种组合；只比数据阵列而不比取指路径，会漏掉这一类缺陷。</p>
+<p>还有一种容易被忽略的一致性场景：指令 Cache（iCache）与数据 Cache（dCache）并不共享同一份副本。自修改代码、JIT 生成代码或加载动态补丁时，处理器通过 dCache 写入新指令，取指却可能仍从 iCache 命中旧指令。正确流程是写指令后执行数据与指令 Cache 维护（例如 ARM 的 <code>DC CVAU</code> + <code>DSB</code> + <code>IC IVAU</code> + <code>ISB</code>），再跳转到新代码。验证时应覆盖“写入后立即取指”“跨核取指”“iCache 已缓存旧行”三种组合；只比数据阵列而不比取指路径，会漏掉这一类缺陷。</p>
 <h3 id="3-6-第三阶段自检"><a href="#3-6-第三阶段自检" class="headerlink" title="3.6 第三阶段自检"></a>3.6 第三阶段自检</h3><table>
 <thead>
 <tr>
@@ -1612,7 +1609,7 @@
 <td>能说明自修改代码为何必须同时做数据与指令屏障</td>
 </tr>
 </tbody></table>
-<h2 id="第四阶段：Cache-高级机制"><a href="#第四阶段：Cache-高级机制" class="headerlink" title="第四阶段：Cache 高级机制"></a>第四阶段：Cache 高级机制</h2><p>前三个阶段描述了单核、单层 Cache 的基本行为。本阶段从六个维度扩展：替换策略决定淘汰对象，状态位描述行的一致性属性，MESI 类协议协调多核副本，store buffer 与内存模型决定多个地址的顺序语义，伪共享揭示布局对一致性的放大效应，多级层次决定容量与延迟的分配。这些机制共同决定 Cache 在高负载与多核场景下的正确性与性能：前者属于高速缓存一致性，中者属于内存一致性，二者不能互相替代。</p>
+<h2 id="第四阶段：Cache-高级机制"><a href="#第四阶段：Cache-高级机制" class="headerlink" title="第四阶段：Cache 高级机制"></a>第四阶段：Cache 高级机制</h2><p>前三个阶段描述了单核、单层 Cache 的基本行为。本阶段从六个维度扩展：替换策略决定淘汰对象，状态位描述行的一致性属性，MESI 类协议协调多核副本，store buffer 与内存模型决定多个地址的顺序语义，伪共享揭示布局对一致性的放大效应，多级层次决定容量与延迟的分配。这些机制共同决定 Cache 在高负载与多核场景下的正确性与性能：其中 MESI 类协议解决缓存一致性（cache coherence），store buffer 与内存模型解决内存一致性（memory consistency），二者不能互相替代。</p>
 <h3 id="4-1-Replacement-Policy"><a href="#4-1-Replacement-Policy" class="headerlink" title="4.1 Replacement Policy"></a>4.1 Replacement Policy</h3><p>替换策略仅在一个组内所有路均为 valid 时才实际生效。其目标是在无法预知未来访问的前提下，尽可能保留后续仍会被访问的行，硬件只能依据历史访问信息进行近似。</p>
 <table>
 <thead>
@@ -1915,7 +1912,7 @@
 </tr>
 </tbody></table>
 <p>随机策略的验证方式不同：由于结果不可复现，无法逐次比对 victim 选择，只能检查其合法性（必须选择有效路）与统计分布（各路的选中频率应接近均匀）。若实现使用伪随机数发生器，还需覆盖种子复位与序列重复性。</p>
-<h3 id="4-4-Cache-Coherence"><a href="#4-4-Cache-Coherence" class="headerlink" title="4.4 Cache Coherence"></a>4.4 Cache Coherence</h3><p>单核 Cache 仅需保证自身副本的正确性；多核系统还需保证其他核持有的副本不会长期处于过期状态。一致性协议需要满足的基本性质为：对同一地址的写操作，最终在所有核上呈现一致的顺序。</p>
+<h3 id="4-4-Cache-Coherence"><a href="#4-4-Cache-Coherence" class="headerlink" title="4.4 Cache Coherence"></a>4.4 Cache Coherence</h3><p>单核 Cache 仅需保证自身副本的正确性；多核系统还需保证其他核持有的副本不会长期处于过期状态。一致性协议需要满足的基本性质为：对同一地址的所有访问（读与写）必须存在一个全序，且一次写最终能被所有核观察到。</p>
 <h4 id="4-4-1-两种拓扑"><a href="#4-4-1-两种拓扑" class="headerlink" title="4.4.1 两种拓扑"></a>4.4.1 两种拓扑</h4><table>
 <thead>
 <tr>
@@ -1960,7 +1957,7 @@
 <td>列表维护、owner 写回、并发串行化</td>
 </tr>
 </tbody></table>
-<p>snooping 方式协议简单、状态数量少、延迟较低，适用于核数较少的系统；其缺点在于每次事务均需广播，带宽与功耗随核数线性增长。directory 方式在 LLC 或互连中维护 sharer 列表与 owner 信息，具备良好可扩展性，但目录本身占用面积，且目录项逐出时需回主存重建信息。</p>
+<p>snooping 方式协议简单、状态数量少、延迟较低，适用于核数较少的系统；其缺点在于每次事务均需广播，带宽与功耗随核数线性增长。directory 方式在 LLC 或互连中维护 sharer 列表与 owner 信息，具备良好可扩展性，但目录本身占用面积，且目录项逐出时需失效对应副本或回写目录信息，否则会丢失 sharer&#x2F;owner 记录。</p>
 <p>下图对比两种拓扑：左侧为共享总线上的广播，右侧为目录按 sharer 列表点对点通知。</p>
 <p><a href="/uploads/cache/08-snoop-directory.svg"><img src="/uploads/cache/08-snoop-directory.svg" alt="snooping 广播式与 directory 目录式两种一致性拓扑" loading="lazy"></a></p>
 <h4 id="4-4-2-snoop-事务"><a href="#4-4-2-snoop-事务" class="headerlink" title="4.4.2 snoop 事务"></a>4.4.2 snoop 事务</h4><p>无论采用何种拓扑，snoop 侧均需定义若干事务类型。各厂商命名不同，语义基本一致：</p>
@@ -1994,7 +1991,7 @@
 <tr>
 <td>Writeback</td>
 <td>持有者至下级</td>
-<td>仅将脏行写回下级，副本可保留</td>
+<td>将脏行写回下级，通常同时逐出副本</td>
 <td>无</td>
 </tr>
 <tr>
@@ -2247,7 +2244,7 @@
 <h4 id="4-4-5-原子操作"><a href="#4-4-5-原子操作" class="headerlink" title="4.4.5 原子操作"></a>4.4.5 原子操作</h4><p>多核程序依赖原子操作实现 compare-and-swap、fetch-add 与自旋锁。硬件实现原子性主要有两条路线：</p>
 <ul>
 <li><strong>LL&#x2F;SC</strong>：<code>LDXR</code> 读取地址并在本地 exclusive monitor 中登记独占标记，<code>STXR</code> 在标记仍有效时写入并返回成功。任何可能破坏原子性的行为均会清除登记，包括其他核写入该行、该行被逐出、上下文切换与异常返回。</li>
-<li><strong>CAS</strong>：在下级或互连中完成读、比较、写三个动作，期间不释放独占权。硬件实现更复杂，但软件无需重试循环。</li>
+<li><strong>CAS</strong>：在下级或互连中完成读、比较、写三个动作，期间不释放独占权。硬件实现更复杂；单次 CAS 不会伪失败，但比较条件不满足时，软件仍需按算法重试。</li>
 </ul>
 <table>
 <thead>
@@ -2274,8 +2271,8 @@
 </tr>
 <tr>
 <td>软件负担</td>
-<td>必须循环重试</td>
-<td>单条指令即可</td>
+<td>需处理伪失败并循环重试</td>
+<td>无伪失败，但比较失败时仍需重试</td>
 </tr>
 <tr>
 <td>硬件复杂度</td>
@@ -2351,7 +2348,7 @@
 </ol>
 <p>这种现象称为<strong>伪共享（false sharing）</strong>：变量之间没有逻辑共享，却因布局落入同一行而相互干扰。功能比对通常不会失败，但带宽和延迟会被无谓消耗。</p>
 <p><img src="/uploads/cache/19-false-sharing.svg" alt="伪共享：两个无关变量落在同一 cache line" loading="lazy"></p>
-<p>对策是让被不同核频繁写的变量按 cache line 对齐：Linux 使用 <code>__cacheline_aligned_in_smp</code>，C11 可用 <code>alignas(64)</code>，代价是最多 63 B 的填充。验证侧不应只把伪共享当成软件问题：测试计划应包含“多核写相邻变量”的激励，并用 snoop Invalid 计数、M→I→M 跳变次数作为性能覆盖点。若两个被不同核频繁写的变量落在同一行，即使数据比对全过，也应报性能缺陷。</p>
+<p>对策是让被不同核频繁写的变量按 cache line 对齐：Linux 使用 <code>____cacheline_aligned_in_smp</code>，C11 可用 <code>alignas(64)</code>，代价是最多 63 B 的填充。验证侧不应只把伪共享当成软件问题：测试计划应包含“多核写相邻变量”的激励，并用 snoop Invalid 计数、M→I→M 跳变次数作为性能覆盖点。若两个被不同核频繁写的变量落在同一行，即使数据比对全过，也应报性能缺陷。</p>
 <h3 id="4-7-Multi-level-Cache"><a href="#4-7-Multi-level-Cache" class="headerlink" title="4.7 Multi-level Cache"></a>4.7 Multi-level Cache</h3><p>现代 SoC 通常配置多级 Cache：L1 私有、L2 簇内共享、L3 全局共享。多级之间除容量与延迟差异外，还存在一项必须明确定义的属性，即包含关系。</p>
 <table>
 <thead>
@@ -2836,9 +2833,9 @@
 <td>首次缺失，其后全部命中</td>
 </tr>
 <tr>
-<td>同组不同 tag 交替访问</td>
+<td>同组 W+1 个 tag 循环访问</td>
 <td>验证冲突替换</td>
-<td>每次均缺失，victim 正确</td>
+<td>每次均缺失，victim 符合替换策略</td>
 </tr>
 <tr>
 <td>跨行写</td>
@@ -3250,7 +3247,7 @@
 <ol>
 <li>排除模型问题：单核执行相同序列，全部通过。</li>
 <li>定位首个错误：核 1 读取旧值的地址，恰为核 0 刚刚写入的地址。</li>
-<li>检查状态：核 0 处于 M，核 1 处于 S，但核 1 的 S 状态数据为旧值。</li>
+<li>检查状态：核 0 处于 M；核 1 的状态位已变为 I，但数据通路仍返回旧值。</li>
 <li>关键发现：核 0 由 S 升级至 M 时发出 BusUpgr，核 1 收到后将状态改为 I，但未使数据通路真正失效。</li>
 <li>根因：失效信号仅更新状态位，未清除 data 与 valid 的读通路，导致核 1 在状态为 I 的瞬间仍可读取旧数据。</li>
 </ol>
@@ -3503,6 +3500,9 @@
                 </a>
             </div>
             <div class="post-nav-item">
+                <a href="/2026/12/12/ddr-foundation-basics/" rel="next" title="DDR 基础：DRAM 原理、Bank 与地址映射">
+                  DDR 基础：DRAM 原理、Bank 与地址映射 <i class="fa fa-angle-right"></i>
+                </a>
             </div>
           </div>
     </footer>
@@ -3534,13 +3534,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">266k</span>
+    <span title="站点总字数">271k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">16:07</span>
+    <span title="站点阅读时长">16:27</span>
   </span>
 </div>
 <div class="busuanzi-count">
@@ -3578,7 +3578,7 @@
 <script src="/js/third-party/comments/livere.js" defer></script>
 <script src="/js/clicklove.js?v=2"></script>
 <script src="/js/a11y.js?v=3"></script>
-<script src="/js/live2d-autoload.js?v=11"></script>
+<script src="/js/live2d-autoload.js?v=12"></script>
 
 <script src="/js/busuanzi.js?v=1"></script>
 

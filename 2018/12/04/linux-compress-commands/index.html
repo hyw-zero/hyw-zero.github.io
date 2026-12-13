@@ -77,9 +77,6 @@
 
 <link rel="preconnect" href="https://busuanzi.ibruce.info">
 <link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
-<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
-<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
-<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
 <link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 
@@ -183,18 +180,18 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">56</span>
+          <span class="site-state-item-count">64</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
       <div class="site-state-item site-state-categories">
           <a href="/categories/">
-        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-count">11</span>
         <span class="site-state-item-name">分类</span></a>
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">151</span>
+        <span class="site-state-item-count">170</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -441,7 +438,7 @@
 <li><strong>磁盘空间</strong>：压缩和解压都需要额外空间，操作大文件前先 <code>df -h</code> 看一眼。</li>
 <li><strong>权限与属主</strong>：解压系统备份时用 <code>tar -p</code> 保留权限；解压到系统目录时确认 <code>-C</code> 指向正确位置。</li>
 </ol>
-<h2 id="8-一页速查"><a href="#8-一页速查" class="headerlink" title="8. 一页速查"></a>8. 一页速查</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 打包压缩</span></span><br><span class="line">tar -czf backup.tar.gz <span class="built_in">dir</span>/</span><br><span class="line"><span class="comment"># 解压</span></span><br><span class="line">tar -xzf backup.tar.gz</span><br><span class="line"><span class="comment"># 查看</span></span><br><span class="line">tar -tzf backup.tar.gz</span><br><span class="line"><span class="comment"># 解压到指定目录</span></span><br><span class="line">tar -xzf backup.tar.gz -C /target</span><br><span class="line"><span class="comment"># zip 压缩目录</span></span><br><span class="line">zip -r backup.zip <span class="built_in">dir</span>/</span><br><span class="line"><span class="comment"># zip 解压</span></span><br><span class="line">unzip backup.zip -d /target</span><br><span class="line"><span class="comment"># 测试压缩包</span></span><br><span class="line">gzip -t backup.tar.gz</span><br></pre></td></tr></table></figure>
+<h2 id="8-一页速查"><a href="#8-一页速查" class="headerlink" title="8. 一页速查"></a>8. 一页速查</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 打包压缩</span></span><br><span class="line">tar -czf backup.tar.gz <span class="built_in">dir</span>/</span><br><span class="line"><span class="comment"># 解压</span></span><br><span class="line">tar -xzf backup.tar.gz</span><br><span class="line"><span class="comment"># 查看</span></span><br><span class="line">tar -tzf backup.tar.gz</span><br><span class="line"><span class="comment"># 解压到指定目录</span></span><br><span class="line">tar -xzf backup.tar.gz -C /target</span><br><span class="line"><span class="comment"># zip 压缩目录</span></span><br><span class="line">zip -r backup.zip <span class="built_in">dir</span>/</span><br><span class="line"><span class="comment"># zip 解压</span></span><br><span class="line">unzip backup.zip -d /target</span><br><span class="line"><span class="comment"># 测试归档完整性</span></span><br><span class="line">tar -tzf backup.tar.gz &gt; /dev/null</span><br></pre></td></tr></table></figure>
 
 <blockquote>
 <p>记住一句话：<strong>tar 负责打包，gzip&#x2F;bzip2&#x2F;xz 负责压缩，zip&#x2F;7z 一条命令全包</strong>。</p>
@@ -535,13 +532,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">266k</span>
+    <span title="站点总字数">271k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">16:07</span>
+    <span title="站点阅读时长">16:27</span>
   </span>
 </div>
 <div class="busuanzi-count">
@@ -579,7 +576,7 @@
 <script src="/js/third-party/comments/livere.js" defer></script>
 <script src="/js/clicklove.js?v=2"></script>
 <script src="/js/a11y.js?v=3"></script>
-<script src="/js/live2d-autoload.js?v=11"></script>
+<script src="/js/live2d-autoload.js?v=12"></script>
 
 <script src="/js/busuanzi.js?v=1"></script>
 

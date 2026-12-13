@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" width="1100" height="650" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR4 刷新与器件选配 RFM</title>
+<desc id="desc">LPDDR4 的全 Bank 与单 Bank 刷新阻塞窗口，并提示 RFM / RAA 支持需按器件修订确认</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="650" fill="#fff"/>
+<text x="40" y="40" class="title">LPDDR4 / 4X 刷新：REFab、REFpb 与器件选配 RFM</text><text x="1060" y="40" class="s" text-anchor="end">第五阶段 · LPDDR4</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="40" y="86" width="1020" height="186" class="panel" rx="8"/><text x="60" y="118" class="t2">REFab：整通道刷新，所有 Bank 在 tRFCab 窗口内不可访问</text><rect x="78" y="158" width="190" height="58" class="box4" rx="8"/><text x="173" y="194" class="m2" text-anchor="middle">所有 Bank 预充电</text><line x1="268" y1="187" x2="314" y2="187" class="arrow" marker-end="url(#a)"/><rect x="322" y="158" width="190" height="58" class="box3" rx="8"/><text x="417" y="194" class="m2" text-anchor="middle">REFab</text><line x1="512" y1="187" x2="558" y2="187" class="ar" marker-end="url(#ar)"/><rect x="566" y="158" width="190" height="58" class="bad" rx="8"/><text x="661" y="194" class="m2" text-anchor="middle">全通道阻塞 · tRFCab</text><line x1="756" y1="187" x2="802" y2="187" class="arrow" marker-end="url(#a)"/><rect x="810" y="158" width="190" height="58" class="box4" rx="8"/><text x="905" y="194" class="m2" text-anchor="middle">所有 Bank 恢复</text><rect x="40" y="294" width="1020" height="186" class="panel" rx="8"/><text x="60" y="326" class="t2">REFpb：刷新目标 Bank；其他 Bank 是否可并行取决于器件时序</text><text x="78" y="378" class="m">Bank 0</text><rect x="230" y="348" width="250" height="48" class="bad" rx="8"/><text x="355" y="378" class="m2" text-anchor="middle">REFpb → 等待 tRFCpb</text><text x="540" y="378" class="errt">Bank 0 暂不可访问</text><text x="78" y="438" class="m">Bank 1+</text><rect x="230" y="408" width="620" height="48" class="good" rx="8"/><text x="540" y="438" class="m2" text-anchor="middle">可继续调度其他 Bank（需满足约束）</text><text x="40" y="526" class="bluet">RFM 支持与命令形式</text><rect x="250" y="496" width="810" height="92" class="box3" rx="8"/><text x="276" y="528" class="s">部分 LPDDR4/4X 器件修订包含 RFM / RAA 支持；是否可用及计数、时序要求按目标 part 手册确认。</text><text x="276" y="558" class="warnt">不要把 RFM 一概视作 LPDDR5 / DDR5 专属功能。</text><text x="40" y="622" class="mut">REFab / REFpb 的 tRFC 与可并行范围同样以目标器件和配置为准。</text>
+</svg>

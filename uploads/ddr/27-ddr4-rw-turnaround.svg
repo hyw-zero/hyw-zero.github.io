@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 650" width="1100" height="650" role="img" aria-labelledby="title desc">
+<title id="title">DDR4 读写方向切换与总线周转</title>
+<desc id="desc">DDR4 写转读的 tWTR_L/S、读转写的 tRTW，以及控制器和 DRAM 对 DQ/DQS 的驱动切换</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="650" fill="#fff"/>
+<text x="40" y="40" class="title">DDR4 读写方向切换与 DQ / DQS 总线周转</text><text x="1060" y="40" class="s" text-anchor="end">第三阶段 · DDR4</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="40" y="98" width="1020" height="160" class="panel" rx="8"/><text x="60" y="128" class="t2">写转读：WR → tWTR_L/S → RD</text><rect x="70" y="154" width="300" height="58" class="box3" rx="8"/><text x="220" y="189" class="m2" text-anchor="middle">控制器驱动 DQ / DQS</text><rect x="420" y="154" width="250" height="58" class="box3" rx="8"/><text x="545" y="189" class="m2" text-anchor="middle">写后周转</text><rect x="720" y="154" width="300" height="58" class="box4" rx="8"/><text x="870" y="189" class="m2" text-anchor="middle">DRAM 驱动 DQ / DQS</text><line x1="370" y1="183" x2="412" y2="183" class="arrow" marker-end="url(#a)"/><line x1="670" y1="183" x2="712" y2="183" class="arrow" marker-end="url(#a)"/><text x="70" y="240" class="s">DQ / DQS 不能由两个方向同时驱动；间隔依 bank group、ODT 与数据后导时序计算。</text><rect x="40" y="282" width="1020" height="160" class="panel" rx="8"/><text x="60" y="312" class="t2">读转写：RD → tRTW → WR</text><rect x="70" y="338" width="300" height="58" class="box4" rx="8"/><text x="220" y="373" class="m2" text-anchor="middle">DRAM 驱动 DQ / DQS</text><rect x="420" y="338" width="250" height="58" class="box3" rx="8"/><text x="545" y="373" class="m2" text-anchor="middle">读后导 + 总线释放</text><rect x="720" y="338" width="300" height="58" class="box4" rx="8"/><text x="870" y="373" class="m2" text-anchor="middle">控制器驱动 DQ / DQS</text><line x1="370" y1="367" x2="412" y2="367" class="arrow" marker-end="url(#a)"/><line x1="670" y1="367" x2="712" y2="367" class="arrow" marker-end="url(#a)"/><text x="70" y="424" class="s">DQ / DQS 不能由两个方向同时驱动；间隔依 bank group、ODT 与数据后导时序计算。</text><rect x="40" y="478" width="1020" height="100" class="box4" rx="8"/><text x="60" y="512" class="t2">DDR4 检查点</text><text x="60" y="542" class="s">同组 / 跨组可能选择不同的 tWTR_L/S；tRTW 还要覆盖 DQS postamble 和 DQ 释放。DDR4 数据选通为 DQS，没有 LPDDR5 的 RDQS。</text><text x="40" y="618" class="mut">示意图不按时序比例绘制；请用目标器件的 CL/CWL、突发长度和 timing 表求实际间隔。</text>
+</svg>

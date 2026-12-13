@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 560" width="1100" height="560" role="img" aria-labelledby="title desc">
+<title id="title">LPDDR5 CA 命令采样与持续周期</title>
+<desc id="desc">CS 在 CK 上升沿采样，CA 在 CK 上升沿和下降沿采样；多数命令为 1 nCK，ACT 和 MRW 各由两条命令组成，MRR 为单条命令</desc>
+<defs>
+<style>
+.bg{fill:#f7fafc}
+.title{font:700 24px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.sub{font:14px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.t{font:700 18px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.t2{font:700 15px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#102a43}
+.s{font:13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#486581}
+.n{font:12.5px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#334e68}
+.m{font:700 13px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.m2{font:12px 'Consolas','Microsoft YaHei',monospace;fill:#1a365d}
+.mut{font:12px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#627d98}
+.box{fill:#fff;stroke:#2c7a7b;stroke-width:2}
+.box2{fill:#e6fffa;stroke:#2c7a7b;stroke-width:2}
+.box3{fill:#fffaf0;stroke:#b7791f;stroke-width:2}
+.box4{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:2}
+.box5{fill:#faf5ff;stroke:#6b46c1;stroke-width:2}
+.bad{fill:#fff5f5;stroke:#c53030;stroke-width:2}
+.good{fill:#f0fff4;stroke:#2f855a;stroke-width:2}
+.gooddash{fill:#f0fff4;stroke:#2f855a;stroke-width:2;stroke-dasharray:6 4}
+.panel{fill:#fff;stroke:#cbd5e0;stroke-width:1.6}
+.arrow{stroke:#2c5282;stroke-width:2.2;fill:none}
+.ag{stroke:#2f855a;stroke-width:2.2;fill:none}
+.ar{stroke:#c53030;stroke-width:2.2;fill:none}
+.ao{stroke:#b7791f;stroke-width:2.2;fill:none}
+.grid{stroke:#d9e2ec;stroke-width:1;stroke-dasharray:3 4}
+.solid{stroke:#a0aec0;stroke-width:1.4;fill:none}
+.drop{stroke:#b7791f;stroke-width:1.4;stroke-dasharray:5 4;fill:none}
+.lane{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4}
+.act{fill:#eff6ff;stroke:#90cdf4;stroke-width:1.4}
+.dot{fill:#2b6cb0}
+.doto{fill:#b7791f}
+.dotr{fill:#c53030}
+.dotg{fill:#2f855a}
+.cmd{fill:#e6fffa;stroke:#2c7a7b;stroke-width:1.6}
+.dat{fill:#ebf8ff;stroke:#2b6cb0;stroke-width:1.6}
+.warn{fill:#fff5f5;stroke:#c53030;stroke-width:1.8}
+.ok{fill:#f0fff4;stroke:#2f855a;stroke-width:1.8}
+.ghost{fill:#f7fafc;stroke:#cbd5e0;stroke-width:1.4;stroke-dasharray:5 4}
+.okt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2f855a}
+.errt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#c53030}
+.warnt{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#b7791f}
+.bluet{font:700 13px 'Microsoft YaHei','Noto Sans SC',sans-serif;fill:#2b6cb0}
+</style>
+<marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2c5282"/></marker>
+<marker id="ag" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#2f855a"/></marker>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#c53030"/></marker>
+<marker id="ao" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#b7791f"/></marker>
+<marker id="ak" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#102a43"/></marker>
+</defs>
+<rect width="1100" height="560" fill="#fff"/>
+<text x="40" y="40" class="title">LPDDR5 CA 命令采样与命令持续周期</text><text x="1060" y="40" class="s" text-anchor="end">第六阶段 · LPDDR5</text><line x1="40" y1="54" x2="1060" y2="54" class="solid"/><rect x="40" y="82" width="1020" height="148" class="panel" rx="8"/><text x="60" y="114" class="t2">一个 nCK 命令周期包含两个 CA 采样边沿</text><rect x="76" y="144" width="286" height="58" class="box4" rx="8"/><text x="219" y="168" class="m2" text-anchor="middle">CK 上升沿：CS 与 CA[6:0]</text><text x="219" y="190" class="s" text-anchor="middle">命令判定使用该边沿采样值</text><rect x="406" y="144" width="286" height="58" class="box4" rx="8"/><text x="549" y="168" class="m2" text-anchor="middle">CK 下降沿：CA[6:0]</text><text x="549" y="190" class="s" text-anchor="middle">每个 nCK 共 14 个 CA 位</text><rect x="736" y="144" width="286" height="58" class="box2" rx="8"/><text x="879" y="168" class="m2" text-anchor="middle">多数单条命令：1 nCK</text><text x="879" y="190" class="s" text-anchor="middle">命令是否合法仍看状态与时序</text><line x1="366" y1="173" x2="396" y2="173" class="arrow" marker-end="url(#a)"/><line x1="696" y1="173" x2="726" y2="173" class="arrow" marker-end="url(#a)"/><rect x="40" y="254" width="1020" height="218" class="panel" rx="8"/><text x="60" y="286" class="t2">有些操作由两条各占 1 nCK 的命令构成</text><rect x="72" y="314" width="298" height="130" class="box4" rx="8"/><text x="221" y="340" class="t2" text-anchor="middle">ACTIVATE</text><rect x="88" y="354" width="124" height="40" class="box2" rx="8"/><text x="150" y="380" class="m2" text-anchor="middle">ACT-1 · 1 nCK</text><line x1="214" y1="374" x2="226" y2="374" class="arrow" marker-end="url(#a)"/><rect x="230" y="354" width="124" height="40" class="box2" rx="8"/><text x="292" y="380" class="m2" text-anchor="middle">ACT-2 · 1 nCK</text><text x="221" y="423" class="s" text-anchor="middle">ACT-2 必须在 tAAD 窗口内发出</text><rect x="401" y="314" width="298" height="130" class="box4" rx="8"/><text x="550" y="340" class="t2" text-anchor="middle">MODE REGISTER WRITE</text><rect x="417" y="354" width="124" height="40" class="box2" rx="8"/><text x="479" y="380" class="m2" text-anchor="middle">MRW-1 · 1 nCK</text><line x1="543" y1="374" x2="555" y2="374" class="arrow" marker-end="url(#a)"/><rect x="559" y="354" width="124" height="40" class="box2" rx="8"/><text x="621" y="380" class="m2" text-anchor="middle">MRW-2 · 1 nCK</text><text x="550" y="423" class="s" text-anchor="middle">MRW-2 必须紧接 MRW-1</text><rect x="730" y="314" width="298" height="130" class="box3" rx="8"/><text x="879" y="340" class="t2" text-anchor="middle">MODE REGISTER READ</text><rect x="814" y="354" width="130" height="40" class="box2" rx="8"/><text x="879" y="380" class="m2" text-anchor="middle">MRR · 1 nCK</text><text x="879" y="423" class="s" text-anchor="middle">单条命令；不是 MRW 式两命令操作</text><text x="40" y="514" class="mut">各条命令均依标准表中的 CS / CA 边沿解码。命令长度、命令对及合法间隔不要混为同一个“多拍命令”。</text>
+</svg>

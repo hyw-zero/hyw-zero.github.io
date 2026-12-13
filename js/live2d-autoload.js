@@ -18,7 +18,9 @@
         tag.href = url;
       } else {
         tag.src = url;
-        tag.async = false;
+        // The two scripts are independent until initWidget runs, so let them
+        // download and execute without imposing an artificial order.
+        tag.async = true;
       }
       tag.onload = function () { resolve(url); };
       tag.onerror = function () { reject(new Error('failed: ' + url)); };
@@ -60,12 +62,19 @@
       });
   }
 
-  // Start as soon as the document is parsed. Waiting for window.load made the
-  // mascot appear seconds late on image-heavy pages; these files are preloaded
-  // from <head>, so the model can render while late images finish.
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  // The mascot is decorative and pulls a renderer, model and textures. Keep
+  // those requests and their startup work out of the critical page load.
+  function bootWhenIdle() {
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(boot, { timeout: 2500 });
+    } else {
+      window.setTimeout(boot, 1200);
+    }
+  }
+
+  if (document.readyState === 'complete') {
+    bootWhenIdle();
   } else {
-    boot();
+    window.addEventListener('load', bootWhenIdle, { once: true });
   }
 })();

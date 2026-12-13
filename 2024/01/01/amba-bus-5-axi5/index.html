@@ -115,9 +115,6 @@
 
 <link rel="preconnect" href="https://busuanzi.ibruce.info">
 <link rel="dns-prefetch" href="https://cdn.busuanzi.cc">
-<link rel="preload" href="/lib/live2d/waifu.css?v=3" as="style">
-<link rel="preload" href="/lib/live2d/live2d.min.js?v=3" as="script">
-<link rel="preload" href="/lib/live2d/waifu-tips.js?v=3" as="script">
 <link rel="preload" href="/fonts/lato-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/roboto-slab-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 
@@ -206,7 +203,7 @@
       <div class="sidebar-panel-container">
         <!--noindex-->
         <div class="post-toc-wrap sidebar-panel">
-            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-Atomic-Transactions"><span class="nav-text">1 Atomic_Transactions</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E6%80%BB%E8%A7%88"><span class="nav-text">1.1 总览</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E6%93%8D%E4%BD%9C"><span class="nav-text">1.2 原子事务操作</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E5%8E%9F%E5%AD%90%E6%93%8D%E4%BD%9C%E5%B1%9E%E6%80%A7"><span class="nav-text">1.3 原子操作属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E7%9A%84ID%E4%BD%BF%E7%94%A8"><span class="nav-text">1.4 原子事务的ID使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E7%9A%84%E8%AF%B7%E6%B1%82%E5%B1%9E%E6%80%A7"><span class="nav-text">1.5 原子事务的请求属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E4%BF%A1%E5%8F%B7"><span class="nav-text">1.6 原子事务信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-7-%E4%BA%8B%E5%8A%A1%E7%BB%93%E6%9E%84"><span class="nav-text">1.7 事务结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-8-%E5%93%8D%E5%BA%94%E4%BF%A1%E5%8F%B7"><span class="nav-text">1.8 响应信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-9-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E4%BE%9D%E8%B5%96%E9%A1%B9"><span class="nav-text">1.9 原子事务依赖项</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-10-%E6%94%AF%E6%8C%81%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1"><span class="nav-text">1.10 支持原子事务</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-Check-Type"><span class="nav-text">2 Check_Type</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-AMBA%E4%B8%AD%E7%9A%84Parity%E4%BD%BF%E7%94%A8"><span class="nav-text">2.1 AMBA中的Parity使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E6%8E%A5%E5%8F%A3%E4%BF%9D%E6%8A%A4%E9%85%8D%E7%BD%AE"><span class="nav-text">2.2 接口保护配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E5%AD%97%E8%8A%82%E5%A5%87%E5%81%B6%E6%A0%A1%E9%AA%8C%E4%BF%A1%E5%8F%B7"><span class="nav-text">2.3 字节奇偶校验信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E9%94%99%E8%AF%AF%E6%A3%80%E6%B5%8B"><span class="nav-text">2.4 错误检测</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-%E5%A5%87%E5%81%B6%E6%A0%A1%E9%AA%8C%E4%BF%A1%E5%8F%B7"><span class="nav-text">2.5 奇偶校验信号</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-Poison"><span class="nav-text">3 Poison</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-QoS-Accept"><span class="nav-text">4 QoS_Accept</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-Trace-Signal"><span class="nav-text">5 Trace_Signal</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-Loopback-Signals"><span class="nav-text">6 Loopback_Signals</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-Wakeup-Signals"><span class="nav-text">7 Wakeup_Signals</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-1-AWAKEUP%E8%A7%84%E5%88%99%E5%92%8C%E5%BB%BA%E8%AE%AE"><span class="nav-text">7.1 AWAKEUP规则和建议</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-2-ACWAKEUP%E8%A7%84%E5%88%99%E5%92%8C%E5%BB%BA%E8%AE%AE"><span class="nav-text">7.2 ACWAKEUP规则和建议</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-Untranslated-Transactions"><span class="nav-text">8 Untranslated_Transactions</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-%E4%B8%8D%E8%AF%91%E4%BA%8B%E5%8A%A1%E4%BF%A1%E5%8F%B7"><span class="nav-text">8.1 不译事务信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-%E5%8F%AF%E9%80%89%E4%BF%A1%E5%8F%B7%E5%92%8C%E9%BB%98%E8%AE%A4%E5%80%BC"><span class="nav-text">8.2 可选信号和默认值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-3-PCIe%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="nav-text">8.3 PCIe注意事项</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-4-%E4%BD%BF%E7%94%A8ACE5%E7%9A%84%E4%B8%8D%E8%AF%91%E4%BA%8B%E5%8A%A1"><span class="nav-text">8.4 使用ACE5的不译事务</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-5-SMMU%E6%B5%81"><span class="nav-text">8.5 SMMU流</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-6-%E5%8D%8F%E8%AE%AE%E8%A7%84%E5%88%99"><span class="nav-text">8.6 协议规则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-7-StashTranslation"><span class="nav-text">8.7 StashTranslation</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-NSAccess-Identifiers"><span class="nav-text">9 NSAccess_Identifiers</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#9-1-NSAID%E4%BF%A1%E5%8F%B7"><span class="nav-text">9.1 NSAID信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-2-Caching%E5%92%8CNSAID"><span class="nav-text">9.2 Caching和NSAID</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-MPAM-Support"><span class="nav-text">10 MPAM_Support</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#10-1-MPAM%E4%BF%A1%E5%8F%B7"><span class="nav-text">10.1 MPAM信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-2-MPAM%E7%BB%84%E4%BB%B6%E4%BA%A4%E4%BA%92"><span class="nav-text">10.2 MPAM组件交互</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#11-Unique-ID-Support"><span class="nav-text">11 Unique_ID_Support</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#12-Read-Interleaving-Disabled"><span class="nav-text">12 Read_Interleaving_Disabled</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#13-Read-Data-Chunking"><span class="nav-text">13 Read_Data_Chunking</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#13-1-%E8%AF%BB%E6%95%B0%E6%8D%AE%E5%88%86%E5%9D%97%E5%8D%8F%E8%AE%AE%E8%A7%84%E5%88%99"><span class="nav-text">13.1 读数据分块协议规则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-2-%E4%BA%92%E6%93%8D%E4%BD%9C%E6%80%A7"><span class="nav-text">13.2 互操作性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-3-%E5%88%86%E5%9D%97%E7%A4%BA%E4%BE%8B"><span class="nav-text">13.3 分块示例</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#14-MTE-Support"><span class="nav-text">14 MTE_Support</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#14-1-MTE%E6%94%AF%E6%8C%81"><span class="nav-text">14.1 MTE支持</span></a></li><li class="nav-item nav-level-3"><a class="nav-link"><span class="nav-text"></span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#14-2-MTE%E4%BF%A1%E5%8F%B7"><span class="nav-text">14.2 MTE信号</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#15-Regular-Transactions-Only"><span class="nav-text">15 Regular_Transactions_Only</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#16-Exclusive-Accesses"><span class="nav-text">16 Exclusive_Accesses</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#17-Max-Transaction-Bytes"><span class="nav-text">17 Max_Transaction_Bytes</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#18-Consistent-DECERR"><span class="nav-text">18 Consistent_DECERR</span></a></li></ol></div>
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-Atomic-Transactions"><span class="nav-text">1 Atomic_Transactions</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E6%80%BB%E8%A7%88"><span class="nav-text">1.1 总览</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E6%93%8D%E4%BD%9C"><span class="nav-text">1.2 原子事务操作</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E5%8E%9F%E5%AD%90%E6%93%8D%E4%BD%9C%E5%B1%9E%E6%80%A7"><span class="nav-text">1.3 原子操作属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E7%9A%84ID%E4%BD%BF%E7%94%A8"><span class="nav-text">1.4 原子事务的ID使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E7%9A%84%E8%AF%B7%E6%B1%82%E5%B1%9E%E6%80%A7"><span class="nav-text">1.5 原子事务的请求属性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E4%BF%A1%E5%8F%B7"><span class="nav-text">1.6 原子事务信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-7-%E4%BA%8B%E5%8A%A1%E7%BB%93%E6%9E%84"><span class="nav-text">1.7 事务结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-8-%E5%93%8D%E5%BA%94%E4%BF%A1%E5%8F%B7"><span class="nav-text">1.8 响应信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-9-%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1%E4%BE%9D%E8%B5%96%E9%A1%B9"><span class="nav-text">1.9 原子事务依赖项</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-10-%E6%94%AF%E6%8C%81%E5%8E%9F%E5%AD%90%E4%BA%8B%E5%8A%A1"><span class="nav-text">1.10 支持原子事务</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-Check-Type"><span class="nav-text">2 Check_Type</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-AMBA%E4%B8%AD%E7%9A%84Parity%E4%BD%BF%E7%94%A8"><span class="nav-text">2.1 AMBA中的Parity使用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E6%8E%A5%E5%8F%A3%E4%BF%9D%E6%8A%A4%E9%85%8D%E7%BD%AE"><span class="nav-text">2.2 接口保护配置</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E5%AD%97%E8%8A%82%E5%A5%87%E5%81%B6%E6%A0%A1%E9%AA%8C%E4%BF%A1%E5%8F%B7"><span class="nav-text">2.3 字节奇偶校验信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-%E9%94%99%E8%AF%AF%E6%A3%80%E6%B5%8B"><span class="nav-text">2.4 错误检测</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-%E5%A5%87%E5%81%B6%E6%A0%A1%E9%AA%8C%E4%BF%A1%E5%8F%B7"><span class="nav-text">2.5 奇偶校验信号</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-Poison"><span class="nav-text">3 Poison</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-QoS-Accept"><span class="nav-text">4 QoS_Accept</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-Trace-Signal"><span class="nav-text">5 Trace_Signal</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-Loopback-Signals"><span class="nav-text">6 Loopback_Signals</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-Wakeup-Signals"><span class="nav-text">7 Wakeup_Signals</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-1-AWAKEUP%E8%A7%84%E5%88%99%E5%92%8C%E5%BB%BA%E8%AE%AE"><span class="nav-text">7.1 AWAKEUP规则和建议</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-2-ACWAKEUP%E8%A7%84%E5%88%99%E5%92%8C%E5%BB%BA%E8%AE%AE"><span class="nav-text">7.2 ACWAKEUP规则和建议</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#8-Untranslated-Transactions"><span class="nav-text">8 Untranslated_Transactions</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#8-1-%E4%B8%8D%E8%AF%91%E4%BA%8B%E5%8A%A1%E4%BF%A1%E5%8F%B7"><span class="nav-text">8.1 不译事务信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-2-%E5%8F%AF%E9%80%89%E4%BF%A1%E5%8F%B7%E5%92%8C%E9%BB%98%E8%AE%A4%E5%80%BC"><span class="nav-text">8.2 可选信号和默认值</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-3-PCIe%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="nav-text">8.3 PCIe注意事项</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-4-%E4%BD%BF%E7%94%A8ACE5%E7%9A%84%E4%B8%8D%E8%AF%91%E4%BA%8B%E5%8A%A1"><span class="nav-text">8.4 使用ACE5的不译事务</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-5-SMMU%E6%B5%81"><span class="nav-text">8.5 SMMU流</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-6-%E5%8D%8F%E8%AE%AE%E8%A7%84%E5%88%99"><span class="nav-text">8.6 协议规则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#8-7-StashTranslation"><span class="nav-text">8.7 StashTranslation</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#9-NSAccess-Identifiers"><span class="nav-text">9 NSAccess_Identifiers</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#9-1-NSAID%E4%BF%A1%E5%8F%B7"><span class="nav-text">9.1 NSAID信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#9-2-Caching%E5%92%8CNSAID"><span class="nav-text">9.2 Caching和NSAID</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#10-MPAM-Support"><span class="nav-text">10 MPAM_Support</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#10-1-MPAM%E4%BF%A1%E5%8F%B7"><span class="nav-text">10.1 MPAM信号</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#10-2-MPAM%E7%BB%84%E4%BB%B6%E4%BA%A4%E4%BA%92"><span class="nav-text">10.2 MPAM组件交互</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#11-Unique-ID-Support"><span class="nav-text">11 Unique_ID_Support</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#12-Read-Interleaving-Disabled"><span class="nav-text">12 Read_Interleaving_Disabled</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#13-Read-Data-Chunking"><span class="nav-text">13 Read_Data_Chunking</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#13-1-%E8%AF%BB%E6%95%B0%E6%8D%AE%E5%88%86%E5%9D%97%E5%8D%8F%E8%AE%AE%E8%A7%84%E5%88%99"><span class="nav-text">13.1 读数据分块协议规则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-2-%E4%BA%92%E6%93%8D%E4%BD%9C%E6%80%A7"><span class="nav-text">13.2 互操作性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#13-3-%E5%88%86%E5%9D%97%E7%A4%BA%E4%BE%8B"><span class="nav-text">13.3 分块示例</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#14-MTE-Support"><span class="nav-text">14 MTE_Support</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#14-1-MTE%E6%94%AF%E6%8C%81"><span class="nav-text">14.1 MTE支持</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#14-2-MTE%E4%BF%A1%E5%8F%B7"><span class="nav-text">14.2 MTE信号</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#15-Regular-Transactions-Only"><span class="nav-text">15 Regular_Transactions_Only</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#16-Exclusive-Accesses"><span class="nav-text">16 Exclusive_Accesses</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#17-Max-Transaction-Bytes"><span class="nav-text">17 Max_Transaction_Bytes</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#18-Consistent-DECERR"><span class="nav-text">18 Consistent_DECERR</span></a></li></ol></div>
         </div>
         <!--/noindex-->
 
@@ -221,18 +218,18 @@
   <nav class="site-state">
       <div class="site-state-item site-state-posts">
         <a href="/archives/">
-          <span class="site-state-item-count">56</span>
+          <span class="site-state-item-count">64</span>
           <span class="site-state-item-name">日志</span>
         </a>
       </div>
       <div class="site-state-item site-state-categories">
           <a href="/categories/">
-        <span class="site-state-item-count">10</span>
+        <span class="site-state-item-count">11</span>
         <span class="site-state-item-name">分类</span></a>
       </div>
       <div class="site-state-item site-state-tags">
           <a href="/tags/">
-        <span class="site-state-item-count">151</span>
+        <span class="site-state-item-count">170</span>
         <span class="site-state-item-name">标签</span></a>
       </div>
   </nav>
@@ -326,14 +323,14 @@
         <i class="far fa-file-lines"></i>
       </span>
       <span class="post-meta-item-text">本文字数：</span>
-      <span>15k</span>
+      <span>16k</span>
     </span>
     <span class="post-meta-item" title="阅读时长">
       <span class="post-meta-item-icon">
         <i class="far fa-clock"></i>
       </span>
       <span class="post-meta-item-text">阅读时长 &asymp;</span>
-      <span>56 分钟</span>
+      <span>57 分钟</span>
     </span>
 </div>
 
@@ -345,9 +342,9 @@
     
     <div class="post-body" itemprop="articleBody">
 <p>前面博客《<a target="_blank" rel="noopener" href="https://www.cnblogs.com/xianyuIC/p/17372573.html">AMBA总线（3）—— AXI协议</a>》大致过了一遍 AXI3 和 AXI4 协议，对于 AXI5 部分没有研究。本篇博客翻译一下 AXI5 中的新 feature，参考文档是《AMBA5 AXI and ACE Protocol Specification》。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-01-w1092.webp" loading="lazy" alt="文章配图 2" srcset="/uploads/amba/amba-bus-5-axi5/img-01-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-01-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-01-w1092.webp 1092w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-01.png" width="1092" height="772" decoding="async"></p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-02-w1092.webp" loading="lazy" alt="文章配图 3" srcset="/uploads/amba/amba-bus-5-axi5/img-02-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-02-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-02-w1092.webp 1092w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-02.png" width="1092" height="775" decoding="async"></p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-03-w1092.webp" loading="lazy" alt="文章配图 4" srcset="/uploads/amba/amba-bus-5-axi5/img-03-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-03-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-03-w1092.webp 1092w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-03.png" width="1092" height="271" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-01-w1092.webp" alt="AMBA总线（5）—— AXI5新feature（图 1）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-01-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-01-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-01-w1092.webp 1092w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-01.png" width="1092" height="772" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-02-w1092.webp" alt="AMBA总线（5）—— AXI5新feature（图 2）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-02-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-02-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-02-w1092.webp 1092w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-02.png" width="1092" height="775" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-03-w1092.webp" alt="AMBA总线（5）—— AXI5新feature（图 3）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-03-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-03-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-03-w1092.webp 1092w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-03.png" width="1092" height="271" decoding="async"></p>
 <h2 id="1-Atomic-Transactions"><a href="#1-Atomic-Transactions" class="headerlink" title="1 Atomic_Transactions"></a>1 Atomic_Transactions</h2><p>AMBA5引入了Atomic事务，它不仅仅执行一次访问，而且具有与事务相关联的操作。原子事务允许将操作发送到数据，从而允许在数据所在的位置附近执行操作。原子事务适用于数据位于离必须执行操作的代理很远的位置的情况。与使用独占访问（Exclusive Accesses）相比，这种方法减少了系统中其他代理无法访问数据的时间。</p>
 <p>Atomic_Transactions属性用于指示组件是否支持Atomic事务：</p>
 <ul>
@@ -362,9 +359,9 @@
 </ul>
 <p>如果从机或互连组件声明它支持原子事务，那么它必须支持所有操作的类型、sizes和大小端序。</p>
 <h3 id="1-1-总览"><a href="#1-1-总览" class="headerlink" title="1.1 总览"></a>1.1 总览</h3><p>在原子事务中，主机发送地址、控制信息和出站数据。从机发送入站数据（AtomicStore除外）和响应。本规范支持四种形式的原子事务：</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-04-w1184.webp" loading="lazy" alt="文章配图 5" srcset="/uploads/amba/amba-bus-5-axi5/img-04-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-04-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-04-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-04.png" width="1184" height="853" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-04-w1184.webp" alt="1.1 总览（图 4）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-04-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-04-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-04-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-04.png" width="1184" height="853" decoding="async"></p>
 <h3 id="1-2-原子事务操作"><a href="#1-2-原子事务操作" class="headerlink" title="1.2 原子事务操作"></a>1.2 原子事务操作</h3><p>此规范支持八种不同的操作，这些操作可以与AtomicStore和AtomicLoad事务一起使用。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-05-w1184.webp" loading="lazy" alt="文章配图 6" srcset="/uploads/amba/amba-bus-5-axi5/img-05-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-05-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-05-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-05.png" width="1184" height="329" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-05-w1184.webp" alt="1.2 原子事务操作（图 5）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-05-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-05-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-05-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-05.png" width="1184" height="329" decoding="async"></p>
 <h3 id="1-3-原子操作属性"><a href="#1-3-原子操作属性" class="headerlink" title="1.3 原子操作属性"></a>1.3 原子操作属性</h3><p>原子事务规则：</p>
 <ul>
 <li>AWLEN和AWSIZE指定事务中写入数据的字节数。对于AtomicCompare，字节数必须包括比较值和交换值。</li>
@@ -374,8 +371,8 @@
 </ul>
 <p>对于AtomicStore、AtomicLoad和AtomicSwap：</p>
 <ul>
-<li>写入数据分别为1、2、4或8字节，读取数据分别为2、4、1或8字节。</li>
-<li>AWADDR必须与数据大小保持一致。</li>
+<li>AtomicStore、AtomicLoad、AtomicSwap的单次数据大小为1、2、4或8字节；AtomicStore只写不读，AtomicLoad只读不写，AtomicSwap读回的数据与写入数据大小相同。</li>
+<li>AWADDR必须与数据大小对齐。</li>
 <li>AWBURST必须为INCR。</li>
 </ul>
 <p>对于AtomicCompare：</p>
@@ -402,7 +399,7 @@
 <li>允许长度为1的突发，AWLEN&#x3D;0</li>
 <li>AWADDR不需要与传输大小对齐。示例E1-1显示了64位数据总线的一些允许的属性组合以及比较和交换数据值的位置。</li>
 </ul>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-06-w948.webp" loading="lazy" alt="文章配图 7" srcset="/uploads/amba/amba-bus-5-axi5/img-06-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-06-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-06-w948.webp 948w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-06.png" width="948" height="809" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-06-w948.webp" alt="1.3 原子操作属性（图 6）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-06-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-06-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-06-w948.webp 948w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-06.png" width="948" height="809" decoding="async"></p>
 <h3 id="1-4-原子事务的ID使用"><a href="#1-4-原子事务的ID使用" class="headerlink" title="1.4 原子事务的ID使用"></a>1.4 原子事务的ID使用</h3><p>单个AXI ID用于原子事务。相同的AXI ID用于请求、写入响应和读取数据。这一要求意味着主机必须仅使用可以在AWID和RID信号上发出信号的ID值。</p>
 <p>原子事务不得使用同时未完成的非原子事务所使用的AXI ID值。此规则适用于AR或AW通道上的事务。此规则确保原子事务和非原子事务之间没有排序约束。</p>
 <p>如果一个事务在另一个事务发出之前已经完全完成，则原子事务和非原子事务可以使用相同的AXI ID值。</p>
@@ -415,7 +412,7 @@
 </ul>
 <h3 id="1-6-原子事务信号"><a href="#1-6-原子事务信号" class="headerlink" title="1.6 原子事务信号"></a>1.6 原子事务信号</h3><p>接口中添加了一个额外的信号来支持Atomic事务。</p>
 <p>信号是AW原子操作，AWATOP。下表显示了AWATOP编码。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-07-w434.webp" loading="lazy" alt="文章配图 8" data-src="/uploads/amba/amba-bus-5-axi5/img-07.png" width="434" height="317" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-07-w434.webp" alt="1.6 原子事务信号（图 7）" loading="lazy" data-src="/uploads/amba/amba-bus-5-axi5/img-07.png" width="434" height="317" decoding="async"></p>
 <p>对于AtomicStore和AtomicLoad事务，AWATOP[3]表示原子操作所需的字节序：</p>
 <ul>
 <li>当非断言时，此位表示操作为小端序。</li>
@@ -423,7 +420,7 @@
 </ul>
 <p>AWATOP[3]的值仅适用于算术运算，而对于逐位逻辑运算则被忽略。</p>
 <p>对于AtomicStore和AtomicLoad事务，下表显示了低阶AWATOP[2:0]信号上的操作编码。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-08-w566.webp" loading="lazy" alt="文章配图 9" data-src="/uploads/amba/amba-bus-5-axi5/img-08.png" width="566" height="470" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-08-w566.webp" alt="1.6 原子事务信号（图 8）" loading="lazy" data-src="/uploads/amba/amba-bus-5-axi5/img-08.png" width="566" height="470" decoding="async"></p>
 <h3 id="1-7-事务结构"><a href="#1-7-事务结构" class="headerlink" title="1.7 事务结构"></a>1.7 事务结构</h3><p>对于AtomicLoad、AtomicSwap和AtomicCompare事务，事务结构如下：</p>
 <ul>
 <li>请求在AW通道上发出。</li>
@@ -438,11 +435,11 @@
 <p><strong>——————</strong></p>
 <ul>
 <li>允许从机在发送读取数据之前等待所有写入数据。主机必须能够在不接收任何读取数据的情况下发送所有写入数据。</li>
-<li>允许从机在接受任何写入数据之前发送所有读取数据。主机必须能够接受所有读取数据，而不接受任何写入数据。</li>
+<li>允许从机在接受任何写入数据之前发送所有读取数据。主机必须能够在不发送任何写入数据的情况下接收所有读取数据。</li>
 <li>在B通道上返回单个写入响应。只有在收到所有写入数据传输并且原子事务的结果是可观察的之后，从机才能给出写入响应。</li>
 </ul>
 <p>下图显示了AtomicLoad、AtomicSwap和AtomicCompare事务的信息和数据流。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-09-w441.webp" loading="lazy" alt="文章配图 10" data-src="/uploads/amba/amba-bus-5-axi5/img-09.png" width="441" height="222" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-09-w441.webp" alt="1.7 事务结构（图 9）" loading="lazy" data-src="/uploads/amba/amba-bus-5-axi5/img-09.png" width="441" height="222" decoding="async"></p>
 <p>对于AtomicStore事务，事务结构如下：</p>
 <ul>
 <li>请求在AW通道上发出。</li>
@@ -452,7 +449,7 @@
 <li>在B通道上返回单个写入响应。写入响应必须仅由从机在接收到所有写入数据传输并且原子事务的结果是可观察的之后给出。</li>
 </ul>
 <p>下图显示了AtomicStore事务的信息和数据流。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-10-w435.webp" loading="lazy" alt="文章配图 11" data-src="/uploads/amba/amba-bus-5-axi5/img-10.png" width="435" height="225" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-10-w435.webp" alt="1.7 事务结构（图 10）" loading="lazy" data-src="/uploads/amba/amba-bus-5-axi5/img-10.png" width="435" height="225" decoding="async"></p>
 <h3 id="1-8-响应信号"><a href="#1-8-响应信号" class="headerlink" title="1.8 响应信号"></a>1.8 响应信号</h3><p>原子事务需要写入响应。写入响应表示事务对所有必需的观察者都可见。</p>
 <p>从接收第一个读取数据项开始，包括读取响应的原子事务对所有必需的观察者都是可见的。</p>
 <p><strong>——注意——</strong></p>
@@ -469,29 +466,45 @@
 </ul>
 <h3 id="1-9-原子事务依赖项"><a href="#1-9-原子事务依赖项" class="headerlink" title="1.9 原子事务依赖项"></a>1.9 原子事务依赖项</h3><p>对于AtomicLoad、AtomicSwap和AtomicCompare事务，下图显示了以下Atomic事务握手信号依赖关系：</p>
 <ul>
-<li>在断言AWVALID或WVALID之前，主机不得等待从机断言AWREADY或WREADY。</li>
-<li>在断言AWREADY之前，从机可以等待AWVALID或WVALID，或两者兼有。</li>
-<li>从机可以在断言AWVALID或WVALID或两者之前断言AWREADY。</li>
-<li>在断言WREADY之前，从机可以等待AWVALID或WVALID，或两者兼有。</li>
-<li>从机可以在断言AWVALID或WVALID或两者之前断言WREADY。</li>
-<li>在断言BVALID之前，从机必须等待AWVALID、AWREADY、WVALID和WREADY被断言。从机还必须等待WLAST被断言后再断言BVALID，因为写入响应BRESP必须仅在写入事务的最后一次数据传输后发出信号。</li>
-<li>从机不得在断言BVALID之前等待主机断言BREADY。</li>
-<li>主机可以在断言BREADY之前等待BVALID。</li>
-<li>主机可以在断言BVALID之前断言BREADY。</li>
-<li>从机必须等待AWVALID和AWREADY都被断言，然后才能断言RVALID以指示有效数据可用。</li>
-<li>从机不得在断言RVALID之前等待主机断言RREADY。</li>
-<li>主机可以等待RVALID被断言，然后再断言RREADY。</li>
-<li>主机可以在断言RVALID之前断言RREADY。</li>
-<li>主机不得在断言WVALID之前等待从机断言RVALID。</li>
-<li>在断言RVALID之前，从机可以等待所有写入数据传输的WVALID被断言。</li>
-<li>主机可以在断言RVALID之前断言WVALID。</li>
+<li><p>在断言AWVALID或WVALID之前，主机不得等待从机断言AWREADY或WREADY。</p>
+</li>
+<li><p>在断言AWREADY之前，从机可以等待AWVALID或WVALID，或两者兼有。</p>
+</li>
+<li><p>从机可以在断言AWVALID或WVALID或两者之前断言AWREADY。</p>
+</li>
+<li><p>在断言WREADY之前，从机可以等待AWVALID或WVALID，或两者兼有。</p>
+</li>
+<li><p>从机可以在断言AWVALID或WVALID或两者之前断言WREADY。</p>
+</li>
+<li><p>在断言BVALID之前，从机必须等待AWVALID、AWREADY、WVALID和WREADY被断言。从机还必须等待WLAST被断言后再断言BVALID，因为写入响应BRESP必须仅在写入事务的最后一次数据传输后发出信号。</p>
+</li>
+<li><p>从机不得在断言BVALID之前等待主机断言BREADY。</p>
+</li>
+<li><p>主机可以在断言BREADY之前等待BVALID。</p>
+</li>
+<li><p>主机可以在断言BVALID之前断言BREADY。</p>
+</li>
+<li><p>从机必须等待AWVALID和AWREADY都被断言，然后才能断言RVALID以指示有效数据可用。</p>
+</li>
+<li><p>从机不得在断言RVALID之前等待主机断言RREADY。</p>
+</li>
+<li><p>主机可以等待RVALID被断言，然后再断言RREADY。</p>
+</li>
+<li><p>主机可以在断言RVALID之前断言RREADY。</p>
+</li>
+<li><p>主机不得在断言WVALID之前等待从机断言RVALID。</p>
+</li>
+<li><p>在断言RVALID之前，从机可以等待所有写入数据传输的WVALID被断言。</p>
+</li>
+<li><p>主机可以在断言RVALID之前断言WVALID。</p>
+</li>
 </ul>
 <p>在下图所示的依赖关系图中：</p>
 <ul>
 <li>单箭头指向可以在箭头开始处的信号之前或之后断言的信号。</li>
 </ul>
 <p>•双头箭头指向一个信号，该信号必须在箭头开始时断言信号之后才能断言。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-11-w1106.webp" loading="lazy" alt="文章配图 12" srcset="/uploads/amba/amba-bus-5-axi5/img-11-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-11-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-11-w1106.webp 1106w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-11.png" width="1106" height="423" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-11-w1106.webp" alt="1.9 原子事务依赖项（图 11）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-11-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-11-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-11-w1106.webp 1106w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-11.png" width="1106" height="423" decoding="async"></p>
 <h3 id="1-10-支持原子事务"><a href="#1-10-支持原子事务" class="headerlink" title="1.10 支持原子事务"></a>1.10 支持原子事务</h3><p><strong>主机支持</strong></p>
 <p>ACE主机不支持原子事务。ACE主机能够通过获得cacheline的唯一copy，并在其自己的cache内本地执行原子操作，来对Cacheable位置执行原子操作。ACE主机无法支持到Non-cacheable或Device位置的原子事务。</p>
 <p>Snoop通道不需要对Atomic事务的特定支持，因此ACE主机不需要添加与其他组件执行的原子事务兼容的功能。</p>
@@ -514,7 +527,7 @@
 <h2 id="2-Check-Type"><a href="#2-Check-Type" class="headerlink" title="2 Check_Type"></a>2 Check_Type</h2><h3 id="2-1-AMBA中的Parity使用"><a href="#2-1-AMBA中的Parity使用" class="headerlink" title="2.1 AMBA中的Parity使用"></a>2.1 AMBA中的Parity使用</h3><p>对于安全关键应用，有必要检测并可能纠正SoC内单个导线上的瞬态和功能错误。</p>
 <p>系统组件中的错误可能会在连接的组件中传播并导致多个错误。错误检测和校正（EDC）需要端到端操作，覆盖从源到目的地的所有逻辑和线路。</p>
 <p>实现端到端保护的一种方法是在组件中使用定制的EDC方案，并在组件之间实现简单的错误检测方案。在这些组件之间没有逻辑，并且单个比特错误不会传播到多比特错误。本节描述了一种奇偶校验方案，用于检测组件之间AMBA接口上的单比特错误。如果多位错误出现在不同的奇偶校验信号组中，则可以检测到它们。下图显示了AMBA中可以使用奇偶校验的位置。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-12-w1151.webp" loading="lazy" alt="文章配图 13" srcset="/uploads/amba/amba-bus-5-axi5/img-12-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-12-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-12-w1151.webp 1151w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-12.png" width="1151" height="362" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-12-w1151.webp" alt="2.1 AMBA中的Parity使用（图 12）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-12-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-12-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-12-w1151.webp 1151w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-12.png" width="1151" height="362" decoding="async"></p>
 <h3 id="2-2-接口保护配置"><a href="#2-2-接口保护配置" class="headerlink" title="2.2 接口保护配置"></a>2.2 接口保护配置</h3><p>接口上使用的保护方案由属性Check_Type定义。定义了以下Check_Type值：</p>
 <ul>
 <li><strong>False：</strong>接口上没有检查信号。如果未声明Check_Type属性，则认为该属性为False。</li>
@@ -530,7 +543,7 @@
 <li>ACE5-LiteDVM</li>
 <li>ACE5-LiteACP</li>
 </ul>
-<h3 id="2-3-字节奇偶校验信号"><a href="#2-3-字节奇偶校验信号" class="headerlink" title="2.3 字节奇偶校验信号"></a>2.3 字节奇偶校验信号</h3><p>以从机性是为字节奇偶校验接口保护添加的所有校验信号的公共属性：</p>
+<h3 id="2-3-字节奇偶校验信号"><a href="#2-3-字节奇偶校验信号" class="headerlink" title="2.3 字节奇偶校验信号"></a>2.3 字节奇偶校验信号</h3><p>以下属性是字节奇偶校验接口保护添加的所有校验信号的公共属性：</p>
 <ul>
 <li>使用奇数奇偶校验。</li>
 </ul>
@@ -567,7 +580,7 @@
 <li>通过其他方式发出错误响应信号，例如中断。</li>
 </ul>
 <h3 id="2-5-奇偶校验信号"><a href="#2-5-奇偶校验信号" class="headerlink" title="2.5 奇偶校验信号"></a>2.5 奇偶校验信号</h3><p>以下所有校验信号都与ACLK同步，并且必须在校验启用信号为高的每个周期正确驱动。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-13.png" loading="lazy" alt="文章配图 14" srcset="/uploads/amba/amba-bus-5-axi5/img-13-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-13-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-13-w1280.webp 1280w, /uploads/amba/amba-bus-5-axi5/img-13.png 1346w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-13.png" width="1346" height="763" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-13.png" alt="2.5 奇偶校验信号（图 13）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-13-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-13-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-13-w1280.webp 1280w, /uploads/amba/amba-bus-5-axi5/img-13.png 1346w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-13.png" width="1346" height="763" decoding="async"></p>
 <p>信号太多，略……</p>
 <h2 id="3-Poison"><a href="#3-Poison" class="headerlink" title="3 Poison"></a>3 Poison</h2><p>Poison信号用于指示一组数据字节先前已损坏。在数据旁边传递Poison信号允许数据的任何未来用户收到数据可能已损坏的通知。每64位数据支持1位粒度的Poison信号。</p>
 <p>Poison属性用于指示组件是否支持Poison信号：</p>
@@ -586,7 +599,7 @@
 </ul>
 <p>当断言Poison信号时，表示相关的64位数据颗粒已损坏。</p>
 <p>下表显示了Poison信号。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-14-w1220.webp" loading="lazy" alt="文章配图 15" srcset="/uploads/amba/amba-bus-5-axi5/img-14-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-14-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-14-w1220.webp 1220w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-14.png" width="1220" height="333" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-14-w1220.webp" alt="3 Poison（图 14）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-14-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-14-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-14-w1220.webp 1220w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-14.png" width="1220" height="333" decoding="async"></p>
 <p>如果“Poison”属性为True，则必须为该接口上的所有数据通道提供相应的Poison信号。</p>
 <p>Poison信号的有效性与相关数据的有效性相同。</p>
 <p>Poison信号独立于错误响应信号：</p>
@@ -598,8 +611,8 @@
 <p>在事务大小（如AxSIZE所示）小于64位的情况下，则允许Poison位在每个数据节拍上不同。在这种情况下，接收部件必须检查所有数据节拍，以确定64位颗粒是否Poison。</p>
 <p>可以为传输无效的数据通道设置Poison位。例如，128位总线上的64位传输可以同时设置两个Poison位。</p>
 <h2 id="4-QoS-Accept"><a href="#4-QoS-Accept" class="headerlink" title="4 QoS_Accept"></a>4 QoS_Accept</h2><p>AXI4引入了两个接口信号来指示事务的QoS值。AMBA 5引入了两个额外的接口信号，使从机能够指示其接受的事务的最小QoS值。QoS_Accept属性用于指示接口是否包括以下信号：</p>
-<p>True：接口包括VARQOCSACCEPT和VAWQOSACCEPT信号。</p>
-<p>False：接口不包括VARQOCSACCEPT或VAWQOSACCEPT。如果未声明QoS_Accept，则将其视为False。</p>
+<p>True：接口包括VARQOSACCEPT和VAWQOSACCEPT信号。</p>
+<p>False：接口不包括VARQOSACCEPT或VAWQOSACCEPT。如果未声明QoS_Accept，则将其视为False。</p>
 <p>QoS_Accept扩展适用于以下接口：</p>
 <ul>
 <li>AXI5</li>
@@ -609,12 +622,12 @@
 </ul>
 <p>QoS Accept信号适用于具有可用于不同QoS级别的不同资源的从机组件，这通常是内存控制器的情况。当可用于较低QoS级别的资源正在使用时，从机可以指示其仅接受特定QoS级别或更高级别的事务。</p>
 <p>QoS Accept信号可以用作主机接口的输入，该主机接口可能有几个不同的事务可供选择。这允许主机接口只发布可能被接受的事务，从而避免了不必要的接口阻塞。通过防止可能停滞很长一段时间的事务的问题，该接口仍然可用于处理可能在稍后到达的优先级较高的事务。这两个信号如表所示：</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-15-w910.webp" loading="lazy" alt="文章配图 16" srcset="/uploads/amba/amba-bus-5-axi5/img-15-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-15-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-15-w910.webp 910w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-15.png" width="910" height="181" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-15-w910.webp" alt="4 QoS\Accept（图 15）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-15-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-15-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-15-w910.webp 910w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-15.png" width="910" height="181" decoding="async"></p>
 <p>每个信号都是来自从机的输出和到主机的输入，该主机指示从机接受事务的QoS值。处于该QoS级别或更高级别的任何事务都被从机接受。低于此QoS级别的任何事务都可能会停滞很长一段时间。</p>
 <p><strong>——注意——</strong></p>
-<p>本规范未定义要求从机以所指示的QoS级别或以上级别接受事务的时间段。然而在考虑了诸如时钟域交叉比之类的实现方面之后，预计对于给定的从机，将存在用于接受事务的确定的最大时钟周期数。</p>
+<p>本规范未定义要求从机以所指示的QoS级别或以上级别接受事务的时间段。然而在考虑了诸如时钟域交叉之类的实现方面之后，预计对于给定的从机，将存在用于接受事务的确定的最大时钟周期数。</p>
 <p><strong>——————</strong></p>
-<p>在本规范中，术语VAxQOSACCEPT统称为VARQOCSACCEPT和VAWQOSACCEPT信号。</p>
+<p>在本规范中，术语VAxQOSACCEPT统称为VARQOSACCEPT和VAWQOSACCEPT信号。</p>
 <p>允许主机接口发出低于VAxQOSACCEPT信号所指示的QoS级别的事务。然而，这样的事务可能会停滞很长一段时间。</p>
 <p>允许从机接口接受低于由VAxQOSACCEPT信号指示的QoS级别的事务，但是预期该事务可能受到显著延迟。</p>
 <p>虽然从机延迟优先级低于QoS接受级别的事务是可以接受的，但本规范建议此类事务不要无限期延迟。在接口上发布优先级较低的事务有几个原因，例如：</p>
@@ -628,7 +641,7 @@
 <h2 id="5-Trace-Signal"><a href="#5-Trace-Signal" class="headerlink" title="5 Trace_Signal"></a>5 Trace_Signal</h2><p>可选的Trace信号可以与每个通道相关联，以支持系统的调试、跟踪和性能测量。</p>
 <p>Trace_Signals属性用于指示组件是否支持Trace信号：</p>
 <ul>
-<li><strong>True：</strong>支持True Trace_Signals。</li>
+<li><strong>True：</strong>支持Trace_Signals。</li>
 <li><strong>False：</strong>不支持Trace_Signals。如果未声明Trace_Signals，则视为False。</li>
 </ul>
 <p>Trace_Signals扩展在以下接口中受支持：</p>
@@ -641,7 +654,7 @@
 <li>ACE5-LiteACP</li>
 </ul>
 <p>下表显示了与每个通道相关的Trace信号。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-16-w843.webp" loading="lazy" alt="文章配图 17" srcset="/uploads/amba/amba-bus-5-axi5/img-16-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-16-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-16-w843.webp 843w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-16.png" width="843" height="595" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-16-w843.webp" alt="5 Trace\Signal（图 16）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-16-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-16-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-16-w843.webp 843w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-16.png" width="843" height="595" decoding="async"></p>
 <p>如果Trace_Signals属性为True，则必须为所有存在的通道提供相应的Trace信号。</p>
 <p>Trace信号的预期用途如下：</p>
 <ul>
@@ -685,7 +698,7 @@
 <li>ACE5-LiteDVM</li>
 </ul>
 <p>下表显示了用户环回信号。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-17-w963.webp" loading="lazy" alt="文章配图 18" srcset="/uploads/amba/amba-bus-5-axi5/img-17-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-17-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-17-w963.webp 963w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-17.png" width="963" height="292" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-17-w963.webp" alt="6 Loopback\Signals（图 17）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-17-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-17-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-17-w963.webp 963w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-17.png" width="963" height="292" decoding="async"></p>
 <p>如果Loopback_Signals属性为True，则必须存在所有环回信号。</p>
 <p>使用规则和建议如下：</p>
 <ul>
@@ -710,7 +723,7 @@
 <li><strong>False：</strong>不支持Wake-up唤醒信号。如果未声明Wakeup_Signals，则视为False。</li>
 </ul>
 <p>信号可以被路由到时钟控制器或类似组件，以使能到所连接的组件的功率和时钟。唤醒信号必须是glitch-free的，并且直接从寄存器生成。它们与与其相关的接口同步，但适用于跨越时钟域到达控制器。</p>
-<p>必须断言唤醒信号以保证事务可以被接受，但一旦事务正在进行，唤醒信号的断言或取消断言就被定义为执行。本规范建议但不要求在不需要进一步事务时取消唤醒信号的断言。</p>
+<p>必须断言唤醒信号以保证事务可以被接受，但一旦事务正在进行，唤醒信号的断言或取消断言就由实现定义。本规范建议但不要求在不需要进一步事务时取消唤醒信号的断言。</p>
 <h3 id="7-1-AWAKEUP规则和建议"><a href="#7-1-AWAKEUP规则和建议" class="headerlink" title="7.1 AWAKEUP规则和建议"></a>7.1 AWAKEUP规则和建议</h3><p>AWAKEUP信号适用于以下接口：</p>
 <ul>
 <li>AXI5</li>
@@ -730,13 +743,13 @@
 </li>
 <li><p>如果在AWVALID被断言且AWREADY被取消断言的循环中断言AWAKEUP，则AWAKEUP必须保持断言状态，直到AWREADY得到断言。</p>
 </li>
-<li><p>如果在ARVALID被断言且ARREADY被取消断言的周期中断言了AWAKEUP，则在AREADY被断言之前，AWAKUP必须保持断言状态。</p>
+<li><p>如果在ARVALID被断言且ARREADY被取消断言的周期中断言了AWAKEUP，则在ARREADY被断言之前，AWAKEUP必须保持断言状态。</p>
 </li>
 <li><p>ARVALID、ARREADY握手或AWVALID、AWREADY握手后，互连必须保持活动状态，直到事务完成。</p>
 </li>
 <li><p>要求断言AWAKEUP信号，以保证Coherency Connection信号上的转换进度。</p>
 <ul>
-<li>允许在SYSCOREQ断言之前或之后的任何点断言AWAKEUP。但是，它需要被断言，以保证SYSCOACK的相应断言。当在断言SYSCOREQ和取消断言SYSCOACK的情况下断言AWAKEUP时，它必须保持断言状态，直到断言SYSCOCK。</li>
+<li>允许在SYSCOREQ断言之前或之后的任何点断言AWAKEUP。但是，它需要被断言，以保证SYSCOACK的相应断言。当在断言SYSCOREQ和取消断言SYSCOACK的情况下断言AWAKEUP时，它必须保持断言状态，直到断言SYSCOACK。</li>
 <li>允许在SYSCOREQ取消断言之前或之后的任何时间点断言AWAKEUP。但是它需要被断言，以保证SYSCOACK相应的取消断言。当在SYSCOREQ取消断言和SYSCOACK断言的情况下断言AWAKEUP时，它必须保持断言状态，直到SYSCOACK取消断言。</li>
 </ul>
 </li>
@@ -746,7 +759,7 @@
 <p><strong>——注意——</strong></p>
 <p>相对于WVALID，没有与AWAKEUP断言相关的要求。然而，对于可以在AWVALID之前断言WVALID的组件，在WVALID之前至少一个周期断言AWAKEUP可以防止延迟接受新事务。</p>
 <p><strong>——————</strong></p>
-<p>如果主机有一个AWAKUP输入，但所附的主机没有AWAKUP输出，那么：</p>
+<p>如果主机有一个AWAKEUP输入，但所附的主机没有AWAKEUP输出，那么：</p>
 <ul>
 <li>将AWAKEUP设为高电平，但这可能会阻止从机接口使用低功率状态。</li>
 <li>从AxVALID和SYSCOREQ&#x2F;ACK派生AWAKEUP。此方法使从机可以使用低功率状态，但在启用时钟时可能会引入延迟。</li>
@@ -759,8 +772,8 @@
 <p>ACWAKEUP是来自互连接口的输出信号，在Snoop事务开始时断言，以指示有事务要处理。此规则适用于正常一致性Snoop事务或DVM Snoop事务：</p>
 <ul>
 <li>本规范建议在断言ACVALID之前至少一个周期断言ACWAKEUP，以防止不必要地延迟接受新的Snoop事务。</li>
-<li>ACWAKEUP必须保持断言状态，直到相关的ACVALID&#x2F;ACRADY握手，以确保Snoop事务的进展。</li>
-<li>在ACVALID&#x2F;ACRADY握手之后，主机必须保持活动状态，直到Snoop事务完成。</li>
+<li>ACWAKEUP必须保持断言状态，直到相关的ACVALID&#x2F;ACREADY握手，以确保Snoop事务的进展。</li>
+<li>在ACVALID&#x2F;ACREADY握手之后，主机必须保持活动状态，直到Snoop事务完成。</li>
 <li>允许在ACVALID断言之前或之后的任何时间断言ACWAKEUP。</li>
 <li>允许但不建议断言ACWAKEUP，然后在没有断言ACVALID的情况下取消断言。</li>
 </ul>
@@ -790,8 +803,8 @@
 <p>对于读取事务，Untranslated Transactions扩展中的所有信号都以ARMMU为前缀，对于写入事务，则以AWMMU为前缀。</p>
 <p>在本规范中，AxMMU表示ARMMU或AWMMU。</p>
 <h3 id="8-1-不译事务信号"><a href="#8-1-不译事务信号" class="headerlink" title="8.1 不译事务信号"></a>8.1 不译事务信号</h3><p>下表显示了支持不译事务的信号。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-18-w1184.webp" loading="lazy" alt="文章配图 19" srcset="/uploads/amba/amba-bus-5-axi5/img-18-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-18-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-18-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-18.png" width="1184" height="785" decoding="async"></p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-19-w1184.webp" loading="lazy" alt="文章配图 20" srcset="/uploads/amba/amba-bus-5-axi5/img-19-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-19-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-19-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-19.png" width="1184" height="463" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-18-w1184.webp" alt="8.1 不译事务信号（图 18）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-18-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-18-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-18-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-18.png" width="1184" height="785" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-19-w1184.webp" alt="8.1 不译事务信号（图 19）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-19-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-19-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-19-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-19.png" width="1184" height="463" decoding="async"></p>
 <h3 id="8-2-可选信号和默认值"><a href="#8-2-可选信号和默认值" class="headerlink" title="8.2 可选信号和默认值"></a>8.2 可选信号和默认值</h3><p>在系统构建过程中，给定组件的流标识符可能具有由该组件提供的一些ID位和为该组件绑定的一些ID。这修复了该组件可以使用的流标识符名称空间中的值范围。通常，低阶比特由组件提供，而高阶比特被绑定。</p>
 <p>AxMMUSID或AxMMUSSID的任何附加标识符字段位，如果不是由组件提供或由互连硬编码，则必须绑定为0。</p>
 <p>所有信号都是可选的，具有定义的默认值，但有以下限制：</p>
@@ -828,7 +841,7 @@
 <li>主机不得允许Snoop命中使用IO一致或Non-Shareable事务获取的cacheline。</li>
 <li>该组内的事务包括：<ul>
 <li>ReadNoSnoop</li>
-<li>WriteNoSoop</li>
+<li>WriteNoSnoop</li>
 <li>ReadOnce</li>
 <li>ReadOnceMakeInvalid</li>
 <li>ReadOnceCleanInvalid</li>
@@ -842,7 +855,7 @@
 </ul>
 <p>对于分配一致性的事务，适用以下规则：</p>
 <ul>
-<li>翻译过程可用于保护检查，但必须始终导致完全读写访问或无访问。不支持只读或只读权限。</li>
+<li>翻译过程可用于保护检查，但必须始终导致完全读写访问或无访问。不支持只读或只写权限。</li>
 <li>翻译过程必须在翻译后产生与翻译前相同的地址。</li>
 <li>允许使用可共享的WriteBack、WriteClean、WriteEvict和Evict事务，但不需要检查。它们只能在事务的权限检查成功后发生，该事务允许在缓存中分配cacheline。</li>
 <li>导致错误响应的事务不得在缓存中分配。</li>
@@ -865,7 +878,7 @@
 <p>当使用Stall流时，软件可以配置SMMU在发生转换故障时采取以下操作之一：</p>
 <ul>
 <li>使用SLVERR响应终止事务。</li>
-<li>通过OK响应终止事务，数据为RAZ&#x2F;WI。</li>
+<li>通过OKAY响应终止事务，数据为RAZ&#x2F;WI。</li>
 <li>暂停翻译并通知软件翻译已暂停。然后软件可以指示SMMU终止事务，或者更新页面表并重试翻译。主机没有意识到stall。</li>
 </ul>
 <p>此流程使软件能够在主机不知情的情况下管理转换故障并要求分页。</p>
@@ -931,7 +944,7 @@
 <li>ACE5-LiteDVM</li>
 </ul>
 <h3 id="9-1-NSAID信号"><a href="#9-1-NSAID信号" class="headerlink" title="9.1 NSAID信号"></a>9.1 NSAID信号</h3><p>下表显示了与每个通道相关联的信号。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-20-w1051.webp" loading="lazy" alt="文章配图 21" srcset="/uploads/amba/amba-bus-5-axi5/img-20-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-20-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-20-w1051.webp 1051w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-20.png" width="1051" height="275" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-20-w1051.webp" alt="9.1 NSAID信号（图 20）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-20-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-20-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-20-w1051.webp 1051w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-20.png" width="1051" height="275" decoding="async"></p>
 <p>如果NSAccess_Identifiers属性为True，则接口上必须同时存在AWNSAID和ARNSAID。CRNSAID只能包含在ACE5接口上，当NSAccess_identifiers为True时是可选的。</p>
 <p>AWNSAID和ARNSAID分别与写入和读取事务请求一起提供。CRNSAID与Snoop响应一起提供，用于指示NSAID值，该值最初用于提取保存在一致主机的缓存中的数据。CRNSAID仅用于可以提供数据以响应Snoop事务的ACE5主机。</p>
 <p>4位NSAID值最多支持16个唯一标识符。对于每个NSAID，都定义了一组访问权限，用于确定如何允许访问内存中的位置。</p>
@@ -940,8 +953,9 @@
 <li>无法访问</li>
 <li>只读访问</li>
 <li>仅写访问</li>
-<li>读&#x2F;写访问用于定义每个NSAID的访问权限的机制是实现自定义的。</li>
+<li>读&#x2F;写访问。</li>
 </ul>
+<p>用于定义每个NSAID的访问权限的机制是实现自定义的。</p>
 <p>然而，该机制通常使用某种形式的存储器保护单元（MPU）来实现。</p>
 <p>允许具有不同NSAID值的事务访问内存中的重叠位置。允许具有不同NSAID值的事务具有对内存中给定位置的任何访问权限组合。</p>
 <p>支持默认的NSAID值为零。通常，主机在访问不受保护的数据时，或在没有分配NSAID值时，使用默认的NSAID 0值。</p>
@@ -965,7 +979,7 @@
 <li>由于Snoop而发生的任何互连生成的对主存储器的写入都必须使用从Snoop响应中获得的NSAID值。</li>
 <li>如果单个主机可以发出具有多个NSAID值的事务，则必须确保对缓存副本的内部访问使用最初用于获取cacheline的NSAID数值：</li>
 </ul>
-<p>--具有相同地址但不同NSAID值的cacheline命中的访问，在使用适当的NSAID数值重新蚀刻cacheline之前，必须清除cacheline并使其无效。此过程可确保执行保护检查。</p>
+<p>--具有相同地址但不同NSAID值的cacheline命中的访问，在使用适当的NSAID数值重新获取cacheline之前，必须清除cacheline并使其无效。此过程可确保执行保护检查。</p>
 <p>--如果保证主机从不使用不同的NSAID值访问同一cacheline，则不需要执行清除和无效操作。</p>
 <p>这种保证可以通过设计来实现，也可以通过使用适当的缓存维护操作来实现。</p>
 <ul>
@@ -981,7 +995,7 @@
 <p>每个启用MPAM的主机都会将MPAM信息添加到其读写请求中。MPAM信息通过系统传播到存储器组件，在那里它可以用于影响资源分配决策。基于MPAM信息监控内存使用情况也可以实现机器之间的性能调整和准确成本计算。</p>
 <p>MPAM_Support属性用于指示接口是否支持MPAM：</p>
 <ul>
-<li><strong>MPAM_9_1：</strong>接口已启用用于分区和监视，它必须包括所有地址通道上的MPAM信号。PARTIT的宽度为9，PMG的宽度为1。</li>
+<li><strong>MPAM_9_1：</strong>接口已启用用于分区和监视，它必须包括所有地址通道上的MPAM信号。PARTID的宽度为9，PMG的宽度为1。</li>
 <li><strong>False：</strong>接口未启用MPAM。接口上不存在MPAM信号。如果未声明MPAM_Support属性，则认为该属性为False。</li>
 </ul>
 <p>以下接口支持MPAM扩展：</p>
@@ -993,9 +1007,9 @@
 <li>ACE5-LiteACP</li>
 </ul>
 <h3 id="10-1-MPAM信号"><a href="#10-1-MPAM信号" class="headerlink" title="10.1 MPAM信号"></a>10.1 MPAM信号</h3><p>当MPAM_Support为MPAM_9_1时，MPAM信号如下表所示。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-21-w1193.webp" loading="lazy" alt="文章配图 22" srcset="/uploads/amba/amba-bus-5-axi5/img-21-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-21-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-21-w1193.webp 1193w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-21.png" width="1193" height="180" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-21-w1193.webp" alt="10.1 MPAM信号（图 21）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-21-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-21-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-21-w1193.webp 1193w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-21.png" width="1193" height="180" decoding="async"></p>
 <p>MPAM信息有三个字段。它们被映射到MPAM信号上，如下表所示。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-22-w1203.webp" loading="lazy" alt="文章配图 23" srcset="/uploads/amba/amba-bus-5-axi5/img-22-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-22-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-22-w1203.webp 1203w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-22.png" width="1203" height="236" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-22-w1203.webp" alt="10.1 MPAM信号（图 22）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-22-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-22-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-22-w1203.webp 1203w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-22.png" width="1203" height="236" decoding="async"></p>
 <p>有关如何使用MPAM信息的详细信息，请参阅MPAM体系结构文档。</p>
 <p>对于DVM操作，MPAM值不适用，ARMPAM信号可以取任何值。</p>
 <h3 id="10-2-MPAM组件交互"><a href="#10-2-MPAM组件交互" class="headerlink" title="10.2 MPAM组件交互"></a>10.2 MPAM组件交互</h3><p>MPAM技术的实现会对以下方面产生影响：</p>
@@ -1004,7 +1018,7 @@
 <li>互连组件</li>
 <li>从机组件</li>
 </ul>
-<p>主机组件启用MPAM的主机组件必须在断言相应的AxVALID时驱动MPAM信号。所使用的值是为所有事务类型定义的实现。主机对读和写请求使用相同的值集是期望的，但不是必需的。主机可能不会使用AXI接口上可以发出信号的所有PARTIT或PMG值。</p>
+<p>主机组件启用MPAM的主机组件必须在断言相应的AxVALID时驱动MPAM信号。所使用的值是为所有事务类型定义的实现。主机对读和写请求使用相同的值集是期望的，但不是必需的。主机可能不会使用AXI接口上可以发出信号的所有PARTID或PMG值。</p>
 <p>如果启用MPAM的系统中包括主机组件，但不支持MPAM信令，则系统必须添加MPAM信息。默认值如下表所示。如果要求主机以与AxPROT[1]不同的方式驱动MPAM_NS，则它必须包括AxMPAM信号。</p>
 <p>互连组件MPAM标识符具有全局范围。不要求互连组件使MPAM标识符唯一。当互连主机接口连接到启用MPAM的从机时，它可以使用传播的值或实现自定义的值。</p>
 <p>从机组件启用MPAM的次级组件可以使用MPAM信息进行内存分区和监控。当断言相应的AxVALID时，对MPAM信号进行采样。</p>
@@ -1026,7 +1040,7 @@
 <li>ACE5-LiteACP</li>
 </ul>
 <p>下表显示了为提供Unique ID指示而添加的信号。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-23-w1120.webp" loading="lazy" alt="文章配图 24" srcset="/uploads/amba/amba-bus-5-axi5/img-23-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-23-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-23-w1120.webp 1120w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-23.png" width="1120" height="292" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-23-w1120.webp" alt="11 Unique\ID\Support（图 23）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-23-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-23-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-23-w1120.webp 1120w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-23.png" width="1120" height="292" decoding="async"></p>
 <p>以下规则适用于Unique ID指示器：</p>
 <ul>
 <li>当断言ARIDUNQ时，此主机中不得存在具有相同ARID值的未完成读取事务。</li>
@@ -1043,10 +1057,10 @@
 <p>某些事务类型指定需要断言AxIDUNQ（如果存在）。如果未指定，断言AxIDUNQ是可选的，即使没有使用相同AxID的未完成事务。</p>
 <h2 id="12-Read-Interleaving-Disabled"><a href="#12-Read-Interleaving-Disabled" class="headerlink" title="12 Read_Interleaving_Disabled"></a>12 Read_Interleaving_Disabled</h2><p>来自具有不同ARID值的事务的读取数据可以在AXI排序模型内交错。</p>
 <p>如果在设计时确定所附的从机接口是否将交织来自不同事务的读取数据，则可以更有效地设计一些AXI主机和互连组件。</p>
-<p>属性Read_Interleaving_Disabled用于指示接口是否支持对来自不同事务的读取数据节拍进行交织。</p>
+<p>属性Read_Interleaving_Disabled用于指示接口是否禁用来自不同事务的读取数据交织。</p>
 <p>对于主机接口，Read_Interleaving_Disabled表示：</p>
 <ul>
-<li><strong>True：</strong>主机无法接收交错的读取数据。连接的从机项的属性必须为True。</li>
+<li><strong>True：</strong>主机无法接收交错的读取数据。连接的从机接口的属性必须为True。</li>
 <li><strong>False：</strong>主机可以接收交错的读取数据。这是遗留的AXI兼容行为。</li>
 </ul>
 <p>对于从机接口，Read_Interleaving_Disabled表示：</p>
@@ -1067,19 +1081,20 @@
 <p>属性Read_Data_Chunking用于指示接口是否支持以可重新排序的块返回读取的数据：</p>
 <ul>
 <li><strong>True：</strong>支持读数据重新排序；该接口包括分块信号。</li>
-<li><strong>False：</strong>不支持读数据重新排序；接口不包括分块信号，读取数据必须按顺序发送。如果未声明Read_Data_Chucking，则视为False。</li>
+<li><strong>False：</strong>不支持读数据重新排序；接口不包括分块信号，读取数据必须按顺序发送。如果未声明Read_Data_Chunking，则视为False。</li>
 </ul>
 <p>Read_Data_Chunking属性在以下接口中受支持：</p>
 <ul>
 <li>AXI5</li>
 <li>ACE5-Lite</li>
 <li>ACE5-LiteDVM</li>
-<li>ACE5-LiteACP为了启用读取数据分块，信号被添加到读取地址和数据通道。</li>
+<li>ACE5-LiteACP</li>
 </ul>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-24-w1184.webp" loading="lazy" alt="文章配图 25" srcset="/uploads/amba/amba-bus-5-axi5/img-24-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-24-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-24-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-24.png" width="1184" height="465" decoding="async"></p>
+<p>为了启用读取数据分块，信号被添加到读取地址和数据通道。</p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-24-w1184.webp" alt="13 Read\Data\Chunking（图 24）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-24-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-24-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-24-w1184.webp 1184w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-24.png" width="1184" height="465" decoding="async"></p>
 <h3 id="13-1-读数据分块协议规则"><a href="#13-1-读数据分块协议规则" class="headerlink" title="13.1 读数据分块协议规则"></a>13.1 读数据分块协议规则</h3><p>在读取数据分块协议中，应用以下所有规则：</p>
 <ul>
-<li><p>只能为具有以从机性的事务断言ARCHUNKEN：</p>
+<li><p>只能为具有以下属性的事务断言ARCHUNKEN：</p>
 <ul>
 <li>ARSIZE等于数据总线宽度，或者ARLEN是一个节拍。</li>
 <li>ARSIZE是128位或更大。</li>
@@ -1101,20 +1116,20 @@
 </li>
 <li><p>对于事务的每个响应节拍，RCHUNKV必须相同。</p>
 </li>
-<li><p>当断言RVALID和RCUNKV时，RCUNKNUM必须介于零和ARLEN之间。</p>
+<li><p>当断言RVALID和RCHUNKV时，RCHUNKNUM必须介于零和ARLEN之间。</p>
 </li>
-<li><p>当断言RVALID和RCUNKV时，RCUNKSTRB不得为零。</p>
+<li><p>当断言RVALID和RCHUNKV时，RCHUNKSTRB不得为零。</p>
 </li>
-<li><p>当断言RVALID和RCUNKV时，RLAST必须仅针对事务的最终响应节拍断言，而不考虑RCUNKNUM和RCUNKSTRB。</p>
+<li><p>当断言RVALID和RCHUNKV时，RLAST必须仅针对事务的最终响应节拍断言，而不考虑RCHUNKNUM和RCHUNKSTRB。</p>
 </li>
-<li><p>当RVALID被断言而RCUNKV被取消断言时，RCUNKNUM和RCUNKSTRB可以取任何值。</p>
+<li><p>当RVALID被断言而RCHUNKV被取消断言时，RCHUNKNUM和RCHUNKSTRB可以取任何值。</p>
 </li>
 <li><p>传输的数据块数量必须与ARLEN和ARSIZE一致，无论是否启用分块，突发中传输的字节数量都是相同的。对于未对齐的事务，不传输地址低于ARADDR的块。</p>
 </li>
 </ul>
 <h3 id="13-2-互操作性"><a href="#13-2-互操作性" class="headerlink" title="13.2 互操作性"></a>13.2 互操作性</h3><p>如果主机支持读取数据分块，那么如果下游互连和从机也支持分块，则可以减少缓冲。通过混合分块支持连接到组件的互连可以根据所附组件的能力驱动ARCHUNKEN和RCHUNKV。</p>
 <p>当连接Read_Data_Chunking属性具有不同值的接口时，适用以下规则：</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-25-w1197.webp" loading="lazy" alt="文章配图 26" srcset="/uploads/amba/amba-bus-5-axi5/img-25-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-25-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-25-w1197.webp 1197w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-25.png" width="1197" height="613" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-25-w1197.webp" alt="13.2 互操作性（图 25）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-25-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-25-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-25-w1197.webp 1197w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-25.png" width="1197" height="613" decoding="async"></p>
 <h3 id="13-3-分块示例"><a href="#13-3-分块示例" class="headerlink" title="13.3 分块示例"></a>13.3 分块示例</h3><p>在这些示例中，图中的每一行表示一个传输，阴影单元格表示未传输的字节。</p>
 <p>下图显示了256位宽读取数据总线上的事务，其中：</p>
 <ul>
@@ -1123,7 +1138,7 @@
 <li>ARSIZE为256位。</li>
 <li>ARBURST为INCR。</li>
 </ul>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-26-w999.webp" loading="lazy" alt="文章配图 27" srcset="/uploads/amba/amba-bus-5-axi5/img-26-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-26-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-26-w999.webp 999w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-26.png" width="999" height="447" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-26-w999.webp" alt="13.3 分块示例（图 26）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-26-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-26-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-26-w999.webp 999w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-26.png" width="999" height="447" decoding="async"></p>
 <p>下图显示了256位宽数据读取总线上的事务，其中：</p>
 <ul>
 <li>ARADDR为0x10。</li>
@@ -1131,18 +1146,18 @@
 <li>ARSIZE为256位。</li>
 <li>ARBURST为INCR。</li>
 </ul>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-27-w1157.webp" loading="lazy" alt="文章配图 28" srcset="/uploads/amba/amba-bus-5-axi5/img-27-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-27-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-27-w1157.webp 1157w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-27.png" width="1157" height="317" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-27-w1157.webp" alt="13.3 分块示例（图 27）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-27-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-27-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-27-w1157.webp 1157w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-27.png" width="1157" height="317" decoding="async"></p>
 <p>下图显示了128位宽数据读取总线上的事务，其中：</p>
 <ul>
 <li>ARADDR为0x10。</li>
 <li>ARLEN为4拍。</li>
 <li>ARSIZE为128位。</li>
 <li>ARBURST为WRAP。</li>
-<li>RCUNKSTRB不存在。</li>
+<li>RCHUNKSTRB不存在。</li>
 </ul>
 <p>从机使用起始地址作为提示，并首先在0x10处发送块。</p>
-<p>RCUNKNUM编号不取决于突发是INCR还是WRAP</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-28-w586.webp" loading="lazy" alt="文章配图 29" data-src="/uploads/amba/amba-bus-5-axi5/img-28.png" width="586" height="406" decoding="async"></p>
+<p>RCHUNKNUM编号不取决于突发是INCR还是WRAP</p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-28-w586.webp" alt="13.3 分块示例（图 28）" loading="lazy" data-src="/uploads/amba/amba-bus-5-axi5/img-28.png" width="586" height="406" decoding="async"></p>
 <h2 id="14-MTE-Support"><a href="#14-MTE-Support" class="headerlink" title="14 MTE_Support"></a>14 MTE_Support</h2><p>内存标记扩展（MTE）提供了一种可用于检测内存安全违规的机制。</p>
 <p>当内存区域被分配用于特定用途时，它会被赋予一个分配标记值。当存储器随后被访问时，提供与访问的物理地址相对应的物理标记值。如果物理标记与分配标记不匹配，则会生成警告。</p>
 <p>分配标签存储在内存系统中，并且可以以与数据相同的方式进行缓存。每个标签是4位，并且与16字节对齐的地址位置相关联。</p>
@@ -1158,7 +1173,7 @@
 <ul>
 <li><strong>Standard：</strong>接口支持标准内存标记，所有MTE信号都存在。</li>
 <li><strong>Basic：</strong>基本内存标记在基本级别的界面上受支持。允许进行一组有限的标记操作。BTAGMATCH不存在。不需要BCOMP。</li>
-<li><strong>False：</strong>接口上不支持错误内存标记，并且不存在MTE信号。如果未声明MTE_Support，则会将其视为False。</li>
+<li><strong>False：</strong>接口上不支持内存标记，并且不存在MTE信号。如果未声明MTE_Support，则会将其视为False。</li>
 </ul>
 <p>可以为以下接口类型设置MTE_Support属性：</p>
 <ul>
@@ -1168,18 +1183,19 @@
 </ul>
 <p>MTE_Support在数据宽度小于32位的接口上必须为False。</p>
 <p>下表根据MTE_Support属性的值显示了主机和从机接口之间的兼容性。</p>
-<h3 id=""><a href="#" class="headerlink" title=""></a><img src="/uploads/amba/amba-bus-5-axi5/img-29-w949.webp" loading="lazy" alt="文章配图 30" srcset="/uploads/amba/amba-bus-5-axi5/img-29-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-29-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-29-w949.webp 949w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-29.png" width="949" height="560" decoding="async"></h3><h3 id="14-2-MTE信号"><a href="#14-2-MTE信号" class="headerlink" title="14.2 MTE信号"></a>14.2 MTE信号</h3><p>下表显示了支持MTE所需的信号。</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-30-w1099.webp" loading="lazy" alt="文章配图 31" srcset="/uploads/amba/amba-bus-5-axi5/img-30-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-30-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-30-w1099.webp 1099w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-30.png" width="1099" height="857" decoding="async"></p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-31-w1099.webp" loading="lazy" alt="文章配图 32" srcset="/uploads/amba/amba-bus-5-axi5/img-31-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-31-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-31-w1099.webp 1099w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-31.png" width="1099" height="771" decoding="async"></p>
-<p>关于MTE，手册上还有很多内容，不翻译了，没有亲自使用，看了也看不懂。MTE目前已经在高通&#x2F;联发科等高端手机SOC上使用，可以防止内存泄漏，提升性能。MTE需要开辟一片空间进行处理，处理后就不用再给总线传了。这个Feature比较复杂，除非专门研究，否则难以搞懂，懂了再写。</p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-29-w949.webp" alt="14.1 MTE 支持的主从接口兼容性（图 29）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-29-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-29-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-29-w949.webp 949w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-29.png" width="949" height="560" decoding="async"></p>
+<h3 id="14-2-MTE信号"><a href="#14-2-MTE信号" class="headerlink" title="14.2 MTE信号"></a>14.2 MTE信号</h3><p>下表显示了支持MTE所需的信号。</p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-30-w1099.webp" alt="14.2 MTE信号（图 30）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-30-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-30-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-30-w1099.webp 1099w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-30.png" width="1099" height="857" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-31-w1099.webp" alt="14.2 MTE信号（图 31）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-31-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-31-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-31-w1099.webp 1099w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-31.png" width="1099" height="771" decoding="async"></p>
+<p>关于MTE，手册上还有很多内容，不翻译了，没有亲自使用，看了也看不懂。MTE目前已经在高通&#x2F;联发科等高端手机SOC上使用，可以检测越界访问、释放后使用等内存安全违规。MTE需要开辟一片空间进行处理，处理后就不用再给总线传了。这个Feature比较复杂，除非专门研究，否则难以搞懂，懂了再写。</p>
 <h2 id="15-Regular-Transactions-Only"><a href="#15-Regular-Transactions-Only" class="headerlink" title="15 Regular_Transactions_Only"></a>15 Regular_Transactions_Only</h2><p>事务有许多突发、大小和长度选项。但是某些接口和事务类型可能只使用这些选项的一个子集。如果从机组件连接到仅使用事务选项子集的主机，则可以使用简化的解码逻辑进行设计。</p>
 <p>定义了Regular属性，以标识符合以下条件的事务：</p>
 <ul>
-<li>AxLEN为1、2、4、8或16。</li>
-<li>如果AxLEN大于1，则AxSIZE与数据总线宽度相同。</li>
+<li>突发长度为1、2、4、8或16（对应AxLEN为0、1、3、7、15）。</li>
+<li>如果突发长度大于1，则AxSIZE与数据总线宽度相同。</li>
 <li>AxBURST是INCR或WRAP，而不是FIXED。</li>
 <li>AxADDR与INCR事务的事务容器对齐。</li>
-<li>对于WRAP事务，AxADDR与AxSIZE一致。</li>
+<li>对于WRAP事务，AxADDR与AxSIZE对齐。</li>
 </ul>
 <p><strong>常规事务属性</strong></p>
 <p>Regular_transactions_Only属性用于定义主机是否只发布常规类型的事务以及从机是否只支持常规交易：</p>
@@ -1196,7 +1212,7 @@
 </ul>
 <p><strong>互操作性</strong></p>
 <p>下表给出了适用于连接具有不同属性值的主机和从机组件的指南：</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-32-w1101.webp" loading="lazy" alt="文章配图 33" srcset="/uploads/amba/amba-bus-5-axi5/img-32-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-32-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-32-w1101.webp 1101w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-32.png" width="1101" height="299" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-32-w1101.webp" alt="15 Regular\Transactions\Only（图 32）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-32-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-32-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-32-w1101.webp 1101w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-32.png" width="1101" height="299" decoding="async"></p>
 <h2 id="16-Exclusive-Accesses"><a href="#16-Exclusive-Accesses" class="headerlink" title="16 Exclusive_Accesses"></a>16 Exclusive_Accesses</h2><p>Exclusive独占访问用于信号量类型的访问，并且往往仅由主机和从机组件的有限子集使用。</p>
 <p>Exclusive_Accesses属性用于定义主机是否发出独占访问或从机是否支持独占访问：</p>
 <ul>
@@ -1219,7 +1235,7 @@
 <li>ACE5-LiteDVM</li>
 </ul>
 <p>下表提供了在连接具有不同属性值的主机和从机组件时适用的指南：</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-33-w1100.webp" loading="lazy" alt="文章配图 34" srcset="/uploads/amba/amba-bus-5-axi5/img-33-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-33-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-33-w1100.webp 1100w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-33.png" width="1100" height="253" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-33-w1100.webp" alt="16 Exclusive\Accesses（图 33）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-33-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-33-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-33-w1100.webp 1100w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-33.png" width="1100" height="253" decoding="async"></p>
 <h2 id="17-Max-Transaction-Bytes"><a href="#17-Max-Transaction-Bytes" class="headerlink" title="17 Max_Transaction_Bytes"></a>17 Max_Transaction_Bytes</h2><p>事务的最大大小为4KB，不允许事务跨越4KB边界。然而，许多主机生成的事务量肯定会小于此事务量。</p>
 <p>从机或互连可能会从这些信息中受益。例如，从机可能能够优化掉一些解码逻辑。如果知道事务不会越过条带边界，那么小于4KB的互连条带可能能够避免突发分裂。</p>
 <p>属性Max_Transaction_Bytes定义了事务的最大大小（以字节为单位）。它可以采用以下值：</p>
@@ -1240,8 +1256,8 @@
 </ul>
 <p>所有接口类型都支持Max_Transaction_Bytes属性。</p>
 <p>下表给出了适用于连接具有不同属性值的主机和从机组件的指南：</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-34-w758.webp" loading="lazy" alt="文章配图 35" srcset="/uploads/amba/amba-bus-5-axi5/img-34-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-34-w758.webp 758w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-34.png" width="758" height="144" decoding="async"></p>
-<h2 id="18-Consistent-DECERR"><a href="#18-Consistent-DECERR" class="headerlink" title="18 Consistent_DECERR"></a>18 Consistent_DECERR</h2><p>读取事务具有多个数据节拍。RRESP的价值不受事务的限制，因此每个节拍都可以具有任何合法价值。当访问从机出现问题时，通常使用DECERR的响应，并且在这种情况下，在读取数据的每个节拍中一致地用信号通知DECERR。如果主机可以只检查读取数据的一个节拍来确定是否发生了DECERR，则可能会有好处。</p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-34-w758.webp" alt="17 Max\Transaction\Bytes（图 34）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-34-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-34-w758.webp 758w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-34.png" width="758" height="144" decoding="async"></p>
+<h2 id="18-Consistent-DECERR"><a href="#18-Consistent-DECERR" class="headerlink" title="18 Consistent_DECERR"></a>18 Consistent_DECERR</h2><p>读取事务具有多个数据节拍。RRESP的取值不受事务限制，因此每个节拍都可以具有任何合法取值。当访问从机出现问题时，通常使用DECERR的响应，并且在这种情况下，在读取数据的每个节拍中一致地用信号通知DECERR。如果主机可以只检查读取数据的一个节拍来确定是否发生了DECERR，则可能会有好处。</p>
 <p>Consistent_DECERR属性用于定义从机是否在事务中一致地发出DECERR信号：</p>
 <ul>
 <li><strong>True：</strong>DECERR是针对读取数据的每一拍或在数据的每个高速cacheline内没有读取数据的拍而用信号通知的。例如，跨越高速cacheline边界的事务可以接收针对一个高速cacheline上的每个读取数据节拍的DECERR响应，而在下一个高速缓冲存储器线上没有数据节拍。</li>
@@ -1268,7 +1284,7 @@
 <p>当在AXI和CHI之间桥接时，将此属性设置为True可能会有所帮助，其中DECERR转换为非数据错误。</p>
 <p>Consistent_DECERR设置为True的主机可以检查单个数据节拍，以确定是否发生了DECERR。</p>
 <p>下表显示了连接具有不同属性值的主机和从机组件时的互操作性指南：</p>
-<p><img src="/uploads/amba/amba-bus-5-axi5/img-35-w1085.webp" loading="lazy" alt="文章配图 36" srcset="/uploads/amba/amba-bus-5-axi5/img-35-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-35-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-35-w1085.webp 1085w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-35.png" width="1085" height="269" decoding="async"></p>
+<p><img src="/uploads/amba/amba-bus-5-axi5/img-35-w1085.webp" alt="18 Consistent\DECERR（图 35）" loading="lazy" srcset="/uploads/amba/amba-bus-5-axi5/img-35-w640.webp 640w, /uploads/amba/amba-bus-5-axi5/img-35-w800.webp 800w, /uploads/amba/amba-bus-5-axi5/img-35-w1085.webp 1085w" sizes="(max-width: 767px) calc(100vw - 65px), (max-width: 991px) calc(100vw - 50px), 780px" data-src="/uploads/amba/amba-bus-5-axi5/img-35.png" width="1085" height="269" decoding="async"></p>
 <p>参考资料：AMBA5 AXI and ACE Protocol Specification</p>
 <hr>
 <blockquote>
@@ -1354,13 +1370,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">266k</span>
+    <span title="站点总字数">271k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">16:07</span>
+    <span title="站点阅读时长">16:27</span>
   </span>
 </div>
 <div class="busuanzi-count">
@@ -1398,7 +1414,7 @@
 <script src="/js/third-party/comments/livere.js" defer></script>
 <script src="/js/clicklove.js?v=2"></script>
 <script src="/js/a11y.js?v=3"></script>
-<script src="/js/live2d-autoload.js?v=11"></script>
+<script src="/js/live2d-autoload.js?v=12"></script>
 
 <script src="/js/busuanzi.js?v=1"></script>
 
