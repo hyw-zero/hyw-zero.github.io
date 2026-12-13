@@ -51,9 +51,9 @@
     });
   }
 
-  // APlayer is only needed once the card becomes visible. Loading it lazily
-  // keeps the player's DOM, audio element and playlist out of memory on pages
-  // where the sidebar is never opened.
+  // APlayer is only needed once the card is actually used. Loading it lazily
+  // keeps the player's DOM, audio element and playlist out of memory when the
+  // mobile sidebar drawer is never opened.
   function ensureAssets() {
     if (window.APlayer) return Promise.resolve();
     if (!assetsPromise) {
@@ -344,25 +344,10 @@
     }
   }
 
-  function whenVisible(callback) {
-    if (!('IntersectionObserver' in window)) {
-      callback();
-      return;
-    }
-
-    var observer = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i += 1) {
-        if (!entries[i].isIntersecting) continue;
-        observer.disconnect();
-        callback();
-        return;
-      }
-    }, { rootMargin: '120px 0px' });
-
-    observer.observe(musicEl);
-  }
-
-  // On desktop the card is visible immediately; on mobile it loads only after
-  // the sidebar drawer is opened.
-  whenVisible(idleLoad);
+  // The card sits at the bottom of the sidebar on desktop and of the drawer on
+  // mobile, so it is often outside the viewport even after the drawer opens.
+  // Waiting for it to intersect leaves the status on "连接中" until the user
+  // scrolls the sidebar itself. Load during idle time; the request is small and
+  // the player is then ready whenever the card is reached.
+  idleLoad();
 })();
