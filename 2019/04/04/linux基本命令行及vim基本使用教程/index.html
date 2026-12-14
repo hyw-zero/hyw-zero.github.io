@@ -295,17 +295,19 @@
     <div class="post-body" itemprop="articleBody">
 <h2 id="一．Linux命令"><a href="#一．Linux命令" class="headerlink" title="一．Linux命令"></a>一．Linux命令</h2><h3 id="一-Linux基本命令"><a href="#一-Linux基本命令" class="headerlink" title="一.Linux基本命令"></a>一.Linux基本命令</h3><p>Linux下的命令有几千条，但真正在实际开发中运用的就只有那些。</p>
 <p>1.查看操作系统版本</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">/proc/version</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> /proc/version</span><br></pre></td></tr></table></figure>
 
-<p>2.查看主板版本</p>
+<p>也可以使用 <code>uname -a</code> 查看内核版本和系统架构。</p>
+<p>2.查看 CPU 信息</p>
 <pre><code>cat /proc/cpuinfo
 </code></pre>
-<p>3.查看SD存储卡剩余空间</p>
+<p>3.查看磁盘和存储卡剩余空间</p>
 <pre><code>df -h
 </code></pre>
-<p>4.查看ip地址</p>
-<pre><code>ifconfig
+<p>4.查看 IP 地址</p>
+<pre><code>ip addr
 </code></pre>
+<p>旧系统或安装了 net-tools 时也可以使用 <code>ifconfig</code>；新系统默认推荐 <code>ip addr</code>。</p>
 <p>5.压缩与解压</p>
 <p>Linux 下最常用的是 <code>tar</code> + <code>gzip</code>：<code>-c</code> 创建归档，<code>-x</code> 解压，<code>-z</code> 使用 gzip，<code>-v</code> 显示过程，<code>-f</code> 指定文件名（后面必须紧跟包名）。</p>
 <figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 压缩目录</span></span><br><span class="line">tar -czvf filename.tar.gz <span class="built_in">dirname</span>/</span><br><span class="line"></span><br><span class="line"><span class="comment"># 解压</span></span><br><span class="line">tar -xzvf filename.tar.gz</span><br><span class="line"></span><br><span class="line"><span class="comment"># 解压到指定目录（目录需已存在）</span></span><br><span class="line">tar -xzvf filename.tar.gz -C /target</span><br></pre></td></tr></table></figure>
@@ -315,7 +317,7 @@
 
 <p>更完整的格式对照和常见问题见：<a href="/2018/12/04/linux-compress-commands/" title="Linux 压缩与解压命令">Linux 压缩与解压命令</a>。</p>
 <p>6.linux系统常用apt(Advanced Package Tool)高级软件工具来安装软件</p>
-<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt-get install xxx     安装软件。</span><br><span class="line"><span class="built_in">sudo</span> apt-get update         更新软件列表。</span><br><span class="line"><span class="built_in">sudo</span> apt-get upgrade       更新已安装软件。</span><br><span class="line"><span class="built_in">sudo</span> apt-get remove xxx   删除软件。</span><br></pre></td></tr></table></figure>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt-get install xxx    <span class="comment"># 安装软件</span></span><br><span class="line"><span class="built_in">sudo</span> apt-get update         <span class="comment"># 更新软件列表</span></span><br><span class="line"><span class="built_in">sudo</span> apt-get upgrade        <span class="comment"># 更新已安装软件</span></span><br><span class="line"><span class="built_in">sudo</span> apt-get remove xxx     <span class="comment"># 删除软件（保留配置文件）</span></span><br></pre></td></tr></table></figure>
 <h3 id="二-Linux-文件与目录管理常用命令"><a href="#二-Linux-文件与目录管理常用命令" class="headerlink" title="二.Linux 文件与目录管理常用命令"></a>二.Linux 文件与目录管理常用命令</h3><p>  Linux的目录结构为树状结构，最顶级的目录为根目录 &#x2F;。<br>其他目录通过挂载可以将它们添加到树中，通过解除挂载可以移除它们。</p>
 <h4 id="1-绝对路径与相对路径。"><a href="#1-绝对路径与相对路径。" class="headerlink" title="1.绝对路径与相对路径。"></a>1.绝对路径与相对路径。</h4><p>绝对路径：绝对路径的写法，由根目录 &#x2F; 写起.</p>
 <p>例如： &#x2F;usr&#x2F;share&#x2F;doc 这个目录。</p>
@@ -373,7 +375,7 @@
 [root@w mail]# ls -ld /var/mail
 lrwxrwxrwx 1 root root 10 Sep  4 17:54 /var/mail -&gt; spool/mail
 </code></pre>
-<p>因为 &#x2F;var&#x2F;mail 是连结档，连结到 &#x2F;var&#x2F;spool&#x2F;mail<br>所以，加上 pwd -P 的选项后，会不以连结档的数据显示，而是显示正确的完整路径。###  ###</p>
+<p>因为 &#x2F;var&#x2F;mail 是连结档，连结到 &#x2F;var&#x2F;spool&#x2F;mail<br>所以，加上 pwd -P 的选项后，会不以连结档的数据显示，而是显示正确的完整路径。</p>
 <p>（5）mkdir（ 创建新目录）</p>
 <pre><code>语法：
 mkdir [-mp] 目录名称
@@ -584,18 +586,17 @@ tail [-n number] 文件
 [root@w ~]tail -n 20 /etc/man.config
 </code></pre>
 <h2 id="三．Vim编辑器及其配置"><a href="#三．Vim编辑器及其配置" class="headerlink" title="三．Vim编辑器及其配置"></a>三．Vim编辑器及其配置</h2><p>Linux自带的编辑器有nano和vi，nano用起来并不方便。</p>
-<p>vi有3个模式：插入模式、命令模式、低行模式。</p>
-<pre><code>插入模式：在此模式下可以输入字符，按ESC将回到命令模式。
+<p>vi有3个模式：插入模式、命令模式、末行模式。</p>
+<pre><code>插入模式：在此模式下可以输入字符，按 ESC 将回到命令模式。
 命令模式：可以移动光标、删除字符等。
-低行模式：可以保存文件、退出vi、设置vi、查找等功能(低行模式也可以看作是命令模式里的)
+末行模式：可以保存文件、退出 vi、设置 vi、查找等。在命令模式下输入 `:` 进入末行模式。
 </code></pre>
-<p>打开文件、保存、关闭文件(vi命令模式下使用)</p>
-<pre><code>vi filename            //打开filename文件
-:w                   //保存文件
-:q                   //退出编辑器，如果文件已修改请使用下面的命令
-:q!                  //退出编辑器，且不保存
-:wq                 //退出编辑器，且保存文件
-</code></pre>
+<p>打开文件（在 shell 中）：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">vi filename</span><br></pre></td></tr></table></figure>
+
+<p>保存、关闭文件（在命令模式下输入 <code>:</code> 进入末行模式后使用）：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">:w    保存文件</span><br><span class="line">:q    退出编辑器（文件未修改时）</span><br><span class="line">:q!   退出编辑器，且不保存</span><br><span class="line">:wq   保存文件并退出</span><br></pre></td></tr></table></figure>
+
 <p>插入文本或行(vi命令模式下使用，执行下面命令后将进入插入模式，按ESC键可退出插入模式)</p>
 <pre><code>a         //在当前光标位置的右边添加文本
 i         //在当前光标位置的左边添加文本
@@ -615,16 +616,16 @@ u          //撤销上一步操作
 U          //撤销对当前行的所有操作
 </code></pre>
 <p>复制、粘贴(vi命令模式下使用)</p>
-<pre><code>yy         //将当前行复制到缓存区
-nyy        //将当前行向下n行复制到缓冲区
+<pre><code>yy         //复制当前行到缓冲区
+nyy        //复制当前行及以下共 n 行到缓冲区
 yw        //复制从光标开始到词尾的字符
 nyw       //复制从光标开始的n个单词
 y^        //复制从光标到行首的内容
 y$        //复制从光标到行尾的内容
-p         //粘贴剪切板里的内容在光标后
-P         //粘贴剪切板里的内容在光标前
+p         //将缓冲区内容粘贴到光标后（整行复制时粘贴到当前行下方）
+P         //将缓冲区内容粘贴到光标前（整行复制时粘贴到当前行上方）
 </code></pre>
-<p>设置行号(vi命令模式下使用)</p>
+<p>设置行号（在末行模式下使用）</p>
 <pre><code>:set  nu       //显示行号
 :set nonu      //取消显示行号
 </code></pre>
@@ -717,13 +718,13 @@ P         //粘贴剪切板里的内容在光标前
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">271k</span>
+    <span title="站点总字数">272k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">16:27</span>
+    <span title="站点阅读时长">16:29</span>
   </span>
 </div>
 <div class="busuanzi-count">

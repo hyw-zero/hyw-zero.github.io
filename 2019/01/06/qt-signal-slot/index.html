@@ -310,7 +310,7 @@
 <h2 id="1-项目介绍"><a href="#1-项目介绍" class="headerlink" title="1.项目介绍"></a>1.项目介绍</h2><p>在使用Qt向导生成的应用程序.pro文件格式如下：</p>
 <span id="more"></span> 
 
-<figure class="highlight properties"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">QT</span> <span class="string">+= core gui  # 模块的名字</span></span><br><span class="line"></span><br><span class="line"><span class="attr">greaterThan(QT_MAJOR_VERSION,</span> <span class="string">4): QT += widgets</span></span><br><span class="line"></span><br><span class="line"><span class="attr">TARGET</span> = <span class="string">test  # 应用程序名</span></span><br><span class="line"></span><br><span class="line"><span class="attr">TEMPLATE</span> = <span class="string">app  # 生成的 Makefile 模板类型</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment"># 源文件</span></span><br><span class="line"><span class="attr">SOURCES</span> <span class="string">+= main.cpp\</span></span><br><span class="line"><span class="string">			 mainwindow.cpp</span></span><br><span class="line"><span class="comment"># 头文件</span></span><br><span class="line"><span class="attr">HEADERS</span> <span class="string">+= mainwindow.h</span></span><br><span class="line"><span class="comment"></span></span><br><span class="line"><span class="comment"># 窗口设计文件</span></span><br><span class="line"><span class="attr">FORMS</span>  <span class="string">+= mainwindow.ui</span></span><br></pre></td></tr></table></figure>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">QT += core gui  # 模块的名字</span><br><span class="line"></span><br><span class="line">greaterThan(QT_MAJOR_VERSION, 4): QT += widgets</span><br><span class="line"></span><br><span class="line">TARGET = test  # 应用程序名</span><br><span class="line"></span><br><span class="line">TEMPLATE = app  # 生成的 Makefile 模板类型</span><br><span class="line"></span><br><span class="line"># 源文件</span><br><span class="line">SOURCES += main.cpp\</span><br><span class="line">			 mainwindow.cpp</span><br><span class="line"># 头文件</span><br><span class="line">HEADERS += mainwindow.h</span><br><span class="line"></span><br><span class="line"># 窗口设计文件</span><br><span class="line">FORMS  += mainwindow.ui</span><br></pre></td></tr></table></figure>
 
 <p><strong>源文件中以 .pro 结尾的就是工程文件（project），它由 Qt Creator 根据模板生成，qmake 读取它来生成 Makefile。</strong></p>
 <p><strong>pro文件的写法如下：</strong></p>
@@ -557,13 +557,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">271k</span>
+    <span title="站点总字数">272k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">16:27</span>
+    <span title="站点阅读时长">16:29</span>
   </span>
 </div>
 <div class="busuanzi-count">

@@ -513,9 +513,9 @@
 <td>(-2^31 ~ 2^31-1)</td>
 </tr>
 <tr>
-<td>long(长整形)</td>
-<td>Windows为4字节，Linux为4字节(32位)，8字节(64位)</td>
-<td>(-2^31 ~ 2^31-1)</td>
+<td>long(长整型)</td>
+<td>Windows 为 4 字节；Linux 32 位为 4 字节，64 位为 8 字节</td>
+<td>4 字节：(-2^31 ~ 2^31-1)；8 字节：(-2^63 ~ 2^63-1)</td>
 </tr>
 <tr>
 <td>long long(长长整形)</td>
@@ -529,7 +529,7 @@
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;short 类型所占内存空间为： &quot;</span> &lt;&lt; <span class="keyword">sizeof</span>(<span class="type">short</span>) &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;int 类型所占内存空间为： &quot;</span> &lt;&lt; <span class="keyword">sizeof</span>(<span class="type">int</span>) &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;long 类型所占内存空间为： &quot;</span> &lt;&lt; <span class="keyword">sizeof</span>(<span class="type">long</span>) &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;long long 类型所占内存空间为： &quot;</span> &lt;&lt; <span class="keyword">sizeof</span>(<span class="type">long</span> <span class="type">long</span>) &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	<span class="built_in">system</span>(<span class="string">&quot;pause&quot;</span>);</span><br><span class="line"></span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <blockquote>
-<p><strong>整型结论</strong>：<strong>short &lt; int &lt;&#x3D; long &lt;&#x3D; long long</strong></p>
+<p><strong>整型结论</strong>：<strong>short &lt;&#x3D; int &lt;&#x3D; long &lt;&#x3D; long long</strong>（具体字节数由编译器和平台决定）</p>
 </blockquote>
 <h3 id="2-3-实型（浮点型）"><a href="#2-3-实型（浮点型）" class="headerlink" title="2.3 实型（浮点型）"></a>2.3 实型（浮点型）</h3><p><strong>作用</strong>：用于<strong>表示小数</strong></p>
 <p>浮点型变量分为两种：</p>
@@ -558,7 +558,7 @@
 </tr>
 </tbody></table>
 <p><strong>示例：</strong></p>
-<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">	<span class="type">float</span> f1 = <span class="number">3.14f</span>;</span><br><span class="line">	<span class="type">double</span> d1 = <span class="number">3.14</span>;</span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; f1 &lt;&lt; endl;</span><br><span class="line">	cout &lt;&lt; d1&lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;float  sizeof = &quot;</span> &lt;&lt; <span class="keyword">sizeof</span>(f1) &lt;&lt; endl;</span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;double sizeof = &quot;</span> &lt;&lt; <span class="keyword">sizeof</span>(d1) &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	<span class="comment">//科学计数法</span></span><br><span class="line">	<span class="type">float</span> f2 = <span class="number">3e2</span>; <span class="comment">// 3 * 10 ^ 2 </span></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;f2 = &quot;</span> &lt;&lt; f2 &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	<span class="type">float</span> f3 = <span class="number">3e-2</span>;  <span class="comment">// 3 * 0.1 ^ 2</span></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;f3 = &quot;</span> &lt;&lt; f3 &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	<span class="built_in">system</span>(<span class="string">&quot;pause&quot;</span>);</span><br><span class="line"></span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">	<span class="type">float</span> f1 = <span class="number">3.14f</span>;</span><br><span class="line">	<span class="type">double</span> d1 = <span class="number">3.14</span>;</span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; f1 &lt;&lt; endl;</span><br><span class="line">	cout &lt;&lt; d1&lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;float  sizeof = &quot;</span> &lt;&lt; <span class="keyword">sizeof</span>(f1) &lt;&lt; endl;</span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;double sizeof = &quot;</span> &lt;&lt; <span class="keyword">sizeof</span>(d1) &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	<span class="comment">//科学计数法</span></span><br><span class="line">	<span class="type">float</span> f2 = <span class="number">3e2</span>; <span class="comment">// 3 * 10 ^ 2 </span></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;f2 = &quot;</span> &lt;&lt; f2 &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	<span class="type">float</span> f3 = <span class="number">3e-2</span>;  <span class="comment">// 3 * 10 ^ (-2) = 0.03</span></span><br><span class="line">	cout &lt;&lt; <span class="string">&quot;f3 = &quot;</span> &lt;&lt; f3 &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	<span class="built_in">system</span>(<span class="string">&quot;pause&quot;</span>);</span><br><span class="line"></span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <h3 id="2-4-字符型"><a href="#2-4-字符型" class="headerlink" title="2.4 字符型"></a>2.4 字符型</h3><p><strong>作用：</strong>字符型变量用于显示单个字符</p>
 <p><strong>语法：</strong><code>char ch = &#39;a&#39;;</code></p>
@@ -591,13 +591,13 @@
 </thead>
 <tbody><tr>
 <td>0</td>
-<td>NUT</td>
+<td>NUL</td>
 <td>32</td>
 <td>(space)</td>
 <td>64</td>
 <td>@</td>
 <td>96</td>
-<td>、</td>
+<td>&#96;</td>
 </tr>
 <tr>
 <td>1</td>
@@ -663,7 +663,7 @@
 <td>7</td>
 <td>BEL</td>
 <td>39</td>
-<td>,</td>
+<td>‘</td>
 <td>71</td>
 <td>G</td>
 <td>103</td>
@@ -761,7 +761,7 @@
 </tr>
 <tr>
 <td>17</td>
-<td>DCI</td>
+<td>DC1</td>
 <td>49</td>
 <td>1</td>
 <td>81</td>
@@ -821,7 +821,7 @@
 </tr>
 <tr>
 <td>23</td>
-<td>TB</td>
+<td>ETB</td>
 <td>55</td>
 <td>7</td>
 <td>87</td>
@@ -875,7 +875,7 @@
 <td>60</td>
 <td>&lt;</td>
 <td>92</td>
-<td>&#x2F;</td>
+<td>&#92;</td>
 <td>124</td>
 <td>|</td>
 </tr>
@@ -928,72 +928,72 @@
 <tbody><tr>
 <td>\a</td>
 <td>警报</td>
-<td>007</td>
+<td>7</td>
 </tr>
 <tr>
 <td>\b</td>
 <td>退格(BS) ，将当前位置移到前一列</td>
-<td>008</td>
+<td>8</td>
 </tr>
 <tr>
 <td>\f</td>
 <td>换页(FF)，将当前位置移到下页开头</td>
-<td>012</td>
+<td>12</td>
 </tr>
 <tr>
 <td><strong>\n</strong></td>
 <td><strong>换行(LF) ，将当前位置移到下一行开头</strong></td>
-<td><strong>010</strong></td>
+<td><strong>10</strong></td>
 </tr>
 <tr>
 <td>\r</td>
 <td>回车(CR) ，将当前位置移到本行开头</td>
-<td>013</td>
+<td>13</td>
 </tr>
 <tr>
 <td><strong>\t</strong></td>
 <td><strong>水平制表(HT)  （跳到下一个TAB位置）</strong></td>
-<td><strong>009</strong></td>
+<td><strong>9</strong></td>
 </tr>
 <tr>
 <td>\v</td>
 <td>垂直制表(VT)</td>
-<td>011</td>
+<td>11</td>
 </tr>
 <tr>
 <td><strong>\\</strong></td>
 <td><strong>代表一个反斜线字符”&quot;</strong></td>
-<td><strong>092</strong></td>
+<td><strong>92</strong></td>
 </tr>
 <tr>
 <td>&#39;</td>
 <td>代表一个单引号（撇号）字符</td>
-<td>039</td>
+<td>39</td>
 </tr>
 <tr>
 <td>&quot;</td>
 <td>代表一个双引号字符</td>
-<td>034</td>
+<td>34</td>
 </tr>
 <tr>
 <td>?</td>
 <td>代表一个问号</td>
-<td>063</td>
+<td>63</td>
 </tr>
 <tr>
 <td>\0</td>
 <td>数字0</td>
-<td>000</td>
+<td>0</td>
 </tr>
 <tr>
 <td>\ddd</td>
-<td>8进制转义字符，d范围0~7</td>
-<td>3位8进制</td>
+<td>1<del>3 位八进制转义字符，d 范围 0</del>7</td>
+<td>八进制</td>
 </tr>
 <tr>
 <td>\xhh</td>
-<td>16进制转义字符，h范围0<del>9，a</del>f，A~F</td>
-<td>3位16进制</td>
+<td>十六进制转义字符，h 范围 0<del>9、a</del>f、A~F</td>
+<td>十六进制</td>
 </tr>
 </tbody></table>
 <p>示例：</p>
@@ -1661,7 +1661,7 @@
 <figure class="highlight c++"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="type">int</span> <span class="title">main</span><span class="params">()</span> </span>&#123;</span><br><span class="line"></span><br><span class="line">	<span class="type">int</span> a = <span class="number">10</span>;</span><br><span class="line"></span><br><span class="line">	<span class="type">int</span> * p;</span><br><span class="line">	p = &amp;a; <span class="comment">//指针指向数据a的地址</span></span><br><span class="line"></span><br><span class="line">	cout &lt;&lt; *p &lt;&lt; endl; <span class="comment">//* 解引用</span></span><br><span class="line">	cout &lt;&lt; <span class="keyword">sizeof</span>(p) &lt;&lt; endl;</span><br><span class="line">	cout &lt;&lt; <span class="keyword">sizeof</span>(<span class="type">char</span> *) &lt;&lt; endl;</span><br><span class="line">	cout &lt;&lt; <span class="keyword">sizeof</span>(<span class="type">float</span> *) &lt;&lt; endl;</span><br><span class="line">	cout &lt;&lt; <span class="keyword">sizeof</span>(<span class="type">double</span> *) &lt;&lt; endl;</span><br><span class="line"></span><br><span class="line">	<span class="built_in">system</span>(<span class="string">&quot;pause&quot;</span>);</span><br><span class="line"></span><br><span class="line">	<span class="keyword">return</span> <span class="number">0</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
 
 <blockquote>
-<p>总结：所有指针类型在32位操作系统下是4个字节</p>
+<p>总结：指针类型的大小与平台有关，32 位操作系统下通常是 4 个字节，64 位操作系统下通常是 8 个字节；同一平台上不同类型的指针大小相同。</p>
 </blockquote>
 <h3 id="7-4-空指针和野指针"><a href="#7-4-空指针和野指针" class="headerlink" title="7.4 空指针和野指针"></a>7.4 空指针和野指针</h3><p><strong>空指针</strong>：指针变量指向内存中编号为0的空间</p>
 <p><strong>用途：</strong>初始化指针变量</p>
@@ -1849,13 +1849,13 @@
     <span class="post-meta-item-icon">
       <i class="fa fa-chart-line"></i>
     </span>
-    <span title="站点总字数">271k</span>
+    <span title="站点总字数">272k</span>
   </span>
   <span class="post-meta-item">
     <span class="post-meta-item-icon">
       <i class="fa fa-coffee"></i>
     </span>
-    <span title="站点阅读时长">16:27</span>
+    <span title="站点阅读时长">16:29</span>
   </span>
 </div>
 <div class="busuanzi-count">
