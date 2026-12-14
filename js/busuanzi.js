@@ -61,7 +61,7 @@
     if (!hasCounter() || anyValue()) return;
     fallbackTimer = window.setTimeout(function () {
       if (!anyValue()) loadFallback();
-    }, 3500);
+    }, 3000);
   }
 
   KEYS.forEach(function (key) {
@@ -92,9 +92,9 @@
     official.addEventListener('error', loadFallback, { once: true });
   }
 
-  if (document.readyState === 'complete') {
-    scheduleFallback();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scheduleFallback, { once: true });
   } else {
-    window.addEventListener('load', scheduleFallback, { once: true });
+    scheduleFallback();
   }
 })();
