@@ -1,27 +1,78 @@
 (function () {
   'use strict';
 
-  // Vercount (https://events.vercount.one/js) is a Busuanzi-compatible
-  // counter loaded by NexT. It fills the classic busuanzi_value_* spans and
-  // normally reveals the containers itself. When the script is loaded early,
-  // it can run before the footer exists; watch the spans and reveal each
-  // container as soon as a numeric value is written. Missing values stay
-  // hidden instead of showing an error message in the footer.
+  // NexT loads the official Busuanzi counter. The service has intermittently
+  // returned 502/400 since 2026-12, leaving the footer spans empty. Keep the
+  // official endpoint as the default and inject Vercount only when it fails:
+  // either the script itself errors, or no value appears shortly after load.
+  // Vercount is Busuanzi-compatible and writes the same busuanzi_value_* spans.
+  var FALLBACK_SRC = 'https://events.vercount.one/js';
   var NUMBER = /^[\d.,]+[KkMmBbWwEe]?$/;
   var KEYS = ['site_uv', 'site_pv', 'page_pv'];
+  var fallbackTimer = null;
+  var fallbackRequested = false;
 
   function valueEl(key) {
     return document.getElementById('busuanzi_value_' + key) ||
       document.getElementById('busuanzi_' + key);
   }
 
+  function hasValue(key) {
+    var value = valueEl(key);
+    return !!value && NUMBER.test(value.textContent.trim());
+  }
+
+  function anyValue() {
+    for (var i = 0; i < KEYS.length; i++) {
+      if (hasValue(KEYS[i])) return true;
+    }
+    return false;
+  }
+
+  function hasCounter() {
+    for (var i = 0; i < KEYS.length; i++) {
+      if (valueEl(KEYS[i])) return true;
+    }
+    return false;
+  }
+
+  function cancelFallback() {
+    if (fallbackTimer !== null) {
+      window.clearTimeout(fallbackTimer);
+      fallbackTimer = null;
+    }
+  }
+
+  function loadFallback() {
+    if (fallbackRequested) return;
+    fallbackRequested = true;
+    cancelFallback();
+
+    var script = document.createElement('script');
+    script.src = FALLBACK_SRC;
+    script.async = true;
+    script.onerror = function () {
+      console.warn('[NEMO] Busuanzi backup failed to load');
+    };
+    document.head.appendChild(script);
+  }
+
+  function scheduleFallback() {
+    if (!hasCounter() || anyValue()) return;
+    fallbackTimer = window.setTimeout(function () {
+      if (!anyValue()) loadFallback();
+    }, 3500);
+  }
+
   KEYS.forEach(function (key) {
     var value = valueEl(key);
     var container = document.getElementById('busuanzi_container_' + key);
-    if (!value || !container) return;
+    if (!value) return;
 
     function show() {
-      if (NUMBER.test(value.textContent.trim())) container.style.display = 'inline';
+      if (!NUMBER.test(value.textContent.trim())) return;
+      if (container) container.style.display = 'inline';
+      cancelFallback();
     }
 
     if (window.MutationObserver) {
@@ -33,4 +84,17 @@
     }
     show();
   });
+
+  // A blocked/unavailable official script fires `error` before any JSONP
+  // request is made, so switch immediately instead of waiting for the timeout.
+  var official = document.querySelector('script[src*="busuanzi.ibruce.info"]');
+  if (official) {
+    official.addEventListener('error', loadFallback, { once: true });
+  }
+
+  if (document.readyState === 'complete') {
+    scheduleFallback();
+  } else {
+    window.addEventListener('load', scheduleFallback, { once: true });
+  }
 })();
